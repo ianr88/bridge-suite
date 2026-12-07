@@ -222,6 +222,20 @@
     <h2>Core Trainers &amp; Reference Guides</h2>
   </div>
   <div class="grid">
+    <a class="card accent-blue" href="sayc_random_bidding_coach.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">SAYC Random-Deal Bidding Coach</h3>
+          <span class="card-count">Unlimited Deals</span>
+        </div>
+        <p class="card-desc">Infinite randomly dealt 4-hand SAYC auctions with live Traffic Light hints, interactive Bidding Box, full hand reveal, and coaching explanations on every bid.</p>
+      </div>
+      <div class="card-meta">
+        <div class="stats"><span class="pill">Random Deals</span></div>
+        <span class="launch-cta">Open &rarr;</span>
+      </div>
+    </a>
+
     <a class="card accent-purple" href="traffic_light_exam.html" data-key="sayc_traffic_light_exam_v1">
       <div>
         <div class="card-top">
@@ -311,7 +325,7 @@ document.querySelectorAll("a.card[data-key]").forEach(card => {
         if (k.startsWith("sayc-bridge-suite-")) {
           const c = await caches.open(k);
           const reqs = await c.keys();
-          if (reqs.length >= 9) { markReady(reqs.length); return true; }
+          if (reqs.length >= 10) { markReady(reqs.length); return true; }
         }
       }
     } catch (e) {}
@@ -323,7 +337,7 @@ document.querySelectorAll("a.card[data-key]").forEach(card => {
       await navigator.serviceWorker.ready;
       const ok = await checkCache();
       if (!ok) {
-        if (statusEl) statusEl.textContent = "Downloading all 9 trainers for Airplane Mode...";
+        if (statusEl) statusEl.textContent = "Downloading all 10 trainers for Airplane Mode...";
         setTimeout(checkCache, 1200);
         setTimeout(checkCache, 3000);
       }

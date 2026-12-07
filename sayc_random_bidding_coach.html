@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYC Random-Deal Bidding Coach (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #ffffff;
+    color: #111827;
+    margin: 0;
+    padding: 16px 20px 36px;
+    line-height: 1.42;
+  }
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #000000; font-weight: 700; }
+  .suit-h { color: #dc2626; font-weight: 700; }
+  .suit-d { color: #0b28e2; font-weight: 700; }
+  .suit-c { color: #16a34a; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.42rem; display: flex; align-items: center; gap: 6px; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .stat-pill {
+    border: 1px solid #d1d5db; border-radius: 999px; padding: 4px 11px; background: #f9fafb; font-weight: 600;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #d1d5db; background: #ffffff; color: #111827; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
+  button.btn.active { background: #111827; color: #ffffff; border-color: #111827; }
+  button.btn.primary { background: #0b28e2; color: #ffffff; border-color: #0b28e2; }
+  button.btn.primary:hover:not(:disabled) { background: #0920b8; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff;
+  }
+  select.mode-select {
+    border: 1px solid #9ca3af; border-radius: 6px; padding: 5px 8px; font-size: 0.84rem;
+    font-weight: 600; background: #ffffff; color: #111827; cursor: pointer;
+  }
+
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #d1d5db; background: #f3f4f6; color: #1f2937;
+  }
+  .badge-mode { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .badge-warn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.18fr 0.98fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card-panel {
+    border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; background: #ffffff;
+    page-break-inside: avoid;
+  }
+  /* Skill Rule 1: N Top, S Bottom, E Left, W Right */
+  .compass-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compass-table td { vertical-align: middle; padding: 5px; width: 33.33%; }
+  .hand-card {
+    border: 1.5px solid #9ca3af; border-radius: 7px; padding: 8px 10px; background: #ffffff; min-height: 118px;
+  }
+  .hand-card.south-card { border-color: #111827; border-width: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .hand-card.hidden-hand {
+    background: #f9fafb; border-style: dashed; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; color: #6b7280; font-size: 0.84rem;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-weight: 700; font-size: 0.79rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .suit-line {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.96rem; margin: 2px 0; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .hcp-meta {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed #e5e7eb;
+    font-size: 0.77rem; color: #374151; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  }
+  .center-compass {
+    border: 1.5px dashed #9ca3af; border-radius: 7px; padding: 10px 6px; text-align: center;
+    background: #f9fafb; font-size: 0.82rem; font-weight: 700;
+  }
+  .vul-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; }
+  .vul-none { background: #e5e7eb; color: #374151; }
+  .vul-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+  .section-label {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #4b5563; margin: 0 0 6px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  table.auction-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 0.91rem; }
+  table.auction-table th, table.auction-table td {
+    border: 1px solid #d1d5db; padding: 6px 4px; text-align: center; width: 25%;
+  }
+  table.auction-table th { background: #f3f4f6; font-size: 0.79rem; font-weight: 700; }
+  table.auction-table th.seat-you { background: #111827; color: #ffffff; }
+  td.your-turn { background: #fef3c7; font-weight: 800; color: #92400e; animation: pulse 1.3s infinite; }
+  @keyframes pulse { 0%,100% { background: #fef3c7; } 50% { background: #fde68a; } }
+
+  .alert-box {
+    font-size: 0.81rem; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #0b28e2;
+    border-radius: 5px; padding: 6px 9px; margin-bottom: 8px; color: #1e3a8a;
+  }
+  .coach-bar {
+    border: 1px solid #d1d5db; border-left: 5px solid #111827; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 11px; background: #ffffff; font-size: 0.87rem;
+  }
+  .coach-bar.light-red { border-left-color: #dc2626; background: #fef2f2; }
+  .coach-bar.light-amber { border-left-color: #d97706; background: #fffbeb; }
+  .coach-bar.light-green { border-left-color: #16a34a; background: #f0fdf4; }
+  .coach-light-title { font-weight: 800; margin-bottom: 3px; font-size: 0.85rem; }
+
+  .bidding-box { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; background: #f9fafb; }
+  .bid-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+  .bid-btn {
+    border: 1px solid #d1d5db; background: #ffffff; border-radius: 5px; padding: 6px 2px;
+    font-size: 0.91rem; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 2px; transition: transform 0.06s, background 0.1s;
+  }
+  .bid-btn:hover:not(:disabled) { background: #eff6ff; border-color: #0b28e2; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.24; cursor: not-allowed; background: #e5e7eb; }
+  .bid-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+  .act-pass { background: #16a34a; color: #ffffff; border-color: #15803d; }
+  .act-pass:hover:not(:disabled) { background: #15803d !important; }
+  .act-dbl { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
+  .act-dbl:hover:not(:disabled) { background: #b91c1c !important; }
+  .act-rdbl { background: #0b28e2; color: #ffffff; border-color: #0920b8; }
+  .act-rdbl:hover:not(:disabled) { background: #0920b8 !important; }
+
+  .feedback { margin-top: 11px; border-radius: 7px; padding: 11px 13px; font-size: 0.88rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #f0fdf4; border: 1.5px solid #16a34a; color: #14532d; }
+  .feedback.alt { background: #fffbeb; border: 1.5px solid #d97706; color: #78350f; }
+  .feedback.err { background: #fef2f2; border: 1.5px solid #dc2626; color: #7f1d1d; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.96rem; }
+  .feedback-actions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* Post-Auction Review Table */
+  .review-panel {
+    margin-top: 14px; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px;
+    background: #ffffff; display: none;
+  }
+  .review-panel.show { display: block; }
+  table.review-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 6px; }
+  table.review-table th, table.review-table td {
+    border: 1px solid #d1d5db; padding: 5px 7px; text-align: left; vertical-align: top;
+  }
+  table.review-table th { background: #f3f4f6; font-weight: 700; }
+  .tag-ok { color: #15803d; font-weight: 700; }
+  .tag-alt { color: #b45309; font-weight: 700; }
+  .tag-err { color: #b91c1c; font-weight: 700; }
+
+  .cheat-sheet {
+    margin-top: 14px; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px;
+    background: #ffffff; font-size: 0.82rem;
+  }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; margin-top: 5px; }
+  .cheat-item { border-left: 3px solid #111827; padding-left: 8px; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 98px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> SAYC Random-Deal Bidding Coach</h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Accuracy: <strong id="statScore">0 / 0</strong> (<span id="statPct">—</span>)</span>
+      <span class="stat-pill">Deals: <strong id="statDeals">0</strong></span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <button class="btn" id="btnResetStats">Reset</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="focusGroup">
+      <button class="btn active" data-focus="random">🎲 Random</button>
+      <button class="btn" data-focus="1nt">🃏 1NT / 2NT Conventions</button>
+      <button class="btn" data-focus="ladder">🪜 NT Ladder</button>
+      <button class="btn" data-focus="majors">♠ Major Fits &amp; 6-Card</button>
+      <button class="btn" data-focus="comp">⚔ Competitive</button>
+    </div>
+    <div class="group">
+      <select id="selStyle" class="mode-select" title="Coaching style">
+        <option value="coach">Coach Mode (Stop on Mistake)</option>
+        <option value="free">Free-Bid Mode (Grade at End)</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="chkAssist" checked> Coach Assist</label>
+      <label class="toggle"><input type="checkbox" id="chkHcp" checked> Show HCP</label>
+    </div>
+  </div>
+
+  <div class="hand-banner">
+    <div class="hand-title">
+      <span id="dealNum">Deal #1</span>
+      <span id="focusBadge" class="badge badge-mode">Random</span>
+      <span id="complexBadge" class="badge badge-warn" style="display:none;">Complex / High-Level — Copy for AI Review</span>
+    </div>
+    <div class="group">
+      <button class="btn" id="btnCopy">📋 Copy Hand for Chat</button>
+      <button class="btn" id="btnReveal">Reveal All 4 Hands</button>
+      <button class="btn" id="btnRedealSame">Replay Deal</button>
+      <button class="btn primary" id="btnNewDeal">New Random Deal →</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card-panel">
+      <table class="compass-table">
+        <tr><td></td><td id="seatN"></td><td></td></tr>
+        <tr><td id="seatE"></td><td id="centerCell"></td><td id="seatW"></td></tr>
+        <tr><td></td><td id="seatS"></td><td></td></tr>
+      </table>
+
+      <div style="margin-top: 12px;">
+        <div class="section-label">
+          <span>Live Auction</span>
+          <span id="contractBanner" style="text-transform:none; color:#111827;"></span>
+        </div>
+        <table class="auction-table" id="auctionTable"></table>
+        <div id="alertArea"></div>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <div class="section-label">
+        <span>Your Call (South)</span>
+        <span id="roundIndicator" style="text-transform:none;"></span>
+      </div>
+
+      <div id="coachBar" class="coach-bar"></div>
+
+      <div class="bidding-box">
+        <div class="bid-grid" id="bidGrid"></div>
+        <div class="bid-actions">
+          <button class="bid-btn act-pass" data-bid="P">PASS</button>
+          <button class="bid-btn act-dbl" data-bid="X">DBL</button>
+          <button class="bid-btn act-rdbl" data-bid="XX">RDBL</button>
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+  </div>
+
+  <div id="reviewPanel" class="review-panel">
+    <div class="section-label" style="margin-bottom:4px;">
+      <span>Full Auction Breakdown &amp; SAYC Textbook Comparison</span>
+      <span id="nsTotals" style="text-transform:none; color:#111827;"></span>
+    </div>
+    <div id="reviewContent"></div>
+  </div>
+
+  <div class="cheat-sheet">
+    <div class="section-label" style="margin-bottom:4px;"><span>SAYC Quick Reference (3-Second Pre-Bid Ritual)</span></div>
+    <div class="cheat-grid">
+      <div class="cheat-item"><strong>1. Balanced NT Ladder:</strong> <code>1x→1NT</code> 12–14 · <code>1NT</code> 15–17 · <code>1x→2NT</code> 18–19 · <code>2NT</code> 20–21 · <code>2♣→2NT</code> 22–24.</div>
+      <div class="cheat-item"><strong>2. 1NT / 2NT Conventions:</strong> <code>2♣/3♣</code> Stayman (4M) · <code>2♦*/3♦*</code> → <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> · <code>2♥*/3♥*</code> → <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> (always complete!).</div>
+      <div class="cheat-item"><strong>3. Bergen Points:</strong> Starting = HCP + Length (+1 per card over 4). Shortness (V=5, S=3, D=1) ONLY after 8+ trump fit!</div>
+      <div class="cheat-item"><strong>4. Traffic Lights:</strong> 🔴 Stop on 6–9 raises &amp; forced bids · 🟠 Invite 2NT (11–12) / 3M (10–12) · 🟢 Never pass 3-level new suit!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVGS = { S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`, H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`, D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`, C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>` };
+const RANKS = "AKQJT98765432";
+const HCP_MAP = { A: 4, K: 3, Q: 2, J: 1 };
+const SEATS = ["W", "N", "E", "S"];
+const SUITS = ["S", "H", "D", "C"];
+const STRAINS = ["C", "D", "H", "S", "NT"];
+const VULS = ["None", "NS", "EW", "All"];
+const SUIT_SYM = { S: "♠", H: "♥", D: "♦", C: "♣", NT: "NT" };
+
+// ==================== ENGINE CORE (EXPORTABLE FOR NODE TESTS) ====================
+function analyzeHand(handStr) {
+  const parts = handStr.split(".");
+  const suits = { S: parts[0], H: parts[1], D: parts[2], C: parts[3] };
+  const lens = { S: parts[0].length, H: parts[1].length, D: parts[2].length, C: parts[3].length };
+  let hcp = 0;
+  const suitHcp = { S: 0, H: 0, D: 0, C: 0 };
+  for (const s of SUITS) {
+    for (const c of suits[s]) {
+      const v = HCP_MAP[c] || 0;
+      hcp += v;
+      suitHcp[s] += v;
+    }
+  }
+  const lenPts = SUITS.reduce((acc, s) => acc + Math.max(0, lens[s] - 4), 0);
+  const startPts = hcp + lenPts;
+  const sortedLens = Object.values(lens).sort((a, b) => b - a);
+  const isBalanced = sortedLens[3] >= 2 && sortedLens[2] >= 3; // 4333, 4432, 5332
+  const isSemiBalanced = sortedLens[3] >= 2;
+  const ruleOf20 = hcp + sortedLens[0] + sortedLens[1] >= 20;
+  const aces = SUITS.reduce((a, s) => a + (suits[s].includes("A") ? 1 : 0), 0);
+
+  function hasStopper(s) {
+    const cards = suits[s], l = lens[s];
+    if (cards.includes("A")) return true;
+    if (cards.includes("K") && l >= 2) return true;
+    if (cards.includes("Q") && l >= 3) return true;
+    if (cards.includes("J") && l >= 4) return true;
+    return false;
+  }
+  function isGoodSuit(s, minLen) {
+    if (lens[s] < minLen) return false;
+    const cards = suits[s];
+    const top3 = ["A", "K", "Q"].filter(r => cards.includes(r)).length;
+    const top5 = ["A", "K", "Q", "J", "T"].filter(r => cards.includes(r)).length;
+    return suitHcp[s] >= 4 || top3 >= 2 || top5 >= 3;
+  }
+  function dummyPts(trump) {
+    let sp = 0;
+    for (const s of SUITS) {
+      if (s === trump) continue;
+      if (lens[s] === 0) sp += 5;
+      else if (lens[s] === 1) sp += 3;
+      else if (lens[s] === 2) sp += 1;
+    }
+    return hcp + sp;
+  }
+  function longestSuit(candidates = SUITS) {
+    let best = candidates[0];
+    for (const s of candidates) {
+      if (lens[s] > lens[best] || (lens[s] === lens[best] && suitHcp[s] > suitHcp[best])) best = s;
+    }
+    return best;
+  }
+  return { handStr, suits, lens, suitHcp, hcp, lenPts, startPts, sortedLens, isBalanced, isSemiBalanced, ruleOf20, aces, hasStopper, isGoodSuit, dummyPts, longestSuit };
+}
+
+function bidRank(bid) {
+  const c = bid.replace("*", "");
+  if (c === "P" || c === "X" || c === "XX") return -1;
+  return (parseInt(c[0], 10) - 1) * 5 + STRAINS.indexOf(c.slice(1));
+}
+function minLevelFor(strain, maxRank) {
+  for (let lvl = 1; lvl <= 7; lvl++) {
+    if (bidRank(lvl + strain) > maxRank) return lvl;
+  }
+  return 8;
+}
+function partnerOf(seat) { return SEATS[(SEATS.indexOf(seat) + 2) % 4]; }
+function sameSide(a, b) { return a === b || partnerOf(a) === b; }
+
+function parseAuction(calls, dealer) {
+  const dlrIdx = SEATS.indexOf(dealer);
+  let maxRank = -1;
+  let lastContract = null;
+  let lastNonPass = null;
+  let openerIdx = -1;
+  const entries = calls.map((raw, idx) => {
+    const clean = raw.replace("*", "");
+    const seat = SEATS[(dlrIdx + idx) % 4];
+    const rank = bidRank(clean);
+    if (openerIdx === -1 && clean !== "P") openerIdx = idx;
+    if (rank >= 0) {
+      maxRank = rank;
+      lastContract = { bid: clean, seat, level: parseInt(clean[0], 10), strain: clean.slice(1), rank, idx };
+      lastNonPass = { bid: clean, seat, idx };
+    } else if (clean === "X" || clean === "XX") {
+      lastNonPass = { bid: clean, seat, idx };
+    }
+    return { raw, clean, seat, idx, rank };
+  });
+  const currentSeat = SEATS[(dlrIdx + calls.length) % 4];
+  const trailingPasses = (() => {
+    let p = 0;
+    for (let i = entries.length - 1; i >= 0 && entries[i].clean === "P"; i--) p++;
+    return p;
+  })();
+  const isOver = (entries.length >= 4 && !lastContract && trailingPasses >= 4) || (lastContract && trailingPasses >= 3);
+  const canDouble = !isOver && !!lastContract && lastNonPass && lastNonPass.bid !== "X" && lastNonPass.bid !== "XX" && !sameSide(lastContract.seat, currentSeat);
+  const canRedouble = !isOver && !!lastContract && lastNonPass && lastNonPass.bid === "X" && sameSide(lastContract.seat, currentSeat);
+
+  function isLegal(bid) {
+    const c = bid.replace("*", "");
+    if (c === "P") return !isOver;
+    if (c === "X") return canDouble;
+    if (c === "XX") return canRedouble;
+    const r = bidRank(c);
+    return !isOver && r > maxRank && r <= 34;
+  }
+  return { entries, dlrIdx, currentSeat, maxRank, lastContract, lastNonPass, openerIdx, isOver, canDouble, canRedouble, isLegal };
+}
+
+function makeDecision(obj) {
+  return Object.assign({
+    bid: "P", alts: [], meaning: "Pass", light: "red", lightLabel: "🔴 RED LIGHT — Pass",
+    partnerSummary: "", alert: null, reason: "", traps: {}
+  }, obj);
+}
+
+function betterMinor(h) {
+  if (h.lens.D > h.lens.C) return "D";
+  if (h.lens.C > h.lens.D) return "C";
+  return h.lens.D >= 4 ? "D" : "C";
+}
+
+function decideSAYC(handStr, seat, calls, dealer) {
+  const h = analyzeHand(handStr);
+  const st = parseAuction(calls, dealer);
+  const partner = partnerOf(seat);
+  const myEntries = st.entries.filter(e => e.seat === seat);
+  const pEntries = st.entries.filter(e => e.seat === partner);
+  const myNonPass = myEntries.filter(e => e.clean !== "P");
+  const pNonPass = pEntries.filter(e => e.clean !== "P");
+  const oppNonPass = st.entries.filter(e => !sameSide(e.seat, seat) && e.clean !== "P");
+  const isFourthSeat = calls.length === 3 && st.openerIdx === -1;
+
+  const legalOrPass = (dec) => {
+    if (!st.isLegal(dec.bid)) {
+      return makeDecision({
+        bid: "P", meaning: "Pass (auction already too high)", light: "red",
+        lightLabel: "🔴 RED LIGHT — Pass",
+        partnerSummary: dec.partnerSummary,
+        reason: "The auction has moved past a safe level — Pass."
+      });
+    }
+    dec.alts = (dec.alts || []).filter(b => b !== dec.bid && st.isLegal(b));
+    return dec;
+  };
+
+  // ==================== 1. OPENING BID (NO ONE HAS BID YET) ====================
+  if (st.openerIdx === -1) {
+    const posNote = calls.length === 0 ? "1st seat (Dealer)" : `${calls.length + 1}${["st","nd","rd","th"][calls.length]} seat (passed to you)`;
+    if (h.hcp >= 22) {
+      return legalOrPass(makeDecision({
+        bid: "2C", alert: "Strong Artificial (22+ HCP)", meaning: "Strong 2♣ (22+ HCP)",
+        light: "green", lightLabel: "🟢 GREEN LIGHT — Strong 2♣ Opening (22+ HCP)",
+        partnerSummary: `${posNote}. You hold ${h.hcp} HCP — strong artificial opening territory!`,
+        reason: `With ${h.hcp} HCP (22+), open strong artificial 2♣ (forcing).`,
+        traps: { P: "Never pass with 22+ HCP!", "2NT": "2NT is 20–21 HCP. With 22+, open 2♣ first (then rebid 2NT with 22–24)." }
+      }));
+    }
+    if (h.isBalanced && h.hcp >= 20 && h.hcp <= 21) {
+      return legalOrPass(makeDecision({
+        bid: "2NT", meaning: "20–21 HCP Balanced",
+        light: "green", lightLabel: "🟢 Opening 2NT (20–21 Balanced)",
+        partnerSummary: `${posNote}. Balanced ${h.hcp} HCP → 4th rung of the SAYC NT Ladder!`,
+        reason: `Textbook 2NT opening: ${h.hcp} HCP and balanced shape (${h.lens.S}-${h.lens.H}-${h.lens.D}-${h.lens.C}).`,
+        traps: { "1NT": "1NT is 15–17 HCP — with 20–21 balanced, open 2NT!", "2C": "2♣ needs 22+ HCP; 20–21 balanced opens 2NT directly." }
+      }));
+    }
+    if (h.isBalanced && h.hcp >= 15 && h.hcp <= 17 && h.lens.S < 5 && h.lens.H < 5) {
+      return legalOrPass(makeDecision({
+        bid: "1NT", meaning: "15–17 HCP Balanced",
+        light: "green", lightLabel: "🟢 Opening 1NT (15–17 Balanced)",
+        partnerSummary: `${posNote}. Balanced ${h.hcp} HCP with no 5-card major → 1NT.`,
+        reason: `Textbook SAYC 1NT opening: ${h.hcp} HCP balanced (${h.lens.S}-${h.lens.H}-${h.lens.D}-${h.lens.C}).`,
+        traps: { "2NT": "2NT is 20–21 HCP! With 15–17 balanced, open 1NT.", P: "Never pass with 15–17 HCP!" }
+      }));
+    }
+    const openThresh = isFourthSeat ? (h.hcp + h.lens.S >= 15) : (h.startPts >= 12 || (h.ruleOf20 && h.hcp >= 11));
+    if (openThresh) {
+      let suit;
+      if (h.lens.S >= 5 || h.lens.H >= 5) {
+        suit = h.lens.S >= h.lens.H ? "S" : "H";
+      } else {
+        suit = betterMinor(h);
+      }
+      const alts = (h.isBalanced && h.hcp >= 15 && h.hcp <= 17 && (suit === "S" || suit === "H")) ? ["1NT"] : [];
+      const traps = {};
+      if (h.hcp <= 14 && h.isBalanced) traps["1NT"] = `Only ${h.hcp} HCP! SAYC 1NT requires 15–17 HCP. Open 1${SUIT_SYM[suit]} and rebid 1NT (12–14 rung).`;
+      if (h.hcp >= 18 && h.hcp <= 19 && h.isBalanced) traps["1NT"] = `${h.hcp} HCP is too strong for 1NT (15–17)! Open 1${SUIT_SYM[suit]} and jump-rebid 2NT (18–19 rung).`;
+      if (h.hcp >= 18 && h.hcp <= 19 && h.isBalanced) traps["2NT"] = `Opening 2NT is 20–21 HCP! With ${h.hcp} HCP, open 1${SUIT_SYM[suit]} and jump-rebid 2NT later.`;
+      return legalOrPass(makeDecision({
+        bid: "1" + suit, alts, meaning: `12–21 Starting Pts, ${suit === "S" || suit === "H" ? "5+" : "3+"} ${SUIT_SYM[suit]}`,
+        light: "green", lightLabel: `🟢 Opening Bid (${h.hcp} HCP + ${h.lenPts} Len = ${h.startPts} Starting Pts)`,
+        partnerSummary: `${posNote}. ${h.startPts} Starting Pts (${h.hcp} HCP + ${h.lenPts} length).`,
+        reason: `Open 1${SUIT_SYM[suit]} (${suit === "S" || suit === "H" ? "5-card major" : "better minor"}, ${h.startPts} Starting Pts).`,
+        traps
+      }));
+    }
+    // Preempts (not 4th seat)
+    if (!isFourthSeat) {
+      const long7 = SUITS.find(s => h.lens[s] >= 7 && h.hcp >= 5 && h.hcp <= 9 && h.suitHcp[s] >= 3);
+      if (long7) {
+        return legalOrPass(makeDecision({
+          bid: "3" + long7, alts: ["P"], meaning: `Preempt (7+ ${SUIT_SYM[long7]}, 5–9 HCP)`,
+          light: "red", lightLabel: `🔴 Preemptive 3${SUIT_SYM[long7]} (7-Card Suit, ${h.hcp} HCP)`,
+          partnerSummary: `${posNote}. Weak hand (${h.hcp} HCP) with a 7-card ${SUIT_SYM[long7]} suit.`,
+          reason: `Classic 3-level preempt (3${SUIT_SYM[long7]}): 7-card suit and ${h.hcp} HCP.`
+        }));
+      }
+      const weak2 = ["S", "H", "D"].find(s => h.lens[s] === 6 && h.hcp >= 5 && h.hcp <= 10 && h.isGoodSuit(s, 6) && (s === "S" || h.lens.S < 4) && (s === "H" || h.lens.H < 4));
+      if (weak2) {
+        return legalOrPass(makeDecision({
+          bid: "2" + weak2, alts: ["P"], meaning: `Weak Two (6 ${SUIT_SYM[weak2]}, 5–10 HCP)`,
+          light: "red", lightLabel: `🔴 Weak Two 2${SUIT_SYM[weak2]} (6-Card Suit, ${h.hcp} HCP)`,
+          partnerSummary: `${posNote}. ${h.hcp} HCP with a good 6-card ${SUIT_SYM[weak2]} suit.`,
+          reason: `Textbook SAYC Weak Two (2${SUIT_SYM[weak2]}): 5–10 HCP and a quality 6-card suit.`
+        }));
+      }
+    }
+    return legalOrPass(makeDecision({
+      bid: "P", meaning: "Pass (<12 Starting Pts)",
+      light: "red", lightLabel: `🔴 RED LIGHT — Pass (${h.hcp} HCP, ${h.startPts} Starting Pts)`,
+      partnerSummary: `${posNote}. ${h.hcp} HCP (${h.startPts} Starting Pts) — below opening strength.`,
+      reason: `Pass with ${h.hcp} HCP (${h.startPts} Starting Pts) and no preemptive suit.`
+    }));
+  }
+
+  const opener = st.entries[st.openerIdx];
+  const openerSeat = opener.seat;
+  const openerBid = opener.clean;
+  const weOpened = sameSide(openerSeat, seat);
+  const iOpened = openerSeat === seat;
+  const pOpened = openerSeat === partner;
+
+  // ==================== 2. UNCONTESTED 1NT / 2NT AUCTIONS ====================
+  if (weOpened && oppNonPass.length === 0 && (openerBid === "1NT" || openerBid === "2NT")) {
+    const is2NT = openerBid === "2NT";
+    const baseMin = is2NT ? 20 : 15;
+    const baseMax = is2NT ? 21 : 17;
+    const lvl = is2NT ? 3 : 2;
+    const gameNeed = is2NT ? 5 : 10;
+    const invMin = is2NT ? 99 : 8; // over 2NT, 5+ is already game!
+
+    // --- 2A. Responder's 1st bid over 1NT / 2NT ---
+    if (pOpened && myNonPass.length === 0) {
+      if (h.lens.S >= 5 && h.lens.S >= h.lens.H) {
+        return legalOrPass(makeDecision({
+          bid: lvl + "H", alert: `Jacoby Transfer: 5+ ♠`,
+          meaning: `Jacoby Transfer to ♠ (5+ ♠)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Jacoby Transfer (${lvl}♥* → ♠)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax} balanced). You hold ${h.lens.S} Spades and ${h.hcp} HCP!`,
+          reason: `With 5+ Spades opposite ${openerBid}, always bid ${lvl}♥* (Jacoby Transfer to Spades) first — regardless of point count!`,
+          traps: {
+            [lvl + "S"]: `In SAYC, ${lvl}♥* is the transfer to Spades (not ${lvl}♠ directly)!`,
+            [lvl + "C"]: `Use Stayman (${lvl}♣) with a 4-card major. With 5+ Spades, always Transfer (${lvl}♥*)!`,
+            P: `Never pass ${openerBid} with a 5-card major — transfer to Spades (${lvl}♥*) so the strong hand declares!`
+          }
+        }));
+      }
+      if (h.lens.H >= 5) {
+        return legalOrPass(makeDecision({
+          bid: lvl + "D", alert: `Jacoby Transfer: 5+ ♥`,
+          meaning: `Jacoby Transfer to ♥ (5+ ♥)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Jacoby Transfer (${lvl}♦* → ♥)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax} balanced). You hold ${h.lens.H} Hearts and ${h.hcp} HCP!`,
+          reason: `With 5+ Hearts opposite ${openerBid}, always bid ${lvl}♦* (Jacoby Transfer to Hearts) first!`,
+          traps: {
+            [lvl + "H"]: `Over ${openerBid}, ${lvl}♥* transfers to SPADES! Bid ${lvl}♦* to transfer to Hearts!`,
+            [lvl + "C"]: `With 5+ Hearts, Transfer (${lvl}♦*) instead of Stayman (${lvl}♣)!`
+          }
+        }));
+      }
+      if ((h.lens.S === 4 || h.lens.H === 4) && h.hcp >= (is2NT ? 5 : 8)) {
+        return legalOrPass(makeDecision({
+          bid: lvl + "C", alert: "Stayman (asks for 4-card major)",
+          meaning: "Stayman (4-card major, invitational+)",
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Stayman (${lvl}♣)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax}). You have ${h.hcp} HCP (${baseMin + h.hcp}–${baseMax + h.hcp} combined) + a 4-card major!`,
+          reason: `Bid ${lvl}♣ (Stayman) to check for a 4–4 major fit before settling in No-Trump.`,
+          traps: {
+            [lvl + "H"]: `Transfers (${lvl}♥*) promise 5+ Spades! With only 4 cards, use Stayman (${lvl}♣)!`,
+            [lvl + "D"]: `Transfers (${lvl}♦*) promise 5+ Hearts! With only 4 cards, use Stayman (${lvl}♣)!`,
+            "3NT": `Check for a 4–4 major fit with Stayman (${lvl}♣) first — you can still bid 3NT if partner bids ${lvl}♦!`
+          }
+        }));
+      }
+      if (!is2NT && h.hcp <= 7 && h.lens.S === 4 && h.lens.H === 4 && h.lens.D >= 4 && h.lens.C <= 1) {
+        return legalOrPass(makeDecision({
+          bid: "2C", alts: ["P"], alert: "Garbage Stayman",
+          meaning: "Garbage Stayman (4-4-4-1 short ♣ — Pass any reply)",
+          light: "amber", lightLabel: "🟠 Garbage Stayman (4-4-4-1 Short ♣)",
+          partnerSummary: `Partner opened 1NT (15–17). You have ${h.hcp} HCP with 4-4-4-1 (short ♣) — you can Pass 2♦, 2♥, or 2♠!`,
+          reason: `With 4-4-4-1 (short ♣) and ${h.hcp} HCP, bid 2♣ (Garbage Stayman) and Pass whatever partner bids! (Pass is also playable.)`,
+          traps: { "2H": "Never transfer with only 4 Spades!", "2D": "Never transfer with only 4 Hearts!" }
+        }));
+      }
+      if (h.hcp < (is2NT ? 5 : 8)) {
+        return legalOrPass(makeDecision({
+          bid: "P", meaning: `Pass (${baseMin + h.hcp}–${baseMax + h.hcp} combined)`,
+          light: "red", lightLabel: `🔴 RED LIGHT — Pass (${baseMin + h.hcp}–${baseMax + h.hcp} Combined HCP)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax}). Your ${h.hcp} HCP gives ${baseMin + h.hcp}–${baseMax + h.hcp} combined (short of 25).`,
+          reason: `Stop in ${openerBid}: combined HCP (${baseMin + h.hcp}–${baseMax + h.hcp}) is below game and you have no 5-card major to transfer.`,
+          traps: { "2NT": `Only ${h.hcp} HCP — inviting 2NT needs 8–9 HCP!`, "3NT": `Combined ${baseMin + h.hcp}–${baseMax + h.hcp} HCP is short of the 25 needed for 3NT!` }
+        }));
+      }
+      if (!is2NT && h.hcp <= 9) {
+        return legalOrPass(makeDecision({
+          bid: "2NT", meaning: "Invitational (8–9 HCP balanced)",
+          light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite 2NT (${h.hcp} HCP → 23–26 Combined)`,
+          partnerSummary: `Partner opened 1NT (15–17). Your ${h.hcp} HCP makes 23–26 combined — game opposite 16–17, stop opposite 15!`,
+          reason: `Bid 2NT (🟠 Amber Light Invite: 8–9 HCP balanced, no 4-card major).`,
+          traps: { P: `With ${h.hcp} HCP opposite 15–17, you could have 25–26 combined — invite with 2NT!`, "3NT": `Slightly light for 3NT (needs 10+ HCP) — invite with 2NT first.` }
+        }));
+      }
+      if (h.hcp >= (is2NT ? 13 : 18)) {
+        return legalOrPass(makeDecision({
+          bid: "6NT", meaning: `Small Slam (${baseMin + h.hcp}+ combined)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — 6NT Slam (${baseMin + h.hcp}+ Combined HCP!)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax}) + your ${h.hcp} HCP = ${baseMin + h.hcp}–${baseMax + h.hcp} (33+ = Small Slam!).`,
+          reason: `33+ combined balanced HCP → bid 6NT directly!`
+        }));
+      }
+      if (h.hcp >= (is2NT ? 11 : 16)) {
+        return legalOrPass(makeDecision({
+          bid: "4NT", alts: ["3NT"], meaning: "Quantitative Slam Invite (31–32 combined)",
+          light: "amber", lightLabel: `🟠 Quantitative 4NT (${baseMin + h.hcp}–${baseMax + h.hcp} Combined)`,
+          partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax}) + your ${h.hcp} HCP = ${baseMin + h.hcp}–${baseMax + h.hcp}.`,
+          reason: `Quantitative 4NT invites partner to bid 6NT with a maximum (${baseMax} HCP) or pass with a minimum.`
+        }));
+      }
+      return legalOrPass(makeDecision({
+        bid: "3NT", meaning: `Game (${baseMin + h.hcp}–${baseMax + h.hcp} combined)`,
+        light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 3NT (${baseMin + h.hcp}–${baseMax + h.hcp} Combined!)`,
+        partnerSummary: `Partner opened ${openerBid} (${baseMin}–${baseMax}) + your ${h.hcp} HCP = ${baseMin + h.hcp}–${baseMax + h.hcp} HCP (no 4-card major).`,
+        reason: `25+ combined balanced HCP with no major fit → bid 3NT!`,
+        traps: { P: `Never pass ${openerBid} with ${h.hcp} HCP (${baseMin + h.hcp}+ combined)! Bid 3NT!`, "2NT": `With ${h.hcp} HCP opposite 15–17 (25+ guaranteed!), bid 3NT directly — don't invite!` }
+      }));
+    }
+
+    // --- 2B. Opener's 2nd bid over Responder's 1st bid (Transfers / Stayman / 2NT Invite) ---
+    if (iOpened && myNonPass.length === 1 && pNonPass.length === 1) {
+      const resp = pNonPass[0].clean;
+      if (resp === lvl + "D" || resp === lvl + "H") {
+        const target = resp === lvl + "D" ? "H" : "S";
+        const superAccept = !is2NT && h.hcp === 17 && h.lens[target] >= 4;
+        const primary = superAccept ? "3" + target : lvl + target;
+        const alts = superAccept ? [lvl + target] : [];
+        return legalOrPass(makeDecision({
+          bid: primary, alts,
+          meaning: superAccept ? `Super-Accept Transfer (17 max + 4+ ${SUIT_SYM[target]})` : `Complete Transfer to ${SUIT_SYM[target]}`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Mandatory Transfer to ${SUIT_SYM[target]}!`,
+          partnerSummary: `Partner bid ${resp}* = Jacoby Transfer showing 5+ ${SUIT_SYM[target]}!`,
+          reason: superAccept
+            ? `With a maximum 17 HCP and 4-card ${SUIT_SYM[target]} support, super-accept to 3${SUIT_SYM[target]} (2${SUIT_SYM[target]} is also always safe)!`
+            : `Over ${openerBid} – ${resp}*, opener MUST complete the transfer to ${lvl}${SUIT_SYM[target]} (even with only 2 cards in ${SUIT_SYM[target]})!`,
+          traps: {
+            P: `NEVER pass a Jacoby Transfer (${resp}*)! Partner does NOT have ${SUIT_SYM[resp[1]]} — they have 5+ ${SUIT_SYM[target]}!`,
+            ["4" + resp[1]]: `STOP! ${resp}* is a transfer to ${SUIT_SYM[target]}, NOT ${SUIT_SYM[resp[1]]}! Bid ${lvl}${SUIT_SYM[target]}!`,
+            ["3" + resp[1]]: `STOP! ${resp}* shows ${SUIT_SYM[target]}, NOT ${SUIT_SYM[resp[1]]}! Bid ${lvl}${SUIT_SYM[target]}!`,
+            "2NT": `Never refuse a transfer with 2NT — always complete to ${lvl}${SUIT_SYM[target]}!`
+          }
+        }));
+      }
+      if (resp === lvl + "C") {
+        let reply = lvl + "D", desc = "No 4-card major";
+        if (h.lens.H >= 4) { reply = lvl + "H"; desc = "4+ Hearts (may also have 4 Spades)"; }
+        else if (h.lens.S >= 4) { reply = lvl + "S"; desc = "4+ Spades (denies 4 Hearts)"; }
+        return legalOrPass(makeDecision({
+          bid: reply, meaning: `Stayman Reply: ${desc}`,
+          light: "green", lightLabel: `🟢 Answer Partner's Stayman (${resp})`,
+          partnerSummary: `Partner bid ${resp} (Stayman) asking if you hold a 4-card major.`,
+          reason: `Reply ${reply}: ${desc}.`,
+          traps: { P: `Never pass Stayman (${resp})! Answer ${lvl}♥, ${lvl}♠, or ${lvl}♦.` }
+        }));
+      }
+      if (!is2NT && resp === "2NT") {
+        const accept = h.hcp >= 16;
+        return legalOrPass(makeDecision({
+          bid: accept ? "3NT" : "P",
+          meaning: accept ? "Accept Invite (16–17 HCP)" : "Decline Invite (15 HCP min)",
+          light: accept ? "green" : "red",
+          lightLabel: accept ? `🟢 Accept 2NT Invite (${h.hcp} HCP)` : `🔴 Decline 2NT Invite (15 HCP Min)`,
+          partnerSummary: `Partner invited 2NT (8–9 HCP balanced). Your ${h.hcp} HCP gives ${h.hcp + 8}–${h.hcp + 9} combined.`,
+          reason: accept ? `With ${h.hcp} HCP (non-minimum 1NT), accept the invite and bid 3NT!` : `With a minimum 15 HCP, decline the invite and Pass 2NT.`
+        }));
+      }
+      if (resp === "4NT") {
+        const accept = h.hcp >= baseMax;
+        return legalOrPass(makeDecision({
+          bid: accept ? "6NT" : "P",
+          meaning: accept ? `Accept Slam Invite (${h.hcp} max)` : `Decline Slam Invite (${h.hcp})`,
+          light: accept ? "green" : "red",
+          lightLabel: accept ? "🟢 Maximum — Bid 6NT!" : "🔴 Non-Max — Pass 4NT",
+          partnerSummary: `Partner bid quantitative 4NT (inviting 6NT if you are maximum).`,
+          reason: accept ? `Maximum ${h.hcp} HCP → bid 6NT!` : `Not a maximum (${h.hcp} HCP) → Pass 4NT.`
+        }));
+      }
+      return legalOrPass(makeDecision({
+        bid: "P", meaning: "Pass partner's sign-off/game",
+        light: "red", lightLabel: "🔴 RED LIGHT — Pass",
+        partnerSummary: `Partner placed the final contract (${resp}) after your ${openerBid} (${baseMin}–${baseMax}).`,
+        reason: `You already described your hand completely with ${openerBid} — Pass.`
+      }));
+    }
+
+    // --- 2C. Responder's 2nd bid after Opener completed Transfer or Stayman ---
+    if (pOpened && myNonPass.length === 1 && pNonPass.length === 2) {
+      const myFirst = myNonPass[0].clean;
+      const opReply = pNonPass[1].clean;
+      // After Transfer
+      if (myFirst === lvl + "D" || myFirst === lvl + "H") {
+        const M = myFirst === lvl + "D" ? "H" : "S";
+        const superAccepted = opReply === "3" + M && !is2NT;
+        if (superAccepted) {
+          const go = h.hcp >= 6 || h.lens[M] >= 6;
+          return legalOrPass(makeDecision({
+            bid: go ? "4" + M : "P",
+            meaning: go ? `Accept Super-Accept → 4${SUIT_SYM[M]}` : `Pass Super-Accept (${h.hcp} HCP)`,
+            light: go ? "green" : "red",
+            lightLabel: go ? `🟢 Partner Super-Accepted (17 + 4${SUIT_SYM[M]}) → Bid 4${SUIT_SYM[M]}!` : `🔴 Too Weak — Pass 3${SUIT_SYM[M]}`,
+            partnerSummary: `Partner super-accepted to 3${SUIT_SYM[M]} (17 HCP max + 4-card ${SUIT_SYM[M]} fit!).`,
+            reason: go ? `With ${h.hcp} HCP opposite 17 + 4-card fit, bid 4${SUIT_SYM[M]}!` : `Only ${h.hcp} HCP — stop in 3${SUIT_SYM[M]}.`
+          }));
+        }
+        if (h.hcp < (is2NT ? 5 : 8)) {
+          return legalOrPass(makeDecision({
+            bid: "P", meaning: `Sign-off in ${lvl}${SUIT_SYM[M]} (${h.hcp} HCP)`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Pass ${lvl}${SUIT_SYM[M]} (${baseMin + h.hcp}–${baseMax + h.hcp} Combined)`,
+            partnerSummary: `Partner completed your transfer to ${lvl}${SUIT_SYM[M]} (${baseMin}–${baseMax} HCP).`,
+            reason: `With ${h.hcp} HCP, sign off by Passing ${lvl}${SUIT_SYM[M]}!`
+          }));
+        }
+        if (!is2NT && h.hcp <= 9) {
+          const bid = h.lens[M] >= 6 ? "3" + M : "2NT";
+          return legalOrPass(makeDecision({
+            bid, meaning: h.lens[M] >= 6 ? `Invite 3${SUIT_SYM[M]} (6+ ${SUIT_SYM[M]}, 8–9 HCP)` : `Invite 2NT (5 ${SUIT_SYM[M]}, 8–9 HCP)`,
+            light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite ${bid} (${h.hcp} HCP → 23–26 Combined)`,
+            partnerSummary: `Partner completed transfer to 2${SUIT_SYM[M]} (15–17). You have ${h.hcp} HCP and ${h.lens[M]} ${SUIT_SYM[M]}.`,
+            reason: h.lens[M] >= 6 ? `With 6+ ${SUIT_SYM[M]} and 8–9 HCP, invite with 3${SUIT_SYM[M]}!` : `With exactly 5 ${SUIT_SYM[M]} and 8–9 HCP, invite with 2NT (partner picks 3NT/4${SUIT_SYM[M]}/3${SUIT_SYM[M]}/Pass)!`,
+            traps: { P: `Too strong to pass (${h.hcp} HCP + ${h.lens[M]}-card major = 23–26 combined)! Invite with ${bid}!` }
+          }));
+        }
+        const bid = h.lens[M] >= 6 ? "4" + M : "3NT";
+        return legalOrPass(makeDecision({
+          bid, alts: h.lens[M] === 5 ? ["4" + M] : [],
+          meaning: h.lens[M] >= 6 ? `Game in ${SUIT_SYM[M]} (6+ ${SUIT_SYM[M]}, ${h.hcp} HCP)` : `Choice of Games: 3NT (5 ${SUIT_SYM[M]}, ${h.hcp} HCP)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Game (${baseMin + h.hcp}+ Combined HCP!)`,
+          partnerSummary: `Partner completed transfer to ${lvl}${SUIT_SYM[M]} (${baseMin}–${baseMax}). You have ${h.hcp} HCP and ${h.lens[M]} ${SUIT_SYM[M]}.`,
+          reason: h.lens[M] >= 6 ? `With 6+ ${SUIT_SYM[M]} (guaranteed 8+ fit) and game values, bid 4${SUIT_SYM[M]}!` : `With exactly 5 ${SUIT_SYM[M]} and game values, bid 3NT (partner will pull to 4${SUIT_SYM[M]} with 3+ ${SUIT_SYM[M]}).`,
+          traps: { P: `You have ${baseMin + h.hcp}+ combined HCP — never pass ${lvl}${SUIT_SYM[M]}!` }
+        }));
+      }
+      // After Stayman
+      if (myFirst === lvl + "C") {
+        const replySuit = opReply.slice(1);
+        const foundFit = (replySuit === "H" || replySuit === "S") && h.lens[replySuit] >= 4;
+        if (h.hcp <= (is2NT ? 4 : 7)) {
+          return legalOrPass(makeDecision({
+            bid: "P", meaning: `Garbage Stayman Sign-Off (${opReply})`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Pass ${opReply} (Garbage Stayman!)`,
+            partnerSummary: `Partner answered ${opReply} to your Garbage Stayman (${h.hcp} HCP).`,
+            reason: `Pass ${opReply}! That completes your Garbage Stayman escape at the ${lvl}-level.`
+          }));
+        }
+        if (foundFit) {
+          if (!is2NT && h.hcp <= 9) {
+            return legalOrPass(makeDecision({
+              bid: "3" + replySuit, meaning: `Invite 3${SUIT_SYM[replySuit]} (8–9 HCP + 4–4 fit)`,
+              light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite 3${SUIT_SYM[replySuit]}`,
+              partnerSummary: `Partner showed 4 ${SUIT_SYM[replySuit]} (8-card fit!). Your ${h.hcp} HCP gives 23–26 combined.`,
+              reason: `Invite game with 3${SUIT_SYM[replySuit]} (8–9 HCP + 4–4 major fit).`
+            }));
+          }
+          return legalOrPass(makeDecision({
+            bid: "4" + replySuit, meaning: `Game in 4${SUIT_SYM[replySuit]} (4–4 fit + 25+ HCP)`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 4${SUIT_SYM[replySuit]} (8-Card Fit + 25+ HCP!)`,
+            partnerSummary: `Partner showed 4 ${SUIT_SYM[replySuit]} (8-card fit!) + ${baseMin}–${baseMax} HCP + your ${h.hcp} HCP = ${baseMin + h.hcp}+!`,
+            reason: `You found your 4–4 major fit with game values — bid 4${SUIT_SYM[replySuit]}!`,
+            traps: { P: `You have 25+ HCP and an 8-card fit — bid 4${SUIT_SYM[replySuit]}!` }
+          }));
+        } else {
+          if (!is2NT && h.hcp <= 9) {
+            return legalOrPass(makeDecision({
+              bid: "2NT", meaning: "Invite 2NT (no major fit, 8–9 HCP)",
+              light: "amber", lightLabel: "🟠 AMBER LIGHT — Invite 2NT (No Major Fit)",
+              partnerSummary: `Partner answered ${opReply} (no 4–4 major fit). Your ${h.hcp} HCP gives 23–26 combined.`,
+              reason: `No 4–4 major fit → invite with 2NT (8–9 HCP).`
+            }));
+          }
+          return legalOrPass(makeDecision({
+            bid: "3NT", meaning: "Game 3NT (no major fit, 25+ HCP)",
+            light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 3NT (${baseMin + h.hcp}+ Combined!)`,
+            partnerSummary: `Partner answered ${opReply} (no 4–4 major fit). Combined HCP = ${baseMin + h.hcp}–${baseMax + h.hcp}.`,
+            reason: `No 4–4 major fit with game values → bid 3NT!`
+          }));
+        }
+      }
+    }
+
+    // --- 2D. Opener's 3rd bid after Transfer/Stayman follow-up ---
+    if (iOpened && myNonPass.length === 2 && pNonPass.length === 2) {
+      const p1 = pNonPass[0].clean, p2 = pNonPass[1].clean;
+      if ((p1 === lvl + "D" || p1 === lvl + "H") && (p2 === "2NT" || p2 === "3NT")) {
+        const M = p1 === lvl + "D" ? "H" : "S";
+        const hasFit = h.lens[M] >= 3;
+        if (p2 === "3NT") {
+          return legalOrPass(makeDecision({
+            bid: hasFit ? "4" + M : "P",
+            meaning: hasFit ? `Correct 3NT to 4${SUIT_SYM[M]} (8+ card fit!)` : `Pass 3NT (only 2 ${SUIT_SYM[M]})`,
+            light: hasFit ? "green" : "red",
+            lightLabel: hasFit ? `🟢 8+ Card ${SUIT_SYM[M]} Fit → Pull 3NT to 4${SUIT_SYM[M]}!` : `🔴 Only 2 ${SUIT_SYM[M]} → Pass 3NT`,
+            partnerSummary: `Partner bid 3NT (game values + exactly 5 ${SUIT_SYM[M]}) asking you to pick 3NT vs 4${SUIT_SYM[M]}.`,
+            reason: hasFit ? `With ${h.lens[M]} ${SUIT_SYM[M]} (8+ card fit!), pull 3NT to 4${SUIT_SYM[M]}!` : `With only ${h.lens[M]} ${SUIT_SYM[M]} (no 8-card fit), Pass 3NT.`
+          }));
+        }
+        if (p2 === "2NT") {
+          const max = h.hcp >= 16;
+          const bid = max ? (hasFit ? "4" + M : "3NT") : (hasFit ? "3" + M : "P");
+          return legalOrPass(makeDecision({
+            bid, meaning: max ? `Accept Invite → ${bid}` : `Decline Invite → ${bid}`,
+            light: max ? "green" : "red",
+            lightLabel: max ? `🟢 Max (${h.hcp} HCP) → Bid ${bid}!` : `🔴 Min (15 HCP) → Stop in ${bid}`,
+            partnerSummary: `Partner invited 2NT (8–9 HCP + 5 ${SUIT_SYM[M]}).`,
+            reason: max ? `With ${h.hcp} HCP (non-min), accept the invite into ${bid}!` : `With minimum 15 HCP, stop in ${bid}.`
+          }));
+        }
+      }
+      if (p2 === "3H" || p2 === "3S") {
+        const M = p2[1];
+        const accept = h.hcp >= 16;
+        return legalOrPass(makeDecision({
+          bid: accept ? "4" + M : "P",
+          meaning: accept ? `Accept Invite → 4${SUIT_SYM[M]}` : `Decline Invite (15 HCP min)`,
+          light: accept ? "green" : "red",
+          lightLabel: accept ? `🟢 Accept Invite (${h.hcp} HCP) → 4${SUIT_SYM[M]}` : `🔴 Decline Invite (15 HCP Min)`,
+          partnerSummary: `Partner invited game with ${p2} (8–9 HCP + fit).`,
+          reason: accept ? `Non-minimum ${h.hcp} HCP → accept and bid 4${SUIT_SYM[M]}!` : `Minimum 15 HCP → Pass ${p2}.`
+        }));
+      }
+    }
+    return legalOrPass(makeDecision({ bid: "P", meaning: "Pass (auction complete)", light: "red", lightLabel: "🔴 Pass", partnerSummary: "Contract is placed.", reason: "Pass." }));
+  }
+
+  // ==================== 3. UNCONTESTED 2♣ STRONG AUCTION ====================
+  if (weOpened && oppNonPass.length === 0 && openerBid === "2C") {
+    if (pOpened && myNonPass.length === 0) {
+      if (h.hcp >= 8) {
+        const good5 = ["S", "H", "D", "C"].find(s => h.lens[s] >= 5 && h.isGoodSuit(s, 5));
+        if (good5) {
+          const lvl = good5 === "C" || good5 === "D" ? 3 : 2;
+          return legalOrPass(makeDecision({
+            bid: lvl + good5, alts: ["2D"], meaning: `Positive Response (8+ HCP, 5+ good ${SUIT_SYM[good5]})`,
+            light: "green", lightLabel: `🟢 Positive Response (${h.hcp} HCP + 5+ ${SUIT_SYM[good5]})`,
+            partnerSummary: `Partner opened Strong 2♣ (22+ HCP, forcing!).`,
+            reason: `With ${h.hcp} HCP and a good 5-card ${SUIT_SYM[good5]} suit, make a positive response (2♦ waiting is also acceptable).`
+          }));
+        }
+      }
+      return legalOrPass(makeDecision({
+        bid: "2D", alert: "Waiting (0+ HCP)", meaning: "2♦ Waiting Response (mandatory)",
+        light: "green", lightLabel: "🟢 GREEN LIGHT — 2♦ Waiting (Never Pass 2♣!)",
+        partnerSummary: `Partner opened Strong 2♣ (22+ HCP). 2♦ waiting lets partner describe their hand!`,
+        reason: `Respond 2♦ (waiting) — even with 0 HCP, NEVER pass strong 2♣!`,
+        traps: { P: "NEVER pass a strong 2♣ opening — 2♣ is 100% forcing! Bid 2♦ waiting." }
+      }));
+    }
+    if (iOpened && myNonPass.length === 1 && pNonPass.length === 1 && pNonPass[0].clean === "2D") {
+      if (h.isBalanced && h.hcp >= 22 && h.hcp <= 24) {
+        return legalOrPass(makeDecision({
+          bid: "2NT", meaning: "22–24 HCP Balanced (5th rung of NT Ladder!)",
+          light: "amber", lightLabel: "🟠 2♣ → 2NT = 22–24 HCP Balanced",
+          partnerSummary: `Partner bid 2♦ waiting. Show 22–24 balanced with 2NT (non-forcing — partner passes with 0–2)!`,
+          reason: `Rebid 2NT = 22–24 HCP balanced (top rung of the SAYC NT Ladder).`
+        }));
+      }
+      if (h.isBalanced && h.hcp >= 25) {
+        return legalOrPass(makeDecision({
+          bid: "3NT", meaning: "25+ HCP Balanced",
+          light: "green", lightLabel: "🟢 2♣ → 3NT = 25+ HCP Balanced",
+          partnerSummary: `Partner bid 2♦ waiting. Show 25+ balanced with 3NT!`,
+          reason: `Rebid 3NT with ${h.hcp} HCP balanced.`
+        }));
+      }
+      const bestS = h.longestSuit();
+      const lvl = bestS === "C" || bestS === "D" ? 3 : 2;
+      return legalOrPass(makeDecision({
+        bid: lvl + bestS, meaning: `Strong 2♣ + 5+ ${SUIT_SYM[bestS]}`,
+        light: "green", lightLabel: `🟢 Show Your Longest Suit (${lvl}${SUIT_SYM[bestS]})`,
+        partnerSummary: `Partner bid 2♦ waiting. Show your main suit naturally.`,
+        reason: `Bid ${lvl}${SUIT_SYM[bestS]} naturally (forcing).`
+      }));
+    }
+    if (pOpened && myNonPass.length === 1 && pNonPass.length === 2 && pNonPass[1].clean === "2NT") {
+      if (h.hcp >= 3) {
+        return legalOrPass(makeDecision({
+          bid: "3NT", alts: h.lens.S >= 5 ? ["3H"] : (h.lens.H >= 5 ? ["3D"] : []),
+          meaning: `Game (22–24 + ${h.hcp} = 25+ HCP!)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 3NT (22–24 + ${h.hcp} = ${22 + h.hcp}+ HCP!)`,
+          partnerSummary: `Partner's 2♣ → 2NT shows 22–24 HCP balanced! You only need 3+ HCP for game!`,
+          reason: `With ${h.hcp} HCP opposite 22–24, you have 25+ combined — bid 3NT!`
+        }));
+      }
+      return legalOrPass(makeDecision({
+        bid: "P", meaning: "Pass (0–2 HCP opposite 22–24)",
+        light: "red", lightLabel: "🔴 RED LIGHT — Pass 2NT (0–2 HCP)",
+        partnerSummary: `Partner showed 22–24 balanced. With only ${h.hcp} HCP, stop in 2NT.`,
+        reason: `With ${h.hcp} HCP opposite 22–24, Pass 2NT.`
+      }));
+    }
+  }
+
+  // ==================== 4. UNCONTESTED 1-OF-A-SUIT AUCTIONS ====================
+  if (weOpened && oppNonPass.length === 0 && openerBid[0] === "1" && openerBid !== "1NT") {
+    const opSuit = openerBid[1];
+    const isMajorOpen = opSuit === "H" || opSuit === "S";
+
+    // --- 4A. Responder's 1st Bid over 1♣ / 1♦ / 1♥ / 1♠ ---
+    if (pOpened && myNonPass.length === 0) {
+      const sup = isMajorOpen ? h.dummyPts(opSuit) : h.hcp;
+      if (h.hcp < 6 && (!isMajorOpen || h.lens[opSuit] < 3 || sup < 6)) {
+        return legalOrPass(makeDecision({
+          bid: "P", meaning: `Pass (<6 HCP)`,
+          light: "red", lightLabel: `🔴 RED LIGHT — Pass (${h.hcp} HCP)`,
+          partnerSummary: `Partner opened ${openerBid} (12–21). You only have ${h.hcp} HCP (too weak to respond).`,
+          reason: `Pass with ${h.hcp} HCP (responding requires 6+ points).`
+        }));
+      }
+      // Major support immediately
+      if (isMajorOpen && h.lens[opSuit] >= 3) {
+        if (sup <= 9) {
+          return legalOrPass(makeDecision({
+            bid: "2" + opSuit, meaning: `Single Raise (6–9 Support Pts, 3+ ${SUIT_SYM[opSuit]})`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Single Raise 2${SUIT_SYM[opSuit]} (${sup} Support Pts)`,
+            partnerSummary: `Partner opened ${openerBid} (5+ ${SUIT_SYM[opSuit]}). You have ${h.lens[opSuit]}-card fit + ${sup} Bergen Support Pts (HCP + Shortness)!`,
+            reason: `Single raise to 2${SUIT_SYM[opSuit]} shows 6–9 support points and 3+ trumps.`,
+            traps: { ["3" + opSuit]: `Only ${sup} support points! Limit raise (3${SUIT_SYM[opSuit]}) requires 10–12 support points.` }
+          }));
+        }
+        if (sup <= 12) {
+          return legalOrPass(makeDecision({
+            bid: "3" + opSuit, meaning: `Limit Raise (10–12 Support Pts, 3+/4+ ${SUIT_SYM[opSuit]})`,
+            light: "amber", lightLabel: `🟠 AMBER LIGHT — Limit Raise 3${SUIT_SYM[opSuit]} (${sup} Support Pts)`,
+            partnerSummary: `Partner opened ${openerBid}. You have ${h.lens[opSuit]}-card fit + ${sup} Bergen Support Pts (HCP ${h.hcp} + shortness ${sup - h.hcp})!`,
+            reason: `Limit raise to 3${SUIT_SYM[opSuit]} (🟠 Amber Invite: 10–12 support points)!`,
+            traps: { ["2" + opSuit]: `Too strong for 2${SUIT_SYM[opSuit]} (6–9)! Count shortness after finding a fit: ${sup} support pts → Limit Raise 3${SUIT_SYM[opSuit]}!` }
+          }));
+        }
+        // 13+ support pts with major fit: bid 2/1 or 1S first, or 4M if balanced 4+ trumps
+        if (opSuit === "H" && h.lens.S >= 4) {
+          return legalOrPass(makeDecision({
+            bid: "1S", alts: ["4H"], meaning: "1♠ (forcing, then raise ♥ to game)",
+            light: "green", lightLabel: `🟢 GREEN LIGHT — Game Values (${sup} Support Pts!)`,
+            partnerSummary: `Partner opened 1♥ and you have ${sup} support pts + 4 Spades.`,
+            reason: `Bid 1♠ first (or 4♥ directly) — game is guaranteed!`
+          }));
+        }
+        const sideSuit = ["D", "C", "H", "S"].find(s => s !== opSuit && h.lens[s] >= 4);
+        if (sideSuit && minLevelFor(sideSuit, st.maxRank) <= 2) {
+          const b = minLevelFor(sideSuit, st.maxRank) + sideSuit;
+          return legalOrPass(makeDecision({
+            bid: b, alts: ["4" + opSuit], meaning: `Game-forcing start (${sup} Support Pts + ${SUIT_SYM[opSuit]} fit)`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — 13+ Support Pts + Fit (Game Guaranteed!)`,
+            partnerSummary: `Partner opened ${openerBid}. With ${sup} support pts and ${h.lens[opSuit]} trumps, game is guaranteed!`,
+            reason: `In SAYC, start with a forcing new suit (${b}) then jump to 4${SUIT_SYM[opSuit]} next (4${SUIT_SYM[opSuit]} directly is also playable).`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "4" + opSuit, meaning: `Game in 4${SUIT_SYM[opSuit]} (${sup} Support Pts)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 4${SUIT_SYM[opSuit]}`,
+          partnerSummary: `Partner opened ${openerBid}. You have ${sup} support pts + ${h.lens[opSuit]} trumps!`,
+          reason: `Bid 4${SUIT_SYM[opSuit]}!`
+        }));
+      }
+      // 1-level new suit (up the line)
+      const oneLevelSuits = [];
+      if (opSuit === "C") {
+        if (h.lens.D >= 4 && (h.lens.D >= 5 || (h.lens.H < 4 && h.lens.S < 4))) oneLevelSuits.push("D");
+        if (h.lens.H >= 4 && (h.lens.H >= h.lens.S || (h.lens.H === 4 && h.lens.S === 4))) oneLevelSuits.push("H");
+        if (h.lens.S >= 4) oneLevelSuits.push("S");
+        if (h.lens.D >= 4 && !oneLevelSuits.includes("D")) oneLevelSuits.push("D");
+      } else if (opSuit === "D") {
+        if (h.lens.H >= 4 && (h.lens.H >= h.lens.S || (h.lens.H === 4 && h.lens.S === 4))) oneLevelSuits.push("H");
+        if (h.lens.S >= 4) oneLevelSuits.push("S");
+      } else if (opSuit === "H") {
+        if (h.lens.S >= 4) oneLevelSuits.push("S");
+      }
+      if (oneLevelSuits.length > 0) {
+        const s = oneLevelSuits[0];
+        const alts = oneLevelSuits.slice(1).map(x => "1" + x);
+        return legalOrPass(makeDecision({
+          bid: "1" + s, alts, meaning: `New Suit at 1-Level (6+ HCP, 4+ ${SUIT_SYM[s]}, forcing 1 round)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Respond 1${SUIT_SYM[s]} (Forcing 1 Round)`,
+          partnerSummary: `Partner opened ${openerBid}. You hold ${h.hcp} HCP and ${h.lens[s]} ${SUIT_SYM[s]}.`,
+          reason: `Bid 1${SUIT_SYM[s]} (new suit at the 1-level: 6+ HCP, 4+ cards, forcing 1 round).`,
+          traps: { "1NT": `Always bid a 4-card major (1${SUIT_SYM[s]}) before bidding 1NT!` }
+        }));
+      }
+      // 2-over-1 new suit (10+ HCP, 4+/5+ suit)
+      if (h.hcp >= 10) {
+        const twoSuits = SUITS.filter(s => s !== opSuit && minLevelFor(s, st.maxRank) === 2 && (h.lens[s] >= 5 || (s !== "H" && h.lens[s] >= 4)));
+        if (twoSuits.length > 0) {
+          const s = h.longestSuit(twoSuits);
+          return legalOrPass(makeDecision({
+            bid: "2" + s, meaning: `2-over-1 New Suit (10+ HCP, ${h.lens[s]} ${SUIT_SYM[s]}, forcing 1 round)`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — 2-over-1 (${h.hcp} HCP → 2${SUIT_SYM[s]})`,
+            partnerSummary: `Partner opened ${openerBid}. With ${h.hcp} HCP and ${h.lens[s]} ${SUIT_SYM[s]}, bid 2${SUIT_SYM[s]} (forcing 1 round).`,
+            reason: `2-over-1 response (2${SUIT_SYM[s]}): shows 10+ points and is forcing for one round.`
+          }));
+        }
+      }
+      // Balanced NT responses over a minor (or 1NT over major with 6–10)
+      if (!isMajorOpen && h.isBalanced) {
+        if (h.hcp >= 13 && h.hcp <= 15) {
+          return legalOrPass(makeDecision({
+            bid: "3NT", meaning: "13–15 HCP Balanced, No 4-Card Major",
+            light: "green", lightLabel: `🟢 GREEN LIGHT — 3NT (${h.hcp} HCP Balanced)`,
+            partnerSummary: `Partner opened ${openerBid} (12+). You have ${h.hcp} HCP balanced with no 4-card major!`,
+            reason: `Bid 3NT directly (13–15 balanced, no 4-card major, 25+ combined).`
+          }));
+        }
+        if (h.hcp >= 11 && h.hcp <= 12) {
+          return legalOrPass(makeDecision({
+            bid: "2NT", meaning: "11–12 HCP Balanced Invite, No 4-Card Major",
+            light: "amber", lightLabel: `🟠 AMBER LIGHT — 2NT Invite (${h.hcp} HCP)`,
+            partnerSummary: `Partner opened ${openerBid}. You have ${h.hcp} HCP balanced with no 4-card major.`,
+            reason: `Bid 2NT (🟠 Amber Invite: 11–12 HCP balanced).`
+          }));
+        }
+      }
+      // Minor raise if unbalanced with 4+/5+ fit
+      if (!isMajorOpen && h.lens[opSuit] >= 4 && !h.isBalanced) {
+        if (h.hcp <= 9) {
+          return legalOrPass(makeDecision({
+            bid: "2" + opSuit, alts: ["1NT"], meaning: `Minor Raise (6–9 HCP, ${h.lens[opSuit]} ${SUIT_SYM[opSuit]})`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Raise to 2${SUIT_SYM[opSuit]}`,
+            partnerSummary: `Partner opened ${openerBid}. You have ${h.hcp} HCP and ${h.lens[opSuit]} ${SUIT_SYM[opSuit]} (no 4-card major).`,
+            reason: `Support partner's minor with 2${SUIT_SYM[opSuit]} (6–9 pts).`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "3" + opSuit, meaning: `Invitational Minor Raise (10–12 pts)`,
+          light: "amber", lightLabel: `🟠 AMBER LIGHT — 3${SUIT_SYM[opSuit]} Limit Raise`,
+          partnerSummary: `Partner opened ${openerBid}. You have ${h.hcp} HCP and ${h.lens[opSuit]} ${SUIT_SYM[opSuit]}.`,
+          reason: `Invite with 3${SUIT_SYM[opSuit]} (10–12 pts, no 4-card major).`
+        }));
+      }
+      return legalOrPass(makeDecision({
+        bid: "1NT", meaning: `1NT Response (6–10 HCP${isMajorOpen ? ", denies 3+ " + SUIT_SYM[opSuit] : ""})`,
+        light: "red", lightLabel: `🔴 RED LIGHT — 1NT Response (${h.hcp} HCP)`,
+        partnerSummary: `Partner opened ${openerBid}. You have ${h.hcp} HCP with no major fit or biddable 1-level suit.`,
+        reason: `Respond 1NT (6–10 HCP${isMajorOpen ? ", denies 3-card support for " + SUIT_SYM[opSuit] : ""}).`
+      }));
+    }
+
+    // --- 4B. Opener's 2nd Bid (Rebid) ---
+    if (iOpened && myNonPass.length === 1 && pNonPass.length === 1) {
+      const resp = pNonPass[0].clean;
+      const rLvl = parseInt(resp[0], 10);
+      const rStrain = resp.slice(1);
+
+      // Over single raise (1M - 2M = 6–9 🔴)
+      if (isMajorOpen && resp === "2" + opSuit) {
+        const reval = h.dummyPts(opSuit);
+        if (reval <= 15) {
+          return legalOrPass(makeDecision({
+            bid: "P", meaning: `Pass (${reval} pts + Partner 6–9 = ${reval + 6}–${reval + 9})`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Pass 2${SUIT_SYM[opSuit]}!`,
+            partnerSummary: `Partner raised 2${SUIT_SYM[opSuit]} = 🔴 6–9 support pts. Combined = ${reval + 6}–${reval + 9} (short of 25).`,
+            reason: `Stop in 2${SUIT_SYM[opSuit]}! Your ${reval} pts + partner's 6–9 is short of game.`,
+            traps: { ["4" + opSuit]: `BLASTING! Partner only showed 6–9 pts (🔴 Red Light)! ${reval} + 6–9 is too weak for game — Pass 2${SUIT_SYM[opSuit]}!`, ["3" + opSuit]: `Need 16–18 pts to invite over 2${SUIT_SYM[opSuit]} — Pass with ${reval}!` }
+          }));
+        }
+        if (reval <= 18) {
+          return legalOrPass(makeDecision({
+            bid: "3" + opSuit, meaning: `Invite 3${SUIT_SYM[opSuit]} (16–18 pts)`,
+            light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite 3${SUIT_SYM[opSuit]} (${reval} Pts)`,
+            partnerSummary: `Partner showed 6–9 pts. Your ${reval} pts gives ${reval + 6}–${reval + 9} — game if partner has 8–9!`,
+            reason: `Invite game with 3${SUIT_SYM[opSuit]} (16–18 pts).`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "4" + opSuit, meaning: `Bid Game 4${SUIT_SYM[opSuit]} (19+ pts)`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 4${SUIT_SYM[opSuit]} (${reval} + 6–9 = 25+!)`,
+          partnerSummary: `Partner showed 6–9 pts. With ${reval} pts, 25+ is guaranteed!`,
+          reason: `Bid 4${SUIT_SYM[opSuit]} directly with 19+ points opposite a single raise!`
+        }));
+      }
+
+      // Over Limit Raise (1M - 3M = 10–12 🟠)
+      if (isMajorOpen && resp === "3" + opSuit) {
+        const reval = h.dummyPts(opSuit);
+        const go = reval >= 14;
+        return legalOrPass(makeDecision({
+          bid: go ? "4" + opSuit : "P",
+          meaning: go ? `Accept Limit Raise (${reval} pts)` : `Decline Limit Raise (${reval} min)`,
+          light: go ? "green" : "red",
+          lightLabel: go ? `🟢 Accept Limit Raise → 4${SUIT_SYM[opSuit]}!` : `🔴 Minimum (${reval} Pts) → Pass 3${SUIT_SYM[opSuit]}`,
+          partnerSummary: `Partner made a Limit Raise 3${SUIT_SYM[opSuit]} (10–12 support pts). Combined = ${reval + 10}–${reval + 12}.`,
+          reason: go ? `With ${reval} pts (non-minimum), accept and bid 4${SUIT_SYM[opSuit]}!` : `With a minimum ${reval} pts, decline and Pass 3${SUIT_SYM[opSuit]}.`
+        }));
+      }
+
+      // Over 1NT Response (6–10 🔴)
+      if (resp === "1NT") {
+        if (isMajorOpen && h.lens[opSuit] >= 6) {
+          if (h.startPts >= 19) {
+            return legalOrPass(makeDecision({
+              bid: "4" + opSuit, alts: ["3" + opSuit], meaning: `Game in 6-Card Major (${h.startPts} pts)`,
+              light: "green", lightLabel: `🟢 Strong 6-Card Major (${h.startPts} Pts) → 4${SUIT_SYM[opSuit]}!`,
+              partnerSummary: `Partner bid 1NT (6–9 HCP, denies 3 ${SUIT_SYM[opSuit]} — CAN STILL HAVE 2!). You have 6 ${SUIT_SYM[opSuit]} + ${h.startPts} pts!`,
+              reason: `Rebid 4${SUIT_SYM[opSuit]} (or 3${SUIT_SYM[opSuit]}) — NEVER jump to 3NT with a 6-card major!`,
+              traps: { "3NT": `Don't jump to 3NT with a 6-card major! Partner can easily hold 2 ${SUIT_SYM[opSuit]} for an 8-card fit — bid 4${SUIT_SYM[opSuit]} (or 3${SUIT_SYM[opSuit]})!` }
+            }));
+          }
+          if (h.startPts >= 16) {
+            return legalOrPass(makeDecision({
+              bid: "3" + opSuit, alts: ["4" + opSuit], meaning: `Invite with 6-Card Major (16–18 pts)`,
+              light: "amber", lightLabel: `🟠 AMBER LIGHT — 3${SUIT_SYM[opSuit]} (16–18 Pts, 6+ ${SUIT_SYM[opSuit]})`,
+              partnerSummary: `Partner bid 1NT (6–9 HCP). You hold 6 ${SUIT_SYM[opSuit]} and ${h.startPts} Starting Pts!`,
+              reason: `Jump-rebid 3${SUIT_SYM[opSuit]} (invitational, 16–18 pts, 6+ ${SUIT_SYM[opSuit]}).`,
+              traps: { "3NT": `Rebid your 6-card major (3${SUIT_SYM[opSuit]}) instead of guessing 3NT!`, "2NT": `Show your 6-card major (3${SUIT_SYM[opSuit]}), not 2NT!` }
+            }));
+          }
+          return legalOrPass(makeDecision({
+            bid: "2" + opSuit, meaning: `Minimum 6-Card Major (12–15 pts)`,
+            light: "red", lightLabel: `🔴 RED LIGHT — Rebid 2${SUIT_SYM[opSuit]} (12–15 Pts, 6+ ${SUIT_SYM[opSuit]})`,
+            partnerSummary: `Partner bid 1NT (6–9 HCP). With ${h.startPts} pts and 6 ${SUIT_SYM[opSuit]}, sign off in 2${SUIT_SYM[opSuit]}.`,
+            reason: `Rebid 2${SUIT_SYM[opSuit]} (minimum 12–15 pts, 6+ ${SUIT_SYM[opSuit]}).`
+          }));
+        }
+        if (h.isBalanced) {
+          if (h.hcp >= 20) return legalOrPass(makeDecision({ bid: "3NT", meaning: "20+ Balanced", light: "green", lightLabel: "🟢 Bid 3NT (20+ HCP)", partnerSummary: "Partner bid 1NT (6–10). Combined = 26+!", reason: "Bid 3NT!" }));
+          if (h.hcp >= 18) return legalOrPass(makeDecision({ bid: "2NT", meaning: "18–19 Balanced Invite", light: "amber", lightLabel: "🟠 Jump 2NT (18–19 Balanced)", partnerSummary: "Partner bid 1NT (6–10). Your 18–19 balanced invites 3NT!", reason: "Jump to 2NT (18–19 balanced)." }));
+          return legalOrPass(makeDecision({
+            bid: "P", meaning: "Pass 1NT (12–14 Balanced)",
+            light: "red", lightLabel: `🔴 RED LIGHT — Pass 1NT (${h.hcp} HCP Balanced)`,
+            partnerSummary: `Partner bid 1NT (6–10 HCP). Combined = ${h.hcp + 6}–${h.hcp + 10} (below game).`,
+            reason: `Pass 1NT with ${h.hcp} HCP balanced!`
+          }));
+        }
+        // Unbalanced: lower-ranking 4-card suit at 2-level or rebid 6-card minor
+        const lower4 = SUITS.filter(s => s !== opSuit && h.lens[s] >= 4 && STRAINS.indexOf(s) < STRAINS.indexOf(opSuit));
+        if (lower4.length > 0) {
+          const s = h.longestSuit(lower4);
+          return legalOrPass(makeDecision({
+            bid: "2" + s, meaning: `2nd Suit (${h.lens[s]} ${SUIT_SYM[s]})`,
+            light: "red", lightLabel: `🔴 Show 2nd Suit (2${SUIT_SYM[s]})`,
+            partnerSummary: `Partner bid 1NT (6–10). With an unbalanced hand, show your 2nd suit (2${SUIT_SYM[s]}).`,
+            reason: `Bid 2${SUIT_SYM[s]} (cheaper 4+ card suit, non-forcing).`
+          }));
+        }
+        if (h.lens[opSuit] >= 6) {
+          return legalOrPass(makeDecision({ bid: "2" + opSuit, meaning: `Rebid 6-card ${SUIT_SYM[opSuit]}`, light: "red", lightLabel: `🔴 Rebid 2${SUIT_SYM[opSuit]}`, partnerSummary: `Partner bid 1NT (6–10).`, reason: `Rebid your 6-card ${SUIT_SYM[opSuit]} suit.` }));
+        }
+        return legalOrPass(makeDecision({ bid: "P", meaning: "Pass 1NT", light: "red", lightLabel: "🔴 Pass 1NT", partnerSummary: `Partner bid 1NT (6–10).`, reason: `Pass 1NT.` }));
+      }
+
+      // Over 1-Level New Suit (Forcing 1 Round 🟢!)
+      if (rLvl === 1 && rStrain !== "NT") {
+        // 4-card support for responder's major!
+        if ((rStrain === "H" || rStrain === "S") && h.lens[rStrain] >= 4) {
+          const sup = h.dummyPts(rStrain);
+          if (sup >= 19) return legalOrPass(makeDecision({ bid: "4" + rStrain, meaning: `Game Raise (${sup} Support Pts)`, light: "green", lightLabel: `🟢 GREEN LIGHT — Jump to 4${SUIT_SYM[rStrain]} (${sup} Pts!)`, partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (6+ HCP, 4+ ${SUIT_SYM[rStrain]}). You have 4-card fit + ${sup} support pts!`, reason: `With 19+ support points and a 4-card fit, jump straight to 4${SUIT_SYM[rStrain]}!` }));
+          if (sup >= 16) return legalOrPass(makeDecision({ bid: "3" + rStrain, meaning: `Invitational Raise (16–18 Support Pts)`, light: "amber", lightLabel: `🟠 AMBER LIGHT — Jump to 3${SUIT_SYM[rStrain]} (${sup} Pts)`, partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (6+ HCP). You have 4-card fit + ${sup} support pts!`, reason: `Jump-raise to 3${SUIT_SYM[rStrain]} (16–18 support points, invitational).` }));
+          return legalOrPass(makeDecision({ bid: "2" + rStrain, meaning: `Minimum Raise (12–15 Support Pts)`, light: "red", lightLabel: `🔴 Raise to 2${SUIT_SYM[rStrain]} (${sup} Support Pts)`, partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (6+ HCP). You have 4-card fit + ${sup} support pts!`, reason: `Raise immediately to 2${SUIT_SYM[rStrain]} (12–15 support points).`, traps: { P: `1${SUIT_SYM[rStrain]} is forcing 1 round (🟢 Green Light) — never pass!` } }));
+        }
+        // Balanced NT Ladder!
+        if (h.isBalanced) {
+          if (h.hcp >= 18 && h.hcp <= 19) {
+            return legalOrPass(makeDecision({
+              bid: "2NT", meaning: "Jump 2NT Rebid = 18–19 HCP Balanced!",
+              light: "green", lightLabel: `🟢 NT LADDER — Jump 2NT (${h.hcp} HCP Balanced!)`,
+              partnerSummary: `Partner responded 1${SUIT_SYM[rStrain]} (6+ HCP). Show your 18–19 balanced hand on the NT Ladder!`,
+              reason: `Jump to 2NT = 18–19 HCP balanced! (Never rebid 1NT with 18–19 HCP!)`,
+              traps: { "1NT": `1NT only shows 12–14 HCP! With ${h.hcp} HCP balanced, jump to 2NT (18–19 rung)!`, P: `Partner's 1${SUIT_SYM[rStrain]} is forcing 1 round!` }
+            }));
+          }
+          if (h.hcp <= 14) {
+            // Check 4-card 1-level major first (e.g. 1C - 1D - 1H/1S or 1C - 1H - 1S)
+            if (rStrain === "D" && h.lens.H >= 4) return legalOrPass(makeDecision({ bid: "1H", meaning: "4 Hearts (12–17)", light: "green", lightLabel: "🟢 Show 4-Card Major (1♥)", partnerSummary: "Partner bid 1♦. Bid 4-card majors up the line!", reason: "Show your 4-card Heart suit (1♥) before rebidding 1NT." }));
+            if ((rStrain === "D" || rStrain === "H") && h.lens.S >= 4) return legalOrPass(makeDecision({ bid: "1S", meaning: "4 Spades (12–17)", light: "green", lightLabel: "🟢 Show 4-Card Major (1♠)", partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]}. Show 4 Spades at the 1-level!`, reason: "Show your 4-card Spade suit (1♠) before rebidding 1NT." }));
+            return legalOrPass(makeDecision({
+              bid: "1NT", meaning: "12–14 HCP Balanced (1st rung of NT Ladder)",
+              light: "red", lightLabel: `🔴 NT LADDER — Rebid 1NT (${h.hcp} HCP Balanced)`,
+              partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (6+ HCP). Describe your 12–14 balanced hand with 1NT!`,
+              reason: `Rebid 1NT (12–14 HCP balanced, denies 4-card support for ${SUIT_SYM[rStrain]}).`,
+              traps: { "2NT": `Jump 2NT shows 18–19 HCP! With ${h.hcp} HCP, rebid 1NT (12–14).`, P: `Partner's 1${SUIT_SYM[rStrain]} is forcing 1 round (🟢 Green Light)!` }
+            }));
+          }
+        }
+        // Unbalanced: 1-level 4-card spade/heart, or 6-card rebid, or cheaper 2nd suit
+        if (rStrain === "D" && h.lens.H >= 4) return legalOrPass(makeDecision({ bid: "1H", meaning: "4 Hearts", light: "green", lightLabel: "🟢 Bid 1♥", partnerSummary: "Partner bid 1♦ (forcing).", reason: "Bid 1♥ (up the line)." }));
+        if ((rStrain === "D" || rStrain === "H") && h.lens.S >= 4) return legalOrPass(makeDecision({ bid: "1S", meaning: "4 Spades", light: "green", lightLabel: "🟢 Bid 1♠", partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (forcing).`, reason: "Bid 1♠ (4 Spades at 1-level)." }));
+        if (h.lens[opSuit] >= 6) {
+          const b = h.startPts >= 19 && isMajorOpen ? "4" + opSuit : (h.startPts >= 16 ? "3" + opSuit : "2" + opSuit);
+          return legalOrPass(makeDecision({
+            bid: b, meaning: `Rebid 6-card ${SUIT_SYM[opSuit]} (${h.startPts} pts)`,
+            light: h.startPts >= 16 ? "amber" : "red", lightLabel: `${h.startPts >= 16 ? "🟠" : "🔴"} Rebid 6-Card ${SUIT_SYM[opSuit]} (${b})`,
+            partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (6+ HCP, forcing 1 round).`,
+            reason: `Rebid your 6-card suit (${b}) showing ${h.startPts} points.`
+          }));
+        }
+        const cheaper4 = SUITS.filter(s => s !== opSuit && s !== rStrain && h.lens[s] >= 4 && (STRAINS.indexOf(s) < STRAINS.indexOf(opSuit) || h.startPts >= 17));
+        if (cheaper4.length > 0) {
+          const s = h.longestSuit(cheaper4);
+          return legalOrPass(makeDecision({
+            bid: minLevelFor(s, st.maxRank) + s, meaning: `New 4+ Suit (${SUIT_SYM[s]})`,
+            light: "amber", lightLabel: `🟠 Bid 2nd Suit (${minLevelFor(s, st.maxRank)}${SUIT_SYM[s]})`,
+            partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (forcing 1 round).`,
+            reason: `Show your second 4+ card suit (${minLevelFor(s, st.maxRank)}${SUIT_SYM[s]}).`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: h.hcp >= 18 ? "2NT" : "1NT", meaning: "Fallback NT Rebid",
+          light: h.hcp >= 18 ? "green" : "red", lightLabel: h.hcp >= 18 ? "🟢 Rebid 2NT (18–19)" : "🔴 Rebid 1NT",
+          partnerSummary: `Partner bid 1${SUIT_SYM[rStrain]} (forcing 1 round).`,
+          reason: `Rebid ${h.hcp >= 18 ? "2NT" : "1NT"} (partner's new suit is forcing 1 round!).`
+        }));
+      }
+
+      // Over 2-over-1 New Suit (10+ HCP, Forcing 1 Round 🟢!)
+      if (rLvl === 2 && rStrain !== "NT" && rStrain !== opSuit) {
+        if (h.isBalanced && h.hcp >= 18) {
+          return legalOrPass(makeDecision({
+            bid: "2NT", alts: ["3NT"], meaning: "18–19 Balanced over 2-over-1 (Game Guaranteed!)",
+            light: "green", lightLabel: `🟢 GREEN LIGHT — 28+ Combined HCP (2NT/3NT)!`,
+            partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+ HCP, forcing!). Your ${h.hcp} HCP makes 28+ combined!`,
+            reason: `Rebid 2NT (showing 18–19 balanced) or 3NT — game is guaranteed!`,
+            traps: { P: `NEVER pass a 2-over-1 response (2${SUIT_SYM[rStrain]}) — it is forcing!` }
+          }));
+        }
+        if ((rStrain === "H" || rStrain === "S") && h.lens[rStrain] >= 4) {
+          return legalOrPass(makeDecision({
+            bid: h.startPts >= 15 ? "4" + rStrain : "3" + rStrain,
+            meaning: `Support Partner's ${SUIT_SYM[rStrain]} over 2/1`,
+            light: "green", lightLabel: `🟢 Support Partner's ${SUIT_SYM[rStrain]}!`,
+            partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+ HCP, 5+ ${SUIT_SYM[rStrain]}).`,
+            reason: `Raise partner's major with your 4-card fit!`
+          }));
+        }
+        if (h.lens[opSuit] >= 6) {
+          return legalOrPass(makeDecision({
+            bid: (h.startPts >= 16 && isMajorOpen ? "3" : "2") + opSuit,
+            meaning: `Rebid 6-Card ${SUIT_SYM[opSuit]}`,
+            light: "amber", lightLabel: `🟠 Rebid 6-Card ${SUIT_SYM[opSuit]}`,
+            partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+ HCP, forcing 1 round).`,
+            reason: `Rebid your 6-card ${SUIT_SYM[opSuit]} suit.`
+          }));
+        }
+        if (h.lens[rStrain] >= 4) {
+          return legalOrPass(makeDecision({
+            bid: "3" + rStrain, meaning: `Raise Partner's ${SUIT_SYM[rStrain]}`,
+            light: "amber", lightLabel: `🟠 Raise 3${SUIT_SYM[rStrain]}`,
+            partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+ HCP). You have ${h.lens[rStrain]}-card support!`,
+            reason: `Support partner's suit (3${SUIT_SYM[rStrain]}).`
+          }));
+        }
+        const other4 = SUITS.filter(s => s !== opSuit && s !== rStrain && h.lens[s] >= 4 && minLevelFor(s, st.maxRank) <= 2);
+        if (other4.length > 0) {
+          const s = other4[0];
+          return legalOrPass(makeDecision({ bid: "2" + s, meaning: `Show 4-Card ${SUIT_SYM[s]}`, light: "green", lightLabel: `🟢 Bid 2${SUIT_SYM[s]}`, partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+, forcing).`, reason: `Show your 4-card ${SUIT_SYM[s]} suit.` }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "2NT", meaning: "Balanced / Waiting over 2-over-1",
+          light: "amber", lightLabel: `🟠 Rebid 2NT (${h.hcp} HCP)`,
+          partnerSummary: `Partner bid 2${SUIT_SYM[rStrain]} (10+ HCP, forcing 1 round).`,
+          reason: `Rebid 2NT naturally (cannot pass partner's 2-over-1!).`,
+          traps: { P: `Partner's 2${SUIT_SYM[rStrain]} is forcing 1 round — never pass!` }
+        }));
+      }
+
+      // Over 2NT / 3m invite
+      if (resp === "2NT") {
+        const go = h.hcp >= 14;
+        return legalOrPass(makeDecision({
+          bid: go ? "3NT" : "P", meaning: go ? "Accept 2NT Invite" : "Decline 2NT Invite",
+          light: go ? "green" : "red", lightLabel: go ? "🟢 Accept Invite → 3NT!" : "🔴 Min Opener → Pass 2NT",
+          partnerSummary: `Partner invited 2NT (11–12 HCP). Your ${h.hcp} HCP makes ${h.hcp + 11}–${h.hcp + 12}.`,
+          reason: go ? `With ${h.hcp} HCP, accept and bid 3NT!` : `With ${h.hcp} HCP minimum, Pass 2NT.`
+        }));
+      }
+      return legalOrPass(makeDecision({ bid: "P", meaning: "Pass", light: "red", lightLabel: "🔴 Pass", partnerSummary: `Partner bid ${resp}.`, reason: "Pass." }));
+    }
+
+    // --- 4C. Responder's 2nd Bid (CRITICAL: Adding Opener's Announced Range!) ---
+    if (pOpened && myNonPass.length === 1 && pNonPass.length === 2) {
+      const my1 = myNonPass[0].clean;
+      const my1Suit = my1.slice(1);
+      const op2 = pNonPass[1].clean;
+      const op2Lvl = parseInt(op2[0], 10);
+      const op2Strain = op2.slice(1);
+
+      // Opener jumped to 2NT (18–19 HCP!)
+      if (op2 === "2NT" && my1[0] === "1") {
+        if (h.hcp >= 7) {
+          const bid = (my1Suit === "H" || my1Suit === "S") && h.lens[my1Suit] >= 6 ? "4" + my1Suit : "3NT";
+          return legalOrPass(makeDecision({
+            bid, alts: h.hcp >= 13 ? ["4NT"] : [],
+            meaning: `Game! (Opener 18–19 + Your ${h.hcp} = ${18 + h.hcp}+ HCP!)`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — Jump 2NT = 18–19! (${18 + h.hcp}+ Combined!)`,
+            partnerSummary: `Partner JUMPED to 2NT = 18–19 HCP balanced! Math: 18–19 + YOUR ${h.hcp} HCP = ${18 + h.hcp}–${19 + h.hcp} HCP!`,
+            reason: `Opener's jump 2NT is 18–19 HCP — with ${h.hcp} HCP (${18 + h.hcp}+ combined!), bid ${bid}!`,
+            traps: { P: `STOP! Opener's jump 2NT is NOT 12–14 — it is 18–19 HCP! ${18 + h.hcp}+ combined HCP is an automatic ${bid}!` }
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "P", meaning: `Pass 2NT (18–19 + ${h.hcp} = 24–25)`,
+          light: "red", lightLabel: `🔴 RED LIGHT — Pass 2NT (${h.hcp} HCP)`,
+          partnerSummary: `Partner jumped to 2NT (18–19 HCP). With only ${h.hcp} HCP, stop in 2NT.`,
+          reason: `With ${h.hcp} HCP opposite 18–19, Pass 2NT.`
+        }));
+      }
+
+      // Opener rebid 1NT (12–14 HCP!)
+      if (op2 === "1NT") {
+        if (h.hcp >= 13) {
+          const bid = (my1Suit === "H" || my1Suit === "S") && h.lens[my1Suit] >= 6 ? "4" + my1Suit : "3NT";
+          return legalOrPass(makeDecision({
+            bid, meaning: `Game! (12–14 + ${h.hcp} = 25+!)`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — Bid ${bid} (12–14 + ${h.hcp} = 25+!)`,
+            partnerSummary: `Partner rebid 1NT (12–14 balanced). Your ${h.hcp} HCP guarantees 25+ combined!`,
+            reason: `With ${h.hcp} HCP opposite 12–14, bid ${bid}!`,
+            traps: { P: `12 + ${h.hcp} = ${12 + h.hcp}+ HCP — bid ${bid}!` }
+          }));
+        }
+        if (h.hcp >= 11) {
+          const bid = (my1Suit === "H" || my1Suit === "S") && h.lens[my1Suit] >= 6 ? "3" + my1Suit : "2NT";
+          return legalOrPass(makeDecision({
+            bid, meaning: `Invite ${bid} (11–12 HCP opposite 12–14)`,
+            light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite ${bid} (${h.hcp} HCP)`,
+            partnerSummary: `Partner rebid 1NT (12–14). Your ${h.hcp} HCP gives ${12 + h.hcp}–${14 + h.hcp} combined — invite game!`,
+            reason: `With ${h.hcp} HCP opposite 12–14, invite with ${bid}!`,
+            traps: { P: `With ${h.hcp} HCP opposite 12–14 (up to 26 combined!), invite with ${bid}!` }
+          }));
+        }
+        if ((my1Suit === "H" || my1Suit === "S") && h.lens[my1Suit] >= 6) {
+          return legalOrPass(makeDecision({
+            bid: "2" + my1Suit, meaning: `Sign-off in 6-Card ${SUIT_SYM[my1Suit]}`,
+            light: "red", lightLabel: `🔴 Sign-Off 2${SUIT_SYM[my1Suit]}`,
+            partnerSummary: `Partner rebid 1NT (12–14). You have ${h.hcp} HCP and 6 ${SUIT_SYM[my1Suit]}.`,
+            reason: `Sign off in your 6-card major (2${SUIT_SYM[my1Suit]}).`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "P", meaning: `Pass 1NT (12–14 + ${h.hcp} = ${12 + h.hcp}–${14 + h.hcp})`,
+          light: "red", lightLabel: `🔴 RED LIGHT — Pass 1NT (${h.hcp} HCP)`,
+          partnerSummary: `Partner rebid 1NT (12–14). Combined = ${12 + h.hcp}–${14 + h.hcp} (below game).`,
+          reason: `Pass 1NT — combined HCP is below game.`
+        }));
+      }
+
+      // Opener raised our major to 2M (12–15) or 3M (16–18)
+      if ((my1Suit === "H" || my1Suit === "S") && (op2 === "2" + my1Suit || op2 === "3" + my1Suit)) {
+        const sup = h.dummyPts(my1Suit);
+        if (op2 === "3" + my1Suit) {
+          const go = sup >= 8;
+          return legalOrPass(makeDecision({
+            bid: go ? "4" + my1Suit : "P",
+            meaning: go ? `Accept 3${SUIT_SYM[my1Suit]} Invite` : `Decline 3${SUIT_SYM[my1Suit]} Invite`,
+            light: go ? "green" : "red", lightLabel: go ? `🟢 Accept Invite → 4${SUIT_SYM[my1Suit]}!` : `🔴 Min (${sup} Pts) → Pass`,
+            partnerSummary: `Partner jump-raised to 3${SUIT_SYM[my1Suit]} (16–18 support pts). Combined = ${16 + sup}–${18 + sup}!`,
+            reason: go ? `With ${sup} pts opposite 16–18, bid 4${SUIT_SYM[my1Suit]}!` : `Minimum ${sup} pts — Pass 3${SUIT_SYM[my1Suit]}.`
+          }));
+        }
+        if (sup >= 13) return legalOrPass(makeDecision({ bid: "4" + my1Suit, meaning: "Game (13+ pts opposite 12–15)", light: "green", lightLabel: `🟢 Bid 4${SUIT_SYM[my1Suit]} (${sup} + 12–15 = 25+!)`, partnerSummary: `Partner raised 2${SUIT_SYM[my1Suit]} (12–15). Combined = ${12 + sup}+!`, reason: `Bid 4${SUIT_SYM[my1Suit]}!` }));
+        if (sup >= 10) return legalOrPass(makeDecision({ bid: "3" + my1Suit, meaning: "Invite (10–12 pts opposite 12–15)", light: "amber", lightLabel: `🟠 Invite 3${SUIT_SYM[my1Suit]} (${sup} Pts)`, partnerSummary: `Partner raised 2${SUIT_SYM[my1Suit]} (12–15). Combined = ${12 + sup}–${15 + sup}.`, reason: `Invite game with 3${SUIT_SYM[my1Suit]}!` }));
+        return legalOrPass(makeDecision({ bid: "P", meaning: "Pass 2M (6–9 pts)", light: "red", lightLabel: `🔴 Pass 2${SUIT_SYM[my1Suit]}`, partnerSummary: `Partner raised 2${SUIT_SYM[my1Suit]} (12–15). Combined = ${12 + sup}–${15 + sup} (stop!).`, reason: `Pass 2${SUIT_SYM[my1Suit]}!` }));
+      }
+
+      // Opener bid a new suit at 1-level (e.g., 1C - 1H - 1S)
+      if (op2Lvl === 1 && op2Strain !== "NT") {
+        if ((op2Strain === "H" || op2Strain === "S") && h.lens[op2Strain] >= 4) {
+          const sup = h.dummyPts(op2Strain);
+          const bid = sup >= 13 ? "4" + op2Strain : (sup >= 10 ? "3" + op2Strain : "2" + op2Strain);
+          return legalOrPass(makeDecision({
+            bid, meaning: `Raise Partner's ${SUIT_SYM[op2Strain]} (${sup} Support Pts)`,
+            light: sup >= 13 ? "green" : (sup >= 10 ? "amber" : "red"),
+            lightLabel: `${sup >= 13 ? "🟢" : (sup >= 10 ? "🟠" : "🔴")} Support ${SUIT_SYM[op2Strain]} (${bid})`,
+            partnerSummary: `Partner showed 4 ${SUIT_SYM[op2Strain]} (12–17 HCP). You have a 4–4 fit + ${sup} support pts!`,
+            reason: `Raise to ${bid} with your 4-card ${SUIT_SYM[op2Strain]} fit (${sup} support pts).`
+          }));
+        }
+        const fourth = SUITS.find(s => s !== opSuit && s !== my1Suit && s !== op2Strain);
+        const stopped = !fourth || h.hasStopper(fourth);
+        if (h.hcp >= 13 && stopped) return legalOrPass(makeDecision({ bid: "3NT", meaning: "Game 3NT (13+ HCP)", light: "green", lightLabel: `🟢 GREEN LIGHT — Bid 3NT (${h.hcp} HCP!)`, partnerSummary: `Partner rebid ${op2} (12–17). Your ${h.hcp} HCP guarantees 25+!`, reason: `Bid 3NT with ${h.hcp} HCP and ${SUIT_SYM[fourth]} stopped!` }));
+        if (h.hcp >= 11 && stopped) return legalOrPass(makeDecision({
+          bid: "2NT", meaning: "Invite 2NT (11–12 HCP)",
+          light: "amber", lightLabel: `🟠 AMBER LIGHT — Invite 2NT (${h.hcp} HCP!)`,
+          partnerSummary: `Partner rebid ${op2} (12–17). With ${h.hcp} HCP and ${SUIT_SYM[fourth]} stopped, invite 2NT!`,
+          reason: `Bid 2NT (11–12 HCP invite)! Don't underbid with 1NT (6–10)!`,
+          traps: { "1NT": `1NT only shows 6–10 HCP! With ${h.hcp} HCP, invite game with 2NT!` }
+        }));
+        if (h.hcp <= 10) return legalOrPass(makeDecision({ bid: "1NT", alts: h.lens[opSuit] >= 3 ? ["2" + opSuit] : [], meaning: "1NT (6–10 HCP)", light: "red", lightLabel: `🔴 RED LIGHT — 1NT (${h.hcp} HCP)`, partnerSummary: `Partner rebid ${op2} (12–17). Show 6–10 HCP with 1NT.`, reason: `Bid 1NT (6–10 HCP).` }));
+        return legalOrPass(makeDecision({ bid: "2NT", meaning: "Invite 2NT", light: "amber", lightLabel: "🟠 Bid 2NT", partnerSummary: `Partner rebid ${op2}.`, reason: `Invite with 2NT.` }));
+      }
+
+      // Opener rebid 2NT over 2/1 (e.g. 1H - 2C - 2NT)
+      if (op2 === "2NT" && my1[0] === "2") {
+        // Check if we have an unbid 4-card major to show at 3-level (like Board 10!)
+        const unbidM = ["S", "H"].find(s => s !== opSuit && s !== my1Suit && h.lens[s] >= 4 && minLevelFor(s, st.maxRank) === 3);
+        if (unbidM && h.hcp >= 12) {
+          return legalOrPass(makeDecision({
+            bid: "3" + unbidM, alts: ["3NT"], meaning: `Forcing 3-Level New Suit (4 ${SUIT_SYM[unbidM]} + 5 ${SUIT_SYM[my1Suit]})`,
+            light: "green", lightLabel: `🟢 GREEN LIGHT — 3${SUIT_SYM[unbidM]} (Game-Forcing!)`,
+            partnerSummary: `Partner rebid 2NT over your 2-over-1. With ${h.hcp} HCP and 4 ${SUIT_SYM[unbidM]}, show your shape!`,
+            reason: `Bid 3${SUIT_SYM[unbidM]} (forcing) or 3NT directly.`
+          }));
+        }
+        return legalOrPass(makeDecision({
+          bid: "3NT", meaning: "Game 3NT over 2-over-1",
+          light: "green", lightLabel: "🟢 GREEN LIGHT — Bid 3NT!",
+          partnerSummary: `Partner rebid 2NT over your 2-over-1 (10+ HCP). Bid 3NT!`,
+          reason: `Bid 3NT (game values).`
+        }));
+      }
+
+      // Opener invited 3M (6-card major 16–18)
+      if (op2 === "3" + opSuit && isMajorOpen) {
+        const go = h.hcp >= 8 || (h.hcp >= 7 && h.lens[opSuit] >= 2);
+        return legalOrPass(makeDecision({
+          bid: go ? "4" + opSuit : "P", meaning: go ? `Accept 3${SUIT_SYM[opSuit]}` : `Decline 3${SUIT_SYM[opSuit]}`,
+          light: go ? "green" : "red", lightLabel: go ? `🟢 Accept Invite → 4${SUIT_SYM[opSuit]}!` : `🔴 Min (${h.hcp} HCP) → Pass`,
+          partnerSummary: `Partner jump-rebid 3${SUIT_SYM[opSuit]} (16–18 pts, 6+ ${SUIT_SYM[opSuit]}).`,
+          reason: go ? `With ${h.hcp} HCP, accept and bid 4${SUIT_SYM[opSuit]}!` : `Minimum hand — Pass 3${SUIT_SYM[opSuit]}.`
+        }));
+      }
+
+      // Opener rebid 2M (12–15, 6+ M)
+      if (op2 === "2" + opSuit && isMajorOpen) {
+        if (h.hcp >= 12 || (h.hcp >= 11 && h.lens[opSuit] >= 2)) return legalOrPass(makeDecision({ bid: "4" + opSuit, meaning: "Game in Opener's 6-Card Major", light: "green", lightLabel: `🟢 Bid 4${SUIT_SYM[opSuit]}!`, partnerSummary: `Partner showed 6+ ${SUIT_SYM[opSuit]} (12–15). Combined = 24–27+!`, reason: `Bid 4${SUIT_SYM[opSuit]}!` }));
+        if (h.hcp >= 10) return legalOrPass(makeDecision({ bid: "3" + opSuit, alts: ["2NT"], meaning: "Invite", light: "amber", lightLabel: `🟠 Invite 3${SUIT_SYM[opSuit]}`, partnerSummary: `Partner showed 6+ ${SUIT_SYM[opSuit]} (12–15).`, reason: `Invite with 3${SUIT_SYM[opSuit]} (or 2NT).` }));
+        return legalOrPass(makeDecision({ bid: "P", meaning: "Pass 2M", light: "red", lightLabel: `🔴 Pass 2${SUIT_SYM[opSuit]}`, partnerSummary: `Partner signed off in 2${SUIT_SYM[opSuit]} (12–15).`, reason: `Pass 2${SUIT_SYM[opSuit]}.` }));
+      }
+    }
+
+    // --- 4D. Opener's 3rd Bid (Respect 3-Level Forcing New Suit + Accept/Decline Invites!) ---
+    if (iOpened && myNonPass.length === 2 && pNonPass.length === 2) {
+      const p2 = pNonPass[1].clean;
+      const p2Lvl = parseInt(p2[0], 10);
+      const p2Strain = p2.slice(1);
+      // Partner invited 2NT (11–12)
+      if (p2 === "2NT") {
+        const go = h.hcp >= 14 || h.startPts >= 15;
+        return legalOrPass(makeDecision({
+          bid: go ? "3NT" : "P", meaning: go ? "Accept 2NT Invite" : "Decline 2NT Invite",
+          light: go ? "green" : "red", lightLabel: go ? `🟢 Accept Invite (${h.hcp} HCP) → 3NT!` : `🔴 Minimum (${h.hcp} HCP) → Pass 2NT`,
+          partnerSummary: `Partner invited 2NT (11–12 HCP). Combined = ${h.hcp + 11}–${h.hcp + 12}.`,
+          reason: go ? `With ${h.hcp} HCP (non-minimum), bid 3NT!` : `Minimum ${h.hcp} HCP → Pass 2NT.`
+        }));
+      }
+      // Partner invited 3M
+      if (p2Lvl === 3 && (p2Strain === "H" || p2Strain === "S") && (p2Strain === opSuit || p2Strain === pNonPass[0].clean.slice(1))) {
+        const go = h.startPts >= 14;
+        return legalOrPass(makeDecision({
+          bid: go ? "4" + p2Strain : "P", meaning: go ? `Accept → 4${SUIT_SYM[p2Strain]}` : `Decline → Pass`,
+          light: go ? "green" : "red", lightLabel: go ? `🟢 Accept → 4${SUIT_SYM[p2Strain]}` : `🔴 Min → Pass ${p2}`,
+          partnerSummary: `Partner invited game with ${p2}.`,
+          reason: go ? `Accept and bid 4${SUIT_SYM[p2Strain]}!` : `Minimum opener — Pass ${p2}.`
+        }));
+      }
+      // Partner bid a NEW SUIT at the 3-level (Board 10 rule — 100% FORCING 🟢!)
+      if (p2Lvl === 3 && p2Strain !== "NT" && p2Strain !== opSuit && p2Strain !== pNonPass[0].clean.slice(1)) {
+        const fit4 = (p2Strain === "H" || p2Strain === "S") && h.lens[p2Strain] >= 4;
+        const bid = fit4 ? "4" + p2Strain : "3NT";
+        return legalOrPass(makeDecision({
+          bid, meaning: `Answer 3-Level Forcing New Suit → ${bid}`,
+          light: "green", lightLabel: `🟢 GREEN LIGHT — 3-Level New Suit Is 100% Forcing!`,
+          partnerSummary: `Partner bid ${p2} (new suit at 3-level = 100% GAME-FORCING!). Never pass!`,
+          reason: fit4 ? `You have a 4-card ${SUIT_SYM[p2Strain]} fit — bid 4${SUIT_SYM[p2Strain]}!` : `Bid 3NT — NEVER pass responder's new suit at the 3-level!`,
+          traps: { P: `NEVER pass partner's new suit at the 3-level (${p2})! It is a 100% Green Light — bid ${bid}!` }
+        }));
+      }
+    }
+    return legalOrPass(makeDecision({ bid: "P", meaning: "Pass", light: "red", lightLabel: "🔴 Pass", partnerSummary: "Auction has reached its resting spot.", reason: "Pass." }));
+  }
+
+  // ==================== 5. COMPETITIVE BIDDING ====================
+  // 5A. Direct Overcall / Takeout Double over Opponent's 1-Suit Opening
+  if (!weOpened && myNonPass.length === 0 && pNonPass.length === 0 && oppNonPass.length === 1 && openerBid[0] === "1" && openerBid !== "1NT") {
+    const oppSuit = openerBid[1];
+    if (h.isBalanced && h.hcp >= 15 && h.hcp <= 18 && h.hasStopper(oppSuit)) {
+      return legalOrPass(makeDecision({
+        bid: "1NT", meaning: `1NT Overcall (15–18 Balanced + ${SUIT_SYM[oppSuit]} Stopper)`,
+        light: "green", lightLabel: `🟢 1NT Overcall (${h.hcp} HCP + ${SUIT_SYM[oppSuit]} Stopper)`,
+        partnerSummary: `Opponent opened ${openerBid}. You hold ${h.hcp} HCP balanced with ${SUIT_SYM[oppSuit]} stopped!`,
+        reason: `Textbook 1NT overcall: 15–18 HCP balanced with a stopper in ${SUIT_SYM[oppSuit]}.`
+      }));
+    }
+    // 1-level overcall (8–16 HCP, good 5+ suit)
+    const oneOver = SUITS.filter(s => s !== oppSuit && minLevelFor(s, st.maxRank) === 1 && h.isGoodSuit(s, 5));
+    if (oneOver.length > 0 && h.hcp >= 8 && h.hcp <= 16) {
+      const s = h.longestSuit(oneOver);
+      return legalOrPass(makeDecision({
+        bid: "1" + s, meaning: `1-Level Overcall (8–16 HCP, 5+ ${SUIT_SYM[s]})`,
+        light: "amber", lightLabel: `🟠 1-Level Overcall: 1${SUIT_SYM[s]} (${h.hcp} HCP)`,
+        partnerSummary: `Opponent opened ${openerBid}. You hold ${h.hcp} HCP and a good ${h.lens[s]}-card ${SUIT_SYM[s]} suit!`,
+        reason: `Overcall 1${SUIT_SYM[s]} (8–16 HCP, quality 5+ suit).`
+      }));
+    }
+    // Takeout Double (12+ pts, short opp suit, support for unbid suits)
+    const unbidMajors = ["S", "H"].filter(s => s !== oppSuit);
+    const supportsUnbid = unbidMajors.every(s => h.lens[s] >= 3) && h.lens[oppSuit] <= 2;
+    if ((h.startPts >= 12 && supportsUnbid) || h.hcp >= 17) {
+      return legalOrPass(makeDecision({
+        bid: "X", alert: "Takeout Double", meaning: `Takeout Double (${h.startPts} pts, short ${SUIT_SYM[oppSuit]})`,
+        light: "green", lightLabel: `🟢 Takeout Double (Short ${SUIT_SYM[oppSuit]}, ${h.startPts} Pts)`,
+        partnerSummary: `Opponent opened ${openerBid}. You have opening strength and support for the unbid suits!`,
+        reason: `Make a Takeout Double (asks partner to bid their longest unbid suit).`
+      }));
+    }
+    // 2-level overcall (10–16 HCP, strong 5+ or 6+ suit)
+    const twoOver = SUITS.filter(s => s !== oppSuit && minLevelFor(s, st.maxRank) === 2 && ((h.lens[s] >= 6 && h.isGoodSuit(s, 6)) || (h.lens[s] >= 5 && h.suitHcp[s] >= 6)));
+    if (twoOver.length > 0 && h.hcp >= 10 && h.hcp <= 16) {
+      const s = h.longestSuit(twoOver);
+      return legalOrPass(makeDecision({
+        bid: "2" + s, meaning: `2-Level Overcall (10–16 HCP, strong ${SUIT_SYM[s]})`,
+        light: "amber", lightLabel: `🟠 2-Level Overcall: 2${SUIT_SYM[s]}`,
+        partnerSummary: `Opponent opened ${openerBid}. You hold ${h.hcp} HCP and a strong ${h.lens[s]}-card ${SUIT_SYM[s]} suit.`,
+        reason: `Overcall 2${SUIT_SYM[s]} (10–16 HCP, strong suit).`
+      }));
+    }
+    return legalOrPass(makeDecision({
+      bid: "P", meaning: "Pass over opponent's opening",
+      light: "red", lightLabel: `🔴 RED LIGHT — Pass (${h.hcp} HCP)`,
+      partnerSummary: `Opponent opened ${openerBid}. No safe overcall or takeout double.`,
+      reason: `Pass — don't enter the auction without a quality suit or takeout shape.`
+    }));
+  }
+
+  // 5B. Responding to Partner's 1-Suit Opening AFTER Opponent Overcalled!
+  if (pOpened && myNonPass.length === 0 && oppNonPass.length === 1 && openerBid[0] === "1" && openerBid !== "1NT") {
+    const pSuit = openerBid[1];
+    const oppBid = oppNonPass[0].clean;
+    const oppStrain = oppBid.slice(1);
+    const isMajorP = pSuit === "H" || pSuit === "S";
+    if (isMajorP && h.lens[pSuit] >= 3) {
+      const sup = h.dummyPts(pSuit);
+      if (sup >= 10 && oppStrain !== "NT" && oppBid !== "X" && minLevelFor(oppStrain, st.maxRank) <= 3) {
+        const cue = minLevelFor(oppStrain, st.maxRank) + oppStrain;
+        return legalOrPass(makeDecision({
+          bid: cue, alts: ["3" + pSuit, sup >= 13 ? "4" + pSuit : ""].filter(Boolean),
+          alert: `Unassuming Cue-Bid (10+ Support Pts, ${SUIT_SYM[pSuit]} fit)`,
+          meaning: `Unassuming Cue-Bid (Limit Raise+, ${sup} Support Pts)`,
+          light: "amber", lightLabel: `🟠 Unassuming Cue-Bid (${cue}* = 10+ Support Pts + ${SUIT_SYM[pSuit]} Fit!)`,
+          partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. You have ${sup} support pts + ${h.lens[pSuit]} ${SUIT_SYM[pSuit]}!`,
+          reason: `Cue-bid opponent's suit (${cue}*) to show a Limit Raise or better (10+ support points + trump fit)!`,
+          traps: { ["2" + pSuit]: `2${SUIT_SYM[pSuit]} is only 6–9 pts! With ${sup} support points, show a Limit Raise+ with ${cue}*!` }
+        }));
+      }
+      if (sup >= 6 && sup <= 9 && minLevelFor(pSuit, st.maxRank) === 2) {
+        return legalOrPass(makeDecision({
+          bid: "2" + pSuit, meaning: `Competitive Raise (6–9 Support Pts)`,
+          light: "red", lightLabel: `🔴 Competitive Raise 2${SUIT_SYM[pSuit]} (${sup} Pts)`,
+          partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. You have ${sup} support pts and ${h.lens[pSuit]} ${SUIT_SYM[pSuit]}.`,
+          reason: `Compete cleanly with 2${SUIT_SYM[pSuit]} (6–9 support pts).`
+        }));
+      }
+    }
+    // Negative Double (unbid 4-card major through 2S)
+    const unbidM = ["S", "H"].filter(s => s !== pSuit && s !== oppStrain && h.lens[s] >= 4);
+    if (unbidM.length > 0 && st.canDouble && st.maxRank <= bidRank("2S") && h.hcp >= (oppBid[0] === "2" ? 8 : 6)) {
+      const canBidAt1 = unbidM.find(s => minLevelFor(s, st.maxRank) === 1);
+      if (canBidAt1 && h.lens[canBidAt1] >= 4 && unbidM.length === 1) {
+        return legalOrPass(makeDecision({
+          bid: "1" + canBidAt1, alts: ["X"], meaning: `Free 1${SUIT_SYM[canBidAt1]} (6+ HCP, 4+ ${SUIT_SYM[canBidAt1]})`,
+          light: "green", lightLabel: `🟢 Bid 1${SUIT_SYM[canBidAt1]}`,
+          partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. Bid your 4+ ${SUIT_SYM[canBidAt1]} at the 1-level!`,
+          reason: `Bid 1${SUIT_SYM[canBidAt1]} (forcing 1 round).`
+        }));
+      }
+      return legalOrPass(makeDecision({
+        bid: "X", alert: "Negative Double (unbid major(s))",
+        meaning: `Negative Double (${h.hcp} HCP, 4+ ${unbidM.map(s => SUIT_SYM[s]).join("/")})`,
+        light: "green", lightLabel: `🟢 Negative Double (${h.hcp} HCP, Unbid Major!)`,
+        partnerSummary: `Partner opened ${openerBid}, opponent overcalled ${oppBid}. Use a Negative Double to show ${unbidM.map(s => SUIT_SYM[s]).join(" & ")}!`,
+        reason: `Negative Double shows 4+ cards in the unbid major(s) with ${oppBid[0] === "2" ? "8+" : "6+"} HCP.`
+      }));
+    }
+    // NT with stopper
+    if (oppStrain !== "NT" && oppBid !== "X" && h.hasStopper(oppStrain) && h.isBalanced) {
+      if (h.hcp >= 13 && minLevelFor("NT", st.maxRank) <= 3) return legalOrPass(makeDecision({ bid: "3NT", meaning: "3NT with Stopper", light: "green", lightLabel: "🟢 Bid 3NT (Stopper + 13+)", partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. You have ${h.hcp} HCP + stopper!`, reason: `Bid 3NT!` }));
+      if (h.hcp >= 11 && minLevelFor("NT", st.maxRank) <= 2) return legalOrPass(makeDecision({ bid: "2NT", meaning: "2NT Invite with Stopper", light: "amber", lightLabel: "🟠 Invite 2NT (Stopper + 11–12)", partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. You have ${h.hcp} HCP + stopper!`, reason: `Invite with 2NT!` }));
+      if (h.hcp >= 6 && minLevelFor("NT", st.maxRank) === 1) return legalOrPass(makeDecision({ bid: "1NT", meaning: "1NT (6–10 + Stopper)", light: "red", lightLabel: "🔴 1NT (6–10 + Stopper)", partnerSummary: `Partner opened ${openerBid}, opponent bid ${oppBid}. You have ${h.hcp} HCP + stopper.`, reason: `Bid 1NT (6–10 with stopper).` }));
+    }
+    return legalOrPass(makeDecision({
+      bid: "P", meaning: "Pass in competition",
+      light: "red", lightLabel: `🔴 RED LIGHT — Pass (${h.hcp} HCP)`,
+      partnerSummary: `Partner opened ${openerBid}, opponent intervened (${oppBid}). No clear fit/stopper/negative double.`,
+      reason: `Pass safely rather than guessing in competition.`
+    }));
+  }
+
+  // 5C. Advancing Partner's Takeout Double (FORCED TO BID!)
+  if (pNonPass.length === 1 && pNonPass[0].clean === "X" && myNonPass.length === 0 && st.lastContract) {
+    const oppS = st.lastContract.strain;
+    const unbid = SUITS.filter(s => s !== oppS);
+    const best = h.longestSuit(unbid);
+    const minL = minLevelFor(best, st.maxRank);
+    if (h.hcp >= 11 && oppS !== "NT" && h.hasStopper(oppS) && h.isBalanced && minLevelFor("NT", st.maxRank) <= 3) {
+      const b = h.hcp >= 13 ? "3NT" : (minLevelFor("NT", st.maxRank) <= 2 ? "2NT" : "3NT");
+      return legalOrPass(makeDecision({ bid: b, meaning: `NT Response to Takeout Double (${h.hcp} HCP + Stopper)`, light: "green", lightLabel: `🟢 ${b} Over Partner's Takeout Double`, partnerSummary: `Partner made a Takeout Double (12+ pts). You have ${h.hcp} HCP + stopper!`, reason: `Bid ${b} showing values and a stopper.` }));
+    }
+    const jump = h.hcp >= 8 && h.hcp <= 10 && minL <= 2;
+    const bid = (jump ? minL + 1 : minL) + best;
+    return legalOrPass(makeDecision({
+      bid, meaning: jump ? `Invitational Jump (8–10 HCP)` : `Forced Response to Takeout Double (0–7 HCP)`,
+      light: jump ? "amber" : "red",
+      lightLabel: jump ? `🟠 Jump ${bid} (8–10 HCP Over Takeout Double)` : `🔴 Forced Response: ${bid} (Must Bid Over Partner's Double!)`,
+      partnerSummary: `Partner made a Takeout Double (12+ pts, short ${SUIT_SYM[oppS]}). You MUST bid your best unbid suit!`,
+      reason: jump ? `Jump to ${bid} showing 8–10 HCP!` : `Partner's Takeout Double forces you to bid your longest unbid suit (${bid}, even with 0 HCP!).`,
+      traps: { P: `Never pass Partner's Takeout Double unless you have a stack of opponent's trumps! Bid ${bid}!` }
+    }));
+  }
+
+  // 5D. Reopening Double Follow-Up (Board 20 Rule: Partner passed first → forced bid = 0–7 🔴!)
+  if (myNonPass.some(e => e.clean === "X") && pEntries.length >= 2 && pEntries[0].clean === "P" && pNonPass.length === 1) {
+    return legalOrPass(makeDecision({
+      bid: "P", meaning: "Pass Partner's Forced Bid (0–7 HCP)",
+      light: "red", lightLabel: "🔴 RED LIGHT — Pass Partner's Forced Response!",
+      partnerSummary: `Partner PASSED freely first (0–6 HCP) and was FORCED to bid ${pNonPass[0].clean} after your Double!`,
+      reason: `Never bid your hand twice! Partner's forced response shows 0–7 HCP — Pass ${pNonPass[0].clean}!`,
+      traps: { "4S": "Don't blast game opposite a forced 0–7 response!", "4H": "Don't blast game opposite a forced 0–7 response!", "3NT": "Partner passed first (weak) — Pass!" }
+    }));
+  }
+
+  // 5E. Opener Facing Single Raise After Opponent Doubled (Board 17 Rule!)
+  if (iOpened && myNonPass.length === 1 && pNonPass.length === 1 && pNonPass[0].clean === "2" + openerBid[1]) {
+    const suit = openerBid[1];
+    const reval = h.dummyPts(suit);
+    const isMin = reval <= 15 || (suit === "D" || suit === "C");
+    if (isMin && reval <= 17) {
+      return legalOrPass(makeDecision({
+        bid: "P", alts: (suit === "D" || suit === "C") && h.lens[suit] >= 6 ? ["3" + suit] : [],
+        meaning: "Pass Partner's Weak Single Raise (6–9)",
+        light: "red", lightLabel: `🔴 RED LIGHT — Pass 2${SUIT_SYM[suit]} (6–9 Raise)!`,
+        partnerSummary: `Partner gave a single raise 2${SUIT_SYM[suit]} (6–9 pts). Combined HCP is well short of game!`,
+        reason: `Stop in 2${SUIT_SYM[suit]} — never blast game opposite a weak single raise!`,
+        traps: { ["5" + suit]: `BLASTING! Partner only showed 6–9 pts — minor game needs ~29 pts! Pass 2${SUIT_SYM[suit]}!` }
+      }));
+    }
+  }
+
+  // 5F. Competing at 2-level with 13+ HCP & 5+ Suit (Board 22 Rule!)
+  if (!weOpened && myNonPass.length === 1 && myNonPass[0].clean[0] === "1" && myNonPass[0].clean !== "1NT" && st.lastContract && st.lastContract.level === 2 && !sameSide(st.lastContract.seat, seat)) {
+    const myS = myNonPass[0].clean[1];
+    if (h.hcp >= 13 && h.lens[myS] >= 5 && h.lens[st.lastContract.strain] <= 2 && minLevelFor(myS, st.maxRank) === 2) {
+      return legalOrPass(makeDecision({
+        bid: "2" + myS, alts: st.canDouble ? ["X"] : [],
+        meaning: `Compete to 2${SUIT_SYM[myS]} (${h.hcp} HCP, short in opp's suit)`,
+        light: "amber", lightLabel: `🟠 Compete: 2${SUIT_SYM[myS]} (Don't Sell Out at 2-Level!)`,
+        partnerSummary: `Opponents stopped at ${st.lastContract.bid}. You have ${h.hcp} HCP, 5+ ${SUIT_SYM[myS]}, and shortness in ${SUIT_SYM[st.lastContract.strain]}!`,
+        reason: `Compete with 2${SUIT_SYM[myS]} — too strong (${h.hcp} HCP) to sell out at the 2-level!`,
+        traps: { P: `Don't sell out to ${st.lastContract.bid} with ${h.hcp} HCP and a good 5+ ${SUIT_SYM[myS]} suit — bid 2${SUIT_SYM[myS]}!` }
+      }));
+    }
+  }
+
+  // Default safe pass in later/complex competitive rounds
+  return legalOrPass(makeDecision({
+    bid: "P", meaning: "Pass",
+    light: "red", lightLabel: "🔴 RED LIGHT — Pass",
+    partnerSummary: st.lastContract ? `Current contract: ${st.lastContract.bid} by ${st.lastContract.seat}.` : "No fit/extra values to bid higher.",
+    reason: "Pass cleanly — avoid overbidding without extra values or clear fit."
+  }));
+}
+
+// ==================== DEAL GENERATOR (5 FOCUS MODES) ====================
+function shuffleDeck() {
+  const deck = [];
+  for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const makeStr = (cards) => SUITS.map(s =>
+    cards.filter(c => c.s === s).map(c => c.r).sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b)).join("")
+  ).join(".");
+  return {
+    N: makeStr(deck.slice(0, 13)),
+    E: makeStr(deck.slice(13, 26)),
+    S: makeStr(deck.slice(26, 39)),
+    W: makeStr(deck.slice(39, 52))
+  };
+}
+
+function generateDeal(focus) {
+  for (let tries = 0; tries < 800; tries++) {
+    const hands = shuffleDeck();
+    const dealer = SEATS[Math.floor(Math.random() * 4)];
+    const vul = VULS[Math.floor(Math.random() * 4)];
+    if (focus === "random") return { hands, dealer, vul };
+
+    const n = analyzeHand(hands.N), s = analyzeHand(hands.S), e = analyzeHand(hands.E), w = analyzeHand(hands.W);
+    if (focus === "1nt") {
+      // North or South opens 1NT or 2NT (and dealer is N or S so it's uncontested 1NT/2NT drill!)
+      const nNT = n.isBalanced && ((n.hcp >= 15 && n.hcp <= 17 && n.lens.S < 5 && n.lens.H < 5) || (n.hcp >= 20 && n.hcp <= 21));
+      const sNT = s.isBalanced && ((s.hcp >= 15 && s.hcp <= 17 && s.lens.S < 5 && s.lens.H < 5) || (s.hcp >= 20 && s.hcp <= 21));
+      if (nNT) return { hands, dealer: "N", vul };
+      if (sNT) return { hands, dealer: "S", vul };
+    } else if (focus === "ladder") {
+      const nBalOpen = n.isBalanced && n.hcp >= 12 && n.lens.S < 5 && n.lens.H < 5 && s.hcp >= 7;
+      const sBalOpen = s.isBalanced && s.hcp >= 12 && s.lens.S < 5 && s.lens.H < 5 && n.hcp >= 7;
+      if (nBalOpen) return { hands, dealer: "N", vul };
+      if (sBalOpen) return { hands, dealer: "S", vul };
+    } else if (focus === "majors") {
+      const fitH = n.lens.H + s.lens.H >= 8 && (n.lens.H >= 5 || s.lens.H >= 5);
+      const fitS = n.lens.S + s.lens.S >= 8 && (n.lens.S >= 5 || s.lens.S >= 5);
+      const sixM = (s.lens.S >= 6 || s.lens.H >= 6) && s.startPts >= 12 && n.hcp >= 6 && n.hcp <= 10;
+      if ((fitH || fitS) && n.startPts + s.startPts >= 20) return { hands, dealer: n.startPts >= s.startPts ? "N" : "S", vul };
+      if (sixM) return { hands, dealer: "S", vul };
+    } else if (focus === "comp") {
+      const eOpens1Suit = e.startPts >= 12 && e.hcp <= 19 && !(e.isBalanced && e.hcp >= 15 && e.hcp <= 17 && e.lens.S < 5 && e.lens.H < 5);
+      const nOpens1Suit = n.startPts >= 12 && n.hcp <= 19 && !(n.isBalanced && n.hcp >= 15 && n.hcp <= 17 && n.lens.S < 5 && n.lens.H < 5);
+      if (eOpens1Suit && s.hcp >= 10) return { hands, dealer: "E", vul };
+      if (nOpens1Suit && e.hcp >= 10 && s.hcp >= 6) return { hands, dealer: "N", vul };
+    }
+  }
+  return { hands: shuffleDeck(), dealer: "S", vul: "None" };
+}
+
+function simulateFullSAYC(hands, dealer) {
+  const calls = [];
+  const log = [];
+  for (let guard = 0; guard < 40; guard++) {
+    const st = parseAuction(calls, dealer);
+    if (st.isOver) break;
+    const dec = decideSAYC(hands[st.currentSeat], st.currentSeat, calls, dealer);
+    const bidStr = dec.bid + (dec.alert ? "*" : "");
+    calls.push(bidStr);
+    log.push({ seat: st.currentSeat, bid: bidStr, dec });
+  }
+  return { calls, log };
+}
+
+// ==================== UI CONTROLLER (BROWSER ONLY) ====================
+if (typeof document !== "undefined") {
+  function fmtSuitCards(cards, cls) {
+    if (!cards) return `<span class="${cls}" style="opacity:0.45;">—</span>`;
+    return `<span class="${cls}">${cards.split("").join(" ")}</span>`;
+  }
+  function fmtBidHTML(bid) {
+    if (!bid) return "";
+    const isAlert = bid.endsWith("*");
+    const clean = isAlert ? bid.slice(0, -1) : bid;
+    const star = isAlert ? `<sup style="color:#0b28e2;font-weight:900;">*</sup>` : "";
+    if (clean === "P") return `<span style="color:#16a34a;font-weight:700;">Pass</span>`;
+    if (clean === "X") return `<span style="color:#dc2626;font-weight:800;">Dbl</span>${star}`;
+    if (clean === "XX") return `<span style="color:#0b28e2;font-weight:800;">Rdbl</span>${star}`;
+    const lvl = clean[0], st = clean.slice(1);
+    if (st === "NT") return `<strong>${lvl}NT</strong>${star}`;
+    const clsMap = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+    return `<span class="${clsMap[st]}">${lvl}${SVGS[st]}</span>${star}`;
+  }
+  function fmtText(t) {
+    return (t || "").replace(/♠/g, SVGS.S).replace(/♥/g, SVGS.H).replace(/♦/g, SVGS.D).replace(/♣/g, SVGS.C);
+  }
+
+  let focusMode = "random";
+  let dealCounter = 0;
+  let currentDeal = null;
+  let auctionCalls = [];
+  let auctionLog = []; // { seat, bid, userCorrect, expectedDec }
+  let revealed = false;
+  let firstTryThisTurn = true;
+  let stats = JSON.parse(localStorage.getItem("sayc_random_coach_stats_v1") || '{"correct":0,"total":0,"deals":0,"streak":0}');
+
+  function saveStats() {
+    localStorage.setItem("sayc_random_coach_stats_v1", JSON.stringify(stats));
+    document.getElementById("statScore").textContent = `${stats.correct} / ${stats.total}`;
+    document.getElementById("statPct").textContent = stats.total ? Math.round((stats.correct / stats.total) * 100) + "%" : "—";
+    document.getElementById("statDeals").textContent = stats.deals;
+    document.getElementById("statStreak").textContent = stats.streak;
+  }
+
+  function buildBiddingGrid() {
+    const grid = document.getElementById("bidGrid");
+    grid.innerHTML = "";
+    for (let lvl = 1; lvl <= 7; lvl++) {
+      for (const st of STRAINS) {
+        const bid = `${lvl}${st}`;
+        const btn = document.createElement("button");
+        btn.className = "bid-btn";
+        btn.dataset.bid = bid;
+        btn.innerHTML = fmtBidHTML(bid);
+        btn.addEventListener("click", () => handleUserBid(bid));
+        grid.appendChild(btn);
+      }
+    }
+    document.querySelectorAll(".bid-actions button").forEach(btn => {
+      btn.addEventListener("click", () => handleUserBid(btn.dataset.bid));
+    });
+  }
+
+  function renderHandCard(seat, label, handStr, isVisible, showCounts) {
+    if (!isVisible) {
+      return `<div class="hand-card hidden-hand"><div style="font-weight:700;color:#374151;margin-bottom:4px;">${label}</div><div>Hidden during auction</div></div>`;
+    }
+    const h = analyzeHand(handStr);
+    const sh = `${h.lens.S}-${h.lens.H}-${h.lens.D}-${h.lens.C}`;
+    const countStr = showCounts
+      ? `<span><strong>${h.hcp} HCP</strong>${h.lenPts ? ` + ${h.lenPts} len = <strong>${h.startPts}</strong>` : ""}</span><span>${sh}</span>`
+      : `<span style="color:#6b7280;">Count mentally</span><span>${sh}</span>`;
+    return `<div class="hand-card ${seat === "S" ? "south-card" : ""}">
+      <div class="hand-header"><span>${label}</span><span>${showCounts ? h.hcp + " HCP" : ""}</span></div>
+      <div class="suit-line">${SVGS.S} ${fmtSuitCards(h.suits.S, "suit-s")}</div>
+      <div class="suit-line">${SVGS.H} ${fmtSuitCards(h.suits.H, "suit-h")}</div>
+      <div class="suit-line">${SVGS.D} ${fmtSuitCards(h.suits.D, "suit-d")}</div>
+      <div class="suit-line">${SVGS.C} ${fmtSuitCards(h.suits.C, "suit-c")}</div>
+      <div class="hcp-meta">${countStr}</div>
+    </div>`;
+  }
+
+  function advanceBots() {
+    for (let guard = 0; guard < 32; guard++) {
+      const st = parseAuction(auctionCalls, currentDeal.dealer);
+      if (st.isOver || st.currentSeat === "S") break;
+      const dec = decideSAYC(currentDeal.hands[st.currentSeat], st.currentSeat, auctionCalls, currentDeal.dealer);
+      const bidStr = dec.bid + (dec.alert ? "*" : "");
+      auctionCalls.push(bidStr);
+      auctionLog.push({ seat: st.currentSeat, bid: bidStr, dec });
+    }
+    const stEnd = parseAuction(auctionCalls, currentDeal.dealer);
+    if (stEnd.isOver) finishDeal();
+    else firstTryThisTurn = true;
+  }
+
+  function startNewDeal(reuseSame = false) {
+    if (!reuseSame) {
+      dealCounter++;
+      currentDeal = generateDeal(focusMode);
+    }
+    auctionCalls = [];
+    auctionLog = [];
+    revealed = false;
+    firstTryThisTurn = true;
+    hideFeedback();
+    document.getElementById("reviewPanel").className = "review-panel";
+    advanceBots();
+    renderAll();
+  }
+
+  function hideFeedback() {
+    const fb = document.getElementById("feedbackBox");
+    fb.className = "feedback";
+    fb.innerHTML = "";
+  }
+
+  function finishDeal() {
+    revealed = true;
+    stats.deals++;
+    saveStats();
+    renderReview();
+  }
+
+  function renderReview() {
+    const panel = document.getElementById("reviewPanel");
+    panel.className = "review-panel show";
+    const nH = analyzeHand(currentDeal.hands.N), sH = analyzeHand(currentDeal.hands.S);
+    document.getElementById("nsTotals").innerHTML = `NS Combined: <strong>${nH.hcp + sH.hcp} HCP</strong> (N ${nH.hcp} + S ${sH.hcp})`;
+
+    const textbook = simulateFullSAYC(currentDeal.hands, currentDeal.dealer);
+    const tbStr = textbook.log.map(x => `${x.seat}: ${fmtBidHTML(x.bid)}`).join(" → ");
+
+    let html = `<div style="margin-bottom:8px;"><strong>SAYC Textbook Auction:</strong> ${tbStr}</div>`;
+    html += `<table class="review-table"><thead><tr><th>Seat</th><th>Bid Made</th><th>SAYC Recommended</th><th>Assessment &amp; Meaning</th></tr></thead><tbody>`;
+    for (const entry of auctionLog) {
+      if (entry.seat === "S") {
+        const cls = entry.grade === "ok" ? "tag-ok" : (entry.grade === "alt" ? "tag-alt" : "tag-err");
+        const icon = entry.grade === "ok" ? "✅ Textbook" : (entry.grade === "alt" ? "🟡 Playable Alt" : "❌ Mistake");
+        html += `<tr style="background:#f9fafb;"><td><strong>South (You)</strong></td><td>${fmtBidHTML(entry.bid)}</td><td>${fmtBidHTML(entry.expectedDec.bid)}</td><td><span class="${cls}">${icon}</span> — ${fmtText(entry.expectedDec.reason)}</td></tr>`;
+      } else {
+        html += `<tr><td>${entry.seat === "N" ? "North (Partner)" : entry.seat}</td><td>${fmtBidHTML(entry.bid)}</td><td>${fmtBidHTML(entry.bid)}</td><td>${fmtText(entry.dec.meaning)}</td></tr>`;
+      }
+    }
+    html += `</tbody></table>`;
+    document.getElementById("reviewContent").innerHTML = html;
+  }
+
+  function renderAll() {
+    const st = parseAuction(auctionCalls, currentDeal.dealer);
+    const showHcp = document.getElementById("chkHcp").checked;
+    const showAssist = document.getElementById("chkAssist").checked;
+    const focusNames = { random: "🎲 Random", "1nt": "🃏 1NT / 2NT", ladder: "🪜 NT Ladder", majors: "♠ Major Fits", comp: "⚔ Competitive" };
+
+    document.getElementById("dealNum").textContent = `Deal #${dealCounter}`;
+    document.getElementById("focusBadge").textContent = focusNames[focusMode];
+    const isComplex = st.lastContract && st.lastContract.level >= 5;
+    document.getElementById("complexBadge").style.display = isComplex ? "inline-block" : "none";
+    document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
+
+    document.getElementById("seatN").innerHTML = renderHandCard("N", "NORTH (Partner)", currentDeal.hands.N, revealed, true);
+    document.getElementById("seatS").innerHTML = renderHandCard("S", "SOUTH (You)", currentDeal.hands.S, true, showHcp);
+    document.getElementById("seatE").innerHTML = renderHandCard("E", "EAST", currentDeal.hands.E, revealed, true);
+    document.getElementById("seatW").innerHTML = renderHandCard("W", "WEST", currentDeal.hands.W, revealed, true);
+
+    const vulClass = currentDeal.vul === "None" ? "vul-none" : "vul-red";
+    document.getElementById("centerCell").innerHTML = `<div class="center-compass">
+      <div>Dealer: ${currentDeal.dealer}</div>
+      <div class="vul-tag ${vulClass}">Vul: ${currentDeal.vul}</div>
+      <div style="margin-top:6px;font-size:0.71rem;color:#6b7280;font-weight:600;">N↑ · E← · W→ · S↓</div>
+    </div>`;
+
+    // Auction table
+    const cells = [];
+    for (let i = 0; i < st.dlrIdx; i++) cells.push("—");
+    auctionCalls.forEach(c => cells.push(fmtBidHTML(c)));
+    if (!st.isOver && st.currentSeat === "S") cells.push("__TURN__");
+    while (cells.length % 4 !== 0) cells.push("");
+    let tbl = `<thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="seat-you">South (You)</th></tr></thead><tbody>`;
+    for (let r = 0; r < cells.length; r += 4) {
+      tbl += "<tr>";
+      for (let c = 0; c < 4; c++) tbl += cells[r + c] === "__TURN__" ? `<td class="your-turn">?</td>` : `<td>${cells[r + c]}</td>`;
+      tbl += "</tr>";
+    }
+    tbl += "</tbody>";
+    document.getElementById("auctionTable").innerHTML = tbl;
+
+    // Alerts
+    const alerts = auctionLog.filter(x => x.dec && x.dec.alert).map(x => `${x.seat} ${fmtBidHTML(x.bid)} = ${fmtText(x.dec.alert)}`);
+    document.getElementById("alertArea").innerHTML = alerts.length
+      ? `<div class="alert-box"><strong>Alerts:</strong> ${alerts.join(" &nbsp;|&nbsp; ")}</div>` : "";
+
+    if (st.isOver) {
+      const cStr = st.lastContract ? `Final Contract: ${fmtBidHTML(st.lastContract.bid)} by ${st.lastContract.seat}` : "Passed Out";
+      document.getElementById("contractBanner").innerHTML = cStr;
+      document.getElementById("roundIndicator").textContent = "Auction Complete";
+      document.getElementById("coachBar").className = "coach-bar light-green";
+      document.getElementById("coachBar").innerHTML = `<div class="coach-light-title">✅ ${cStr}</div><div>Check the full SAYC breakdown below, or deal a fresh random hand!</div>`;
+    } else {
+      document.getElementById("contractBanner").innerHTML = st.lastContract ? `Current: ${fmtBidHTML(st.lastContract.bid)}` : "Opening";
+      document.getElementById("roundIndicator").textContent = `Round ${Math.floor(auctionCalls.length / 4) + 1}`;
+      const expected = decideSAYC(currentDeal.hands.S, "S", auctionCalls, currentDeal.dealer);
+      const coachBar = document.getElementById("coachBar");
+      if (showAssist) {
+        coachBar.className = `coach-bar light-${expected.light}`;
+        coachBar.innerHTML = `<div class="coach-light-title">${fmtText(expected.lightLabel)}</div><div>${fmtText(expected.partnerSummary)}</div>`;
+      } else {
+        coachBar.className = "coach-bar";
+        coachBar.innerHTML = `<div class="coach-light-title">Exam Mode (Coach Assist OFF)</div><div>Count your hand + Partner's announced range → check Traffic Light (🔴/🟠/🟢) → pick your SAYC bid.</div>`;
+      }
+    }
+
+    // Update buttons
+    document.querySelectorAll(".bid-grid .bid-btn").forEach(btn => {
+      btn.disabled = st.isOver || st.currentSeat !== "S" || !st.isLegal(btn.dataset.bid);
+    });
+    document.querySelector('.bid-actions [data-bid="P"]').disabled = st.isOver || st.currentSeat !== "S";
+    document.querySelector('.bid-actions [data-bid="X"]').disabled = st.isOver || st.currentSeat !== "S" || !st.canDouble;
+    document.querySelector('.bid-actions [data-bid="XX"]').disabled = st.isOver || st.currentSeat !== "S" || !st.canRedouble;
+  }
+
+  function handleUserBid(bid) {
+    const st = parseAuction(auctionCalls, currentDeal.dealer);
+    if (st.isOver || st.currentSeat !== "S" || !st.isLegal(bid)) return;
+    const expected = decideSAYC(currentDeal.hands.S, "S", auctionCalls, currentDeal.dealer);
+    const style = document.getElementById("selStyle").value;
+    const isBest = bid === expected.bid;
+    const isAlt = expected.alts.includes(bid);
+    const grade = isBest ? "ok" : (isAlt ? "alt" : "err");
+    const fb = document.getElementById("feedbackBox");
+
+    if (firstTryThisTurn) {
+      stats.total++;
+      if (isBest || isAlt) { stats.correct++; stats.streak++; }
+      else stats.streak = 0;
+      saveStats();
+      firstTryThisTurn = false;
+    }
+
+    if (style === "coach" && grade === "err") {
+      const trap = (expected.traps && expected.traps[bid])
+        ? expected.traps[bid]
+        : `Not the textbook SAYC call here. Pause 3 seconds: add Partner's announced range + your HCP and check the Traffic Light (${expected.light.toUpperCase()}).`;
+      fb.className = "feedback show err";
+      fb.innerHTML = `<h3>❌ Rethink ${fmtBidHTML(bid)}</h3>
+        <div>${fmtText(trap)}</div>
+        <div class="feedback-actions">
+          <button class="btn" onclick="hideFeedback()">Try Again</button>
+          <button class="btn primary" onclick="applyRecommended()">Use Recommended (${fmtBidHTML(expected.bid)})</button>
+        </div>`;
+      return;
+    }
+
+    const bidWithAlert = bid + ((isBest && expected.alert) ? "*" : "");
+    auctionCalls.push(bidWithAlert);
+    auctionLog.push({ seat: "S", bid: bidWithAlert, grade, expectedDec: expected, dec: isBest ? expected : null });
+
+    if (style === "coach") {
+      fb.className = `feedback show ${grade}`;
+      fb.innerHTML = `<h3>${isBest ? "✅ Textbook!" : "🟡 Playable Alternative"} (${fmtBidHTML(bid)})</h3><div>${fmtText(expected.reason)}</div>`;
+    } else {
+      hideFeedback();
+    }
+    advanceBots();
+    renderAll();
+  }
+
+  window.applyRecommended = function() {
+    const st = parseAuction(auctionCalls, currentDeal.dealer);
+    if (st.isOver || st.currentSeat !== "S") return;
+    const expected = decideSAYC(currentDeal.hands.S, "S", auctionCalls, currentDeal.dealer);
+    const bidWithAlert = expected.bid + (expected.alert ? "*" : "");
+    auctionCalls.push(bidWithAlert);
+    auctionLog.push({ seat: "S", bid: bidWithAlert, grade: "err", expectedDec: expected, dec: expected });
+    const fb = document.getElementById("feedbackBox");
+    fb.className = "feedback show alt";
+    fb.innerHTML = `<h3>💡 Recommended: ${fmtBidHTML(expected.bid)}</h3><div>${fmtText(expected.reason)}</div>`;
+    advanceBots();
+    renderAll();
+  };
+  window.hideFeedback = hideFeedback;
+
+  document.querySelectorAll("#focusGroup button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#focusGroup button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      focusMode = btn.dataset.focus;
+      startNewDeal(false);
+    });
+  });
+  document.getElementById("btnNewDeal").addEventListener("click", () => startNewDeal(false));
+  document.getElementById("btnRedealSame").addEventListener("click", () => startNewDeal(true));
+  document.getElementById("btnReveal").addEventListener("click", () => { revealed = !revealed; renderAll(); });
+  document.getElementById("chkAssist").addEventListener("change", renderAll);
+  document.getElementById("chkHcp").addEventListener("change", renderAll);
+  document.getElementById("btnResetStats").addEventListener("click", () => {
+    stats = { correct: 0, total: 0, deals: 0, streak: 0 };
+    saveStats();
+  });
+  document.getElementById("btnCopy").addEventListener("click", () => {
+    const d = currentDeal;
+    const auc = auctionLog.map(x => `${x.seat}:${x.bid}`).join(" ");
+    const txt = `SAYC Deal #${dealCounter} | Dealer: ${d.dealer} | Vul: ${d.vul}\nN: ${d.hands.N}\nE: ${d.hands.E}\nS: ${d.hands.S}\nW: ${d.hands.W}\nAuction: ${auc || "(opening)"}`;
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById("btnCopy");
+      btn.textContent = "✅ Copied!";
+      setTimeout(() => btn.textContent = "📋 Copy Hand for Chat", 1800);
+    });
+  });
+
+  buildBiddingGrid();
+  saveStats();
+  startNewDeal(false);
+}
+
+// Node.js test hook
+if (typeof module !== "undefined") {
+  module.exports = { analyzeHand, parseAuction, decideSAYC, generateDeal, simulateFullSAYC };
+}
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
