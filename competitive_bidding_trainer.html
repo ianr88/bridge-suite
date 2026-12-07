@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYC Competitive Bidding &amp; Balancing Arena (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 44px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1080px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.14em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  .suit-nt { color: #e5e7eb; font-weight: 800; letter-spacing: 0.02em; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 11px; margin-bottom: 14px;
+  }
+  header h1 {
+    margin: 0; font-size: 1.36rem; display: flex; align-items: center; gap: 6px;
+    color: #ffffff; flex-wrap: wrap;
+  }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px;
+    background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+  .stat-pill.missed-alert {
+    border-color: #7f1d1d; background: #220b0e; color: #fca5a5;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn.danger { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+  button.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 6px 9px; font-size: 0.84rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  /* Progress strip */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #e5e7eb;
+  }
+  .progress-track { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3b82f6; width: 0%; transition: width 0.2s; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+  }
+  .badge-topic { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-mp { background: #1c1917; border-color: #78716c; color: #e7e5e4; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Question Navigator Dots */
+  .q-nav-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #374151; background: #11161f;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; color: #d1d5db; transition: all 0.1s;
+  }
+  .q-dot:hover { border-color: #6b7280; }
+  .q-dot.dot-cur { border: 2px solid #60a5fa; color: #60a5fa; font-weight: 900; }
+  .q-dot.dot-ans { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .q-dot.dot-ok  { background: #072414; border-color: #22c55e; color: #4ade80; }
+  .q-dot.dot-half { background: #2b1d07; border-color: #f59e0b; color: #fcd34d; }
+  .q-dot.dot-err { background: #2a0e12; border-color: #ef4444; color: #f87171; }
+
+  /* Main Arena Card */
+  .arena-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 16px 18px; background: #0d1117;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  }
+
+  /* Duplicate Board Vulnerability Banner */
+  .board-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; border: 1px solid #2d333b; border-radius: 8px;
+    background: #161b22; margin-bottom: 14px;
+  }
+  .board-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .board-num {
+    font-weight: 900; font-size: 0.92rem; color: #ffffff;
+    background: #0d1117; border: 1px solid #374151; border-radius: 6px; padding: 3px 9px;
+  }
+  .vul-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 6px;
+    font-size: 0.82rem; font-weight: 800; letter-spacing: 0.02em;
+  }
+  .vul-nv { background: #062b17; border: 1.5px solid #22c55e; color: #4ade80; }
+  .vul-v  { background: #330c10; border: 1.5px solid #ef4444; color: #fca5a5; }
+  .vul-rel {
+    font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  }
+  .rel-fav { background: #062b17; color: #86efac; border: 1px solid #15803d; }
+  .rel-unfav { background: #330c10; color: #fca5a5; border: 1px solid #b91c1c; }
+  .rel-eq { background: #1f2937; color: #d1d5db; border: 1px solid #4b5563; }
+
+  .step-label {
+    font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #9ca3af; margin: 0 0 7px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Arena Grid: Left = Auction + Table Compass, Right = Bidding Box */
+  .arena-grid {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; margin-bottom: 14px;
+  }
+  @media (max-width: 820px) {
+    .arena-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel-box {
+    border: 1px solid #2d333b; border-radius: 8px; padding: 12px 14px; background: #080b10;
+  }
+
+  /* 4-Column Live Auction Table */
+  table.auction-table {
+    width: 100%; border-collapse: collapse; text-align: center; font-size: 0.94rem;
+    background: #0d1117; border-radius: 6px; overflow: hidden; border: 1px solid #2d333b;
+  }
+  table.auction-table th {
+    padding: 7px 4px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.03em; background: #161b22; color: #9ca3af; border-bottom: 1.5px solid #2d333b;
+  }
+  table.auction-table th.seat-ns { color: #93c5fd; background: #111c30; }
+  table.auction-table th .seat-sub { display: block; font-size: 0.65rem; font-weight: 600; color: #6b7280; margin-top: 1px; }
+  table.auction-table th.seat-ns .seat-sub { color: #60a5fa; }
+  table.auction-table td {
+    padding: 8px 4px; border-bottom: 1px solid #1f2937; border-right: 1px solid #1f2937;
+    font-weight: 800; height: 38px; vertical-align: middle;
+  }
+  table.auction-table td:last-child { border-right: none; }
+  table.auction-table tr:last-child td { border-bottom: none; }
+  .call-empty { color: #4b5563; font-weight: 600; }
+  .call-pass { color: #86efac; font-weight: 700; }
+  .call-dbl  { color: #f87171; font-weight: 900; }
+  .call-rdbl { color: #60a5fa; font-weight: 900; }
+  .call-prompt {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; padding: 2px 10px; border-radius: 6px;
+    border: 2px solid #3b82f6; background: #102140; color: #60a5fa; font-weight: 900;
+    animation: pulseBorder 1.8s infinite;
+  }
+  .call-answered {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; padding: 2px 10px; border-radius: 6px; font-weight: 900;
+  }
+  .call-answered.ans-selected { border: 2px solid #3b82f6; background: #172554; color: #ffffff; }
+  .call-answered.ans-ok   { border: 2px solid #22c55e; background: #072414; color: #ffffff; }
+  .call-answered.ans-half { border: 2px solid #f59e0b; background: #2b1d07; color: #ffffff; }
+  .call-answered.ans-err  { border: 2px solid #ef4444; background: #2a0e12; color: #ffffff; }
+
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.45); }
+    50% { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08); }
+  }
+
+  .alert-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; background: #2563eb; color: #ffffff;
+    font-size: 0.72rem; font-weight: 900; margin-left: 3px; vertical-align: super; cursor: help;
+  }
+  .alert-notes {
+    margin-top: 8px; padding: 7px 10px; border-radius: 6px; background: #0f1b30;
+    border: 1px solid #1e3a8a; color: #bfdbfe; font-size: 0.79rem; line-height: 1.38;
+  }
+
+  /* Mini Table Compass */
+  .compass-strip {
+    margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 8px 12px; border-radius: 7px; background: #161b22; border: 1px solid #2d333b;
+  }
+  .compass-grid {
+    display: grid; grid-template-columns: 44px 56px 44px; grid-template-rows: 22px 24px 22px;
+    align-items: center; justify-items: center; font-size: 0.7rem; font-weight: 800; gap: 2px;
+  }
+  .c-seat {
+    padding: 2px 6px; border-radius: 4px; border: 1px solid #374151; background: #0d1117; color: #d1d5db;
+    width: 100%; text-align: center;
+  }
+  .c-seat.c-nv { border-color: #16a34a; color: #4ade80; background: #052011; }
+  .c-seat.c-v  { border-color: #dc2626; color: #fca5a5; background: #2b0b0e; }
+  .c-seat.c-you { box-shadow: 0 0 0 1.5px #3b82f6; }
+  .c-center {
+    font-size: 0.65rem; font-weight: 800; color: #9ca3af; text-transform: uppercase;
+  }
+  .compass-meta { font-size: 0.8rem; color: #d1d5db; line-height: 1.4; }
+  .compass-meta strong { color: #ffffff; }
+
+  /* Interactive SAYC Bidding Box */
+  .bidbox-actions {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 7px; margin-bottom: 8px;
+  }
+  .bid-btn {
+    border: 1.5px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+    font-weight: 800; font-size: 0.9rem; padding: 7px 4px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    transition: all 0.1s; user-select: none;
+  }
+  .bid-btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.22; cursor: not-allowed; background: #0b0e14; border-color: #1f2937; }
+  .bid-btn.act-pass { border-color: #15803d; background: #062815; color: #4ade80; }
+  .bid-btn.act-pass:hover:not(:disabled) { background: #0a3d20; border-color: #22c55e; }
+  .bid-btn.act-dbl  { border-color: #b91c1c; background: #2d0b0f; color: #f87171; }
+  .bid-btn.act-dbl:hover:not(:disabled) { background: #450f15; border-color: #ef4444; }
+  .bid-btn.act-rdbl { border-color: #1d4ed8; background: #0c1f45; color: #60a5fa; }
+  .bid-btn.act-rdbl:hover:not(:disabled) { background: #122d63; border-color: #3b82f6; }
+
+  .bidbox-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+  }
+  .bid-btn.lvl-btn { padding: 6px 2px; font-size: 0.88rem; }
+
+  /* Bid Button Grading States */
+  .bid-btn.sel-quiz { background: #1d4ed8 !important; border-color: #60a5fa !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(96,165,250,0.4); opacity: 1 !important; }
+  .bid-btn.res-ok   { background: #072e19 !important; border-color: #22c55e !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(34,197,94,0.45); opacity: 1 !important; }
+  .bid-btn.res-half { background: #332206 !important; border-color: #f59e0b !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.45); opacity: 1 !important; }
+  .bid-btn.res-err  { background: #3b0d12 !important; border-color: #ef4444 !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(239,68,68,0.45); opacity: 1 !important; }
+  .bid-btn.res-opt  { border: 2px solid #22c55e !important; box-shadow: 0 0 0 2px rgba(34,197,94,0.4); opacity: 1 !important; }
+
+  /* Visual 13-Card Hand Panel */
+  .hand-panel {
+    border: 1.5px solid #2d333b; border-radius: 9px; padding: 13px 15px; background: #080b10;
+    margin-bottom: 14px;
+  }
+  .hand-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .hand-title {
+    font-size: 0.84rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #93c5fd;
+  }
+  .hand-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hcp-pill {
+    font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: #161b22; border: 1px solid #374151; color: #e5e7eb;
+  }
+  .toggle-hcp {
+    font-size: 0.74rem; padding: 3px 8px; border-radius: 5px;
+    border: 1px solid #374151; background: #161b22; color: #9ca3af; cursor: pointer; font-weight: 600;
+  }
+  .toggle-hcp:hover { color: #ffffff; border-color: #6b7280; }
+
+  .suits-container {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  @media (max-width: 760px) {
+    .suits-container { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 440px) {
+    .suits-container { grid-template-columns: 1fr; }
+  }
+  .suit-group {
+    border: 1px solid #2d333b; border-radius: 8px; padding: 8px 10px; background: #0d1117;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .suit-group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.78rem; font-weight: 800; color: #9ca3af;
+  }
+  .suit-cards-row {
+    display: flex; flex-wrap: wrap; gap: 5px; min-height: 44px; align-items: center;
+  }
+  .poker-card {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 36px; height: 48px; padding: 2px 4px; border-radius: 6px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; font-weight: 900; font-size: 0.96rem;
+    line-height: 1.05; box-shadow: 0 2px 5px rgba(0,0,0,0.48);
+  }
+  .poker-card.card-s { border-color: #94a3b8; color: #000000; }
+  .poker-card.card-h { border-color: #fca5a5; color: #dc2626; }
+  .poker-card.card-d { border-color: #93c5fd; color: #0b28e2; }
+  .poker-card.card-c { border-color: #86efac; color: #16a34a; }
+  .poker-card svg path[fill="#f8fafc"] { fill: #000000; }
+  .poker-card svg path[fill="#f87171"] { fill: #dc2626; }
+  .poker-card svg path[fill="#60a5fa"] { fill: #0b28e2; }
+  .poker-card svg path[fill="#4ade80"] { fill: #16a34a; }
+  .poker-card .mini-pip { font-size: 0.74rem; margin-top: 1px; }
+  .void-tag { font-size: 0.78rem; font-style: italic; color: #6b7280; font-weight: 600; }
+
+  /* Coaching Feedback Box */
+  .feedback {
+    display: none; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px;
+    border: 1.5px solid #374151; background: #11161f;
+  }
+  .feedback.show { display: block; }
+  .feedback.fb-ok   { border-color: #22c55e; background: #061c10; }
+  .feedback.fb-half { border-color: #f59e0b; background: #1f1605; }
+  .feedback.fb-err  { border-color: #ef4444; background: #210a0d; }
+  .fb-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 9px;
+  }
+  .fb-verdict { font-size: 1.02rem; font-weight: 900; }
+  .fb-ok .fb-verdict   { color: #4ade80; }
+  .fb-half .fb-verdict { color: #fcd34d; }
+  .fb-err .fb-verdict  { color: #f87171; }
+  .principle-pill {
+    font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: #172554; border: 1px solid #3b82f6; color: #93c5fd;
+  }
+  .fb-compare {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 8px 11px; border-radius: 6px; background: rgba(0,0,0,0.35);
+    border: 1px solid #2d333b; margin-bottom: 9px; font-size: 0.9rem;
+  }
+  .fb-why { font-size: 0.92rem; color: #e5e7eb; line-height: 1.5; }
+
+  /* Action Footer */
+  .action-footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding-top: 10px; border-top: 1px solid #2d333b;
+  }
+
+  /* Report Card */
+  .report-card {
+    display: none; border: 1.5px solid #2d333b; border-radius: 10px; padding: 20px; background: #0d1117;
+  }
+  .report-card.show { display: block; }
+  .score-hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #2d333b; margin-bottom: 16px;
+  }
+  .grade-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: 4px solid #4b5563;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.55rem; line-height: 1;
+  }
+  .grade-pass { border-color: #22c55e; color: #4ade80; background: #072414; }
+  .grade-mid  { border-color: #f59e0b; color: #fcd34d; background: #261a07; }
+  .grade-low  { border-color: #ef4444; color: #f87171; background: #2a0e12; }
+
+  .topic-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tbar-card {
+    border: 1px solid #2d333b; border-radius: 7px; padding: 9px 11px; background: #11161f; color: #e5e7eb; font-size: 0.84rem;
+  }
+  .tbar-track { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .tbar-fill { height: 100%; background: #22c55e; }
+
+  .table-scroll { overflow-x: auto; }
+  table.review-table {
+    width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px; color: #e5e7eb;
+  }
+  table.review-table th, table.review-table td {
+    border: 1px solid #2d333b; padding: 7px 8px; text-align: left; vertical-align: top;
+  }
+  table.review-table th { background: #161b22; font-weight: 700; color: #ffffff; }
+  .tag-ok   { color: #4ade80; font-weight: 800; }
+  .tag-part { color: #fcd34d; font-weight: 800; }
+  .tag-err  { color: #f87171; font-weight: 800; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      SAYC Competitive Bidding &amp; Balancing Arena
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Best Score: <strong id="statBest">—</strong></span>
+      <span class="stat-pill">Live Score: <strong id="statLive">0.0 / 0</strong></span>
+      <span class="stat-pill" id="pillMissed">Missed: <strong id="statMissed">0</strong></span>
+      <button class="btn danger" id="btnDrillMissed" disabled>Drill Missed Only</button>
+      <button class="btn" id="btnNewSession">New Session</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="study">Study Mode (Instant Feedback)</button>
+      <button class="btn" data-mode="quiz">Quiz Mode (Score at End)</button>
+    </div>
+    <div class="group">
+      <select id="selCategory" class="mode-select" title="Filter by battle category">
+        <option value="all">All Battles (24)</option>
+        <option value="overcall">Overcalls &amp; Raises (6)</option>
+        <option value="doubles">Takeout &amp; Negative Doubles (6)</option>
+        <option value="lott">Law of Total Tricks &amp; Cue-Bids (6)</option>
+        <option value="balance">Balancing &amp; Two-Suiters (6)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="arenaView">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div>
+          <span id="dealProgress">Deal 1 of 24</span>
+          <span id="catBadge" class="badge badge-topic" style="margin-left:6px;"></span>
+          <span id="drillBadge" class="badge" style="display:none; margin-left:6px; border-color:#ef4444; color:#fca5a5; background:#2a0e12;">Missed Drill</span>
+        </div>
+        <div class="group">
+          <button class="btn primary" id="btnFinishQuiz" style="display:none; padding:4px 11px;">Grade Quiz Now</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="qNavDots" class="q-nav-dots"></div>
+    </div>
+
+    <div class="arena-card">
+      <div class="board-banner">
+        <div class="board-left">
+          <span class="board-num" id="boardNum">Board #1</span>
+          <span class="badge" id="dealerBadge">Dealer: East</span>
+          <span class="vul-badge vul-nv" id="vulBadge">None Vul</span>
+          <span class="vul-rel rel-eq" id="vulRel">Equal Vul</span>
+        </div>
+        <div class="group">
+          <span class="badge badge-mp">Matchpoints</span>
+        </div>
+      </div>
+
+      <div class="arena-grid">
+        <div class="panel-box">
+          <div class="step-label">
+            <span>Competitive Auction (W – N – E – S)</span>
+            <span id="turnLabel" style="color:#60a5fa;">Your Turn — South</span>
+          </div>
+          <table class="auction-table" id="auctionTable"></table>
+          <div id="alertNotes" class="alert-notes" style="display:none;"></div>
+
+          <div class="compass-strip">
+            <div class="compass-grid" id="compassGrid"></div>
+            <div class="compass-meta" id="compassMeta"></div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="step-label">
+            <span>SAYC Bidding Box</span>
+            <span style="color:#6b7280; font-weight:600;">Illegal calls disabled</span>
+          </div>
+          <div class="bidbox-actions" id="bidActions"></div>
+          <div class="bidbox-grid" id="bidGrid"></div>
+        </div>
+      </div>
+
+      <div class="hand-panel">
+        <div class="hand-header">
+          <span class="hand-title">Your 13-Card Hand — South (You)</span>
+          <div class="hand-meta">
+            <span class="hcp-pill" id="hcpPill">11 HCP · 5-3-2-3</span>
+            <button class="toggle-hcp" id="btnToggleHcp">Hide HCP &amp; Shape</button>
+          </div>
+        </div>
+        <div class="suits-container" id="handSuits"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="action-footer">
+        <button class="btn" id="btnPrev">&larr; Prev Deal</button>
+        <div class="group">
+          <button class="btn primary" id="btnNext">Next Deal &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportCard" class="report-card">
+    <div class="score-hero">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="gradeCircle" class="grade-circle">A</div>
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.28rem; color:#ffffff;" id="reportHeadline">Session Complete!</h2>
+          <div id="reportSub" style="color:#9ca3af; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="btn danger" id="btnReportDrill" style="display:none;">Drill Missed Deals</button>
+        <button class="btn primary" id="btnReportFresh">Start Fresh Session</button>
+      </div>
+    </div>
+
+    <div id="catBars" class="topic-bars"></div>
+
+    <div class="step-label">Full Deal-by-Deal Review</div>
+    <div class="table-scroll">
+      <table class="review-table" id="reviewTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const STORAGE_KEY = "sayc_comp_bid_v1";
+
+const CATEGORY_NAMES = {
+  overcall: "Overcalls & Raises",
+  doubles: "Takeout & Negative Doubles",
+  lott: "Law of Total Tricks & Cue-Bids",
+  balance: "Balancing & Two-Suiters"
+};
+
+const SEAT_ORDER = ["W", "N", "E", "S"];
+const SEAT_NAMES = { W: "West (LHO)", N: "North (Partner)", E: "East (RHO)", S: "South (You)" };
+const DENOMS = ["C", "D", "H", "S", "NT"];
+
+// 24 Realistic, Mathematically Verified SAYC Competitive Bidding Deals (6 per category)
+const DEALS = [
+  // ==================== 1. OVERCALLS & RAISES (6) ====================
+  {
+    id: "c01",
+    board: 1,
+    cat: "overcall",
+    dealer: "E",
+    vul: "None",
+    auction: [{ call: "1D" }],
+    hand: {
+      S: ["K", "Q", "J", "9", "4"],
+      H: ["K", "7", "3"],
+      D: ["8", "5"],
+      C: ["Q", "6", "2"]
+    },
+    bestBid: "1S",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "1-Level Overcall (8–16 HCP, Quality 5+ Suit)",
+    why: "With 11 HCP and a robust 5-card {S} suit ({S}KQJ94), overcall 1{S} immediately. A 1-level overcall shows 8–16 HCP and a good 5+ card suit, grabs the boss suit, directs a safe opening lead, and steals the 1-level from LHO (West)."
+  },
+  {
+    id: "c02",
+    board: 2,
+    cat: "overcall",
+    dealer: "E",
+    vul: "Both",
+    auction: [{ call: "1S" }],
+    hand: {
+      S: ["Q", "8", "3"],
+      H: ["K", "6", "4"],
+      D: ["Q", "5"],
+      C: ["K", "9", "7", "4", "2"]
+    },
+    bestBid: "PASS",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "2-Level Overcall Discipline (Suit Quality & Values)",
+    why: "Pass! A 2-level overcall vulnerable demands 11+ HCP and a strong 5+ or 6-card suit. You hold only 10 HCP, a ragged K-high 5-card {C} suit, and 3 worthless cards in RHO's {S} suit. Bidding 2{C} Both Vul risks a -500 or -800 penalty."
+  },
+  {
+    id: "c03",
+    board: 3,
+    cat: "overcall",
+    dealer: "E",
+    vul: "EW",
+    auction: [{ call: "1S" }],
+    hand: {
+      S: ["7", "4"],
+      H: ["A", "K", "J", "9", "6", "2"],
+      D: ["K", "8", "5"],
+      C: ["Q", "3"]
+    },
+    bestBid: "2H",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Sound 2-Level Overcall (11+ HCP, Strong Suit)",
+    why: "Bid 2{H}. Unlike thin 5-card traps, here you have 13 HCP, a powerhouse 6-card {H} suit ({H}AKJ962), and Favorable Vulnerability (EW Vul). This textbook 2-level overcall fights for the partscore or game and guarantees a winning {H} lead."
+  },
+  {
+    id: "c04",
+    board: 4,
+    cat: "overcall",
+    dealer: "E",
+    vul: "NS",
+    auction: [{ call: "1H" }],
+    hand: {
+      S: ["K", "J", "8"],
+      H: ["A", "Q", "9", "4"],
+      D: ["K", "Q", "7"],
+      C: ["J", "6", "2"]
+    },
+    bestBid: "1NT",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "1NT Overcall (15–18 Balanced + Stopper)",
+    why: "Overcall 1NT! It promises 15–18 HCP, balanced shape, and a stopper in RHO's suit. Here you have 16 HCP, 3-4-3-3 shape, and a double {H} stopper ({H}AQ94) sitting behind the 1{H} opener. Never make a Takeout Double with 4 cards in opener's suit and only 3 {S}."
+  },
+  {
+    id: "c05",
+    board: 5,
+    cat: "overcall",
+    dealer: "E",
+    vul: "EW",
+    auction: [{ call: "1D" }],
+    hand: {
+      S: ["K", "Q", "J", "9", "7", "4"],
+      H: ["8", "5"],
+      D: ["6", "3"],
+      C: ["Q", "8", "2"]
+    },
+    bestBid: "2S",
+    acceptFull: [],
+    acceptHalf: ["1S"],
+    principle: "Weak Jump Overcall (5–10 HCP, Good 6-Card Suit)",
+    why: "Bid 2{S} (Weak Jump Overcall)! With 8 HCP and a solid 6-card {S} suit at Favorable Vulnerability, jumping to 2{S} describes your hand in one bid and jams LHO (West) out of the 1-level. A simple 1{S} overcall (half credit) is too timid and lets opponents exchange cheap information."
+  },
+  {
+    id: "c06",
+    board: 6,
+    cat: "overcall",
+    dealer: "W",
+    vul: "None",
+    auction: [{ call: "1D" }, { call: "1S" }, { call: "PASS" }],
+    hand: {
+      S: ["Q", "8", "5"],
+      H: ["K", "9", "7", "4"],
+      D: ["6", "2"],
+      C: ["K", "8", "4", "3"]
+    },
+    bestBid: "2S",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Simple Raise of Partner's Overcall (6–9 Dummy Pts)",
+    why: "Raise to 2{S}! Partner's 1{S} overcall promises 5+ {S}, giving you an 8-card major fit. With 8 HCP + 1 point for the doubleton {D} (9 dummy points), bid 2{S} immediately to support Partner and obstruct West's rebid. With 10+ points you would cue-bid 2{D} instead."
+  },
+
+  // ==================== 2. TAKEOUT & NEGATIVE DOUBLES (6) ====================
+  {
+    id: "d01",
+    board: 7,
+    cat: "doubles",
+    dealer: "E",
+    vul: "None",
+    auction: [{ call: "1H" }],
+    hand: {
+      S: ["A", "Q", "8", "4"],
+      H: ["6"],
+      D: ["K", "J", "9", "5"],
+      C: ["K", "8", "7", "2"]
+    },
+    bestBid: "DBL",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Takeout Double (Opening Values, Short in RHO's Suit)",
+    why: "Make a Takeout Double! With 13 HCP, a singleton in RHO's {H} suit, and ideal 4-1-4-4 shape with 4-card support for every unbid suit (especially {S}), Double brings Partner into the auction safely. Never overcall a 4-card suit at the 1-level."
+  },
+  {
+    id: "d02",
+    board: 8,
+    cat: "doubles",
+    dealer: "W",
+    vul: "NS",
+    auction: [{ call: "1D" }, { call: "DBL" }, { call: "PASS" }],
+    hand: {
+      S: ["J", "9", "6", "4"],
+      H: ["8", "7", "3"],
+      D: ["9", "5", "2"],
+      C: ["Q", "8", "4"]
+    },
+    bestBid: "1S",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Takeout Double Response (0–8 HCP: Never Pass!)",
+    why: "Bid 1{S}! Partner's Takeout Double forces you to bid even with 0 HCP (here you have 3 HCP). Passing converts Partner's takeout double into a penalty double when you hold zero {D} tricks ({D}952) — West will score 1{D}X with overtricks! Always bid your cheapest 4-card major."
+  },
+  {
+    id: "d03",
+    board: 9,
+    cat: "doubles",
+    dealer: "W",
+    vul: "EW",
+    auction: [{ call: "1C" }, { call: "DBL" }, { call: "PASS" }],
+    hand: {
+      S: ["K", "J", "8", "5"],
+      H: ["Q", "9", "6"],
+      D: ["A", "8", "4", "2"],
+      C: ["7", "3"]
+    },
+    bestBid: "2S",
+    acceptFull: [],
+    acceptHalf: ["1S"],
+    principle: "Takeout Double Jump Response (9–11 HCP Invitational)",
+    why: "Jump to 2{S}! Because a simple 1{S} response can be made on 0 HCP, you MUST jump one level with 9–11 points and a 4+ card suit (here 10 HCP + doubleton {C}) to invite game. Bidding only 1{S} (half credit) risks Partner passing with 14–15 HCP and missing a cold 4{S} game."
+  },
+  {
+    id: "d04",
+    board: 10,
+    cat: "doubles",
+    dealer: "N",
+    vul: "Both",
+    auction: [{ call: "1C" }, { call: "1S" }],
+    hand: {
+      S: ["9", "6", "3"],
+      H: ["K", "Q", "8", "5"],
+      D: ["A", "7", "4", "2"],
+      C: ["8", "5"]
+    },
+    bestBid: "DBL",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Negative Double (6+ HCP, 4+ Cards in Unbid Major)",
+    why: "Bid a Negative Double! Over Partner's 1{C} and RHO's 1{S} overcall, Double promises 6+ HCP and 4+ cards in the unbid major ({H}). With 9 HCP and only 4 {H}, you cannot bid 2{H} (which promises 5+ {H} and 10+ HCP), and you lack a {S} stopper for 1NT."
+  },
+  {
+    id: "d05",
+    board: 11,
+    cat: "doubles",
+    dealer: "N",
+    vul: "None",
+    auction: [{ call: "1D" }, { call: "2C" }],
+    hand: {
+      S: ["A", "J", "7", "4"],
+      H: ["K", "9", "8", "5"],
+      D: ["6", "2"],
+      C: ["Q", "7", "4"]
+    },
+    bestBid: "DBL",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Negative Double Through 2{S} (8+ HCP, Both Majors)",
+    why: "Bid a Negative Double! In SAYC, Negative Doubles apply through 2{S}. At the 2-level, Double promises 8+ HCP (you have 10 HCP) and shows BOTH unbid 4-card majors ({S} and {H}). This lets Partner pick their 4-card major cleanly rather than guessing which one to bid at the 2-level."
+  },
+  {
+    id: "d06",
+    board: 12,
+    cat: "doubles",
+    dealer: "W",
+    vul: "Both",
+    auction: [{ call: "1H" }, { call: "DBL" }, { call: "PASS" }],
+    hand: {
+      S: ["9", "6", "4"],
+      H: ["K", "J", "8", "2"],
+      D: ["Q", "7", "5"],
+      C: ["K", "8", "3"]
+    },
+    bestBid: "1NT",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "1NT Response to Takeout Double (6–10 HCP + Stopper)",
+    why: "Bid 1NT! Responding 1NT to Partner's Takeout Double is NOT a weak rescue — it shows 6–10 HCP balanced (here 9 HCP), no 4-card unbid major, and a solid stopper in West's suit ({H}KJ82). Passing 1{H}X is wrong without a true 5-card trump stack."
+  },
+
+  // ==================== 3. LAW OF TOTAL TRICKS & CUE-BIDS (6) ====================
+  {
+    id: "l01",
+    board: 13,
+    cat: "lott",
+    dealer: "W",
+    vul: "None",
+    auction: [
+      { call: "PASS" }, { call: "1S" }, { call: "2D" }, { call: "2S" },
+      { call: "3D" }, { call: "PASS" }, { call: "PASS" }
+    ],
+    hand: {
+      S: ["Q", "9", "6", "4"],
+      H: ["K", "8", "5"],
+      D: ["7", "2"],
+      C: ["Q", "9", "6", "3"]
+    },
+    bestBid: "3S",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Law of Total Tricks (9 Trumps = Compete to 3-Level)",
+    why: "Bid 3{S}! Partner promised 5+ {S} and you hold 4 {S} — a known 9-card trump fit with 7 HCP and a doubleton {D}. By the Law of Total Tricks, NEVER sell out to 3{D} with 9 trumps! At Matchpoints, even 3{S} down 1 (-50) beats letting opponents make 3{D} (-110)."
+  },
+  {
+    id: "l02",
+    board: 14,
+    cat: "lott",
+    dealer: "W",
+    vul: "NS",
+    auction: [{ call: "1D" }, { call: "1S" }, { call: "PASS" }],
+    hand: {
+      S: ["K", "J", "8", "4"],
+      H: ["A", "9", "6"],
+      D: ["7", "3"],
+      C: ["Q", "J", "5", "2"]
+    },
+    bestBid: "2D",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Unassuming Cue-Bid (10+ Limit Raise+ of Overcall)",
+    why: "Cue-bid 2{D} (Unassuming Cue-Bid)! With 11 HCP (12 dummy points) and 4-card support for Partner's 1{S} overcall, cue-bidding West's suit shows a Limit Raise or better (10+ pts). In competition, jumping directly to 3{S} is WEAK/preemptive — never jump to 3{S} with 11 HCP!"
+  },
+  {
+    id: "l03",
+    board: 15,
+    cat: "lott",
+    dealer: "W",
+    vul: "EW",
+    auction: [{ call: "1C" }, { call: "1H" }, { call: "1S" }],
+    hand: {
+      S: ["8", "4"],
+      H: ["Q", "9", "7", "5"],
+      D: ["K", "8", "6", "4", "2"],
+      C: ["7", "3"]
+    },
+    bestBid: "3H",
+    acceptFull: [],
+    acceptHalf: ["2H"],
+    principle: "Preemptive Jump Raise (9-Card Fit, Weak Hand)",
+    why: "Jump to 3{H}! With only 5 HCP, 4-card {H} support (9+ trumps combined), and Favorable Vulnerability, apply the Law of Total Tricks immediately. Jumping to 3{H} jams West out of the 2-level and describes a weak shapely raise. Bidding only 2{H} (half credit) gives West a free 2{S} raise."
+  },
+  {
+    id: "l04",
+    board: 16,
+    cat: "lott",
+    dealer: "S",
+    vul: "None",
+    auction: [
+      { call: "1C" },
+      { call: "1H" },
+      { call: "3C", alert: "Preemptive raise: 5+ {C}, weak (5–8 pts)" },
+      { call: "PASS" }
+    ],
+    hand: {
+      S: ["K", "8", "5"],
+      H: ["7", "4"],
+      D: ["A", "9", "6"],
+      C: ["A", "K", "J", "8", "2"]
+    },
+    bestBid: "PASS",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Don't Bid 4{C} When Opponents Pass",
+    why: "Pass 3{C} and take your plus score! You have 15 HCP and 10 {C}, but East has already Passed and Partner's 3{C}* is preemptive (5–8 pts). You have no {H} stopper for 3NT and nowhere near 29 points for 5{C}. Never bid 4{C} when opponents are quiet — 4{C} earns zero extra bonus over 3{C} while adding an unnecessary trick of risk!"
+  },
+  {
+    id: "l05",
+    board: 17,
+    cat: "lott",
+    dealer: "W",
+    vul: "EW",
+    auction: [{ call: "1H" }, { call: "1S" }, { call: "4H" }],
+    hand: {
+      S: ["Q", "10", "9", "7", "4"],
+      H: ["6"],
+      D: ["Q", "J", "8", "5", "3"],
+      C: ["8", "2"]
+    },
+    bestBid: "4S",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Favorable Vul Sacrifice (10-Card Fit + Singleton)",
+    why: "Bid 4{S}! At Favorable Vulnerability (EW Vul) with a 10+ card {S} fit, 5 HCP, and a singleton {H}, 4{S} is a classic two-way Matchpoint bid. Opponents' vulnerable 4{H} scores +620; going down 2 or 3 doubled (-300 or -500) saves the board, and 4{S} might even make or push EW into a failing 5{H}."
+  },
+  {
+    id: "l06",
+    board: 18,
+    cat: "lott",
+    dealer: "N",
+    vul: "Both",
+    auction: [
+      { call: "1H" }, { call: "1S" }, { call: "2H" }, { call: "2S" },
+      { call: "PASS" }, { call: "PASS" }
+    ],
+    hand: {
+      S: ["K", "8", "4"],
+      H: ["Q", "9", "6"],
+      D: ["K", "7", "5", "2"],
+      C: ["9", "6", "3"]
+    },
+    bestBid: "PASS",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Law of Total Tricks Restraint (8-Card Fit + Flat = Pass)",
+    why: "Pass! You have only an 8-card {H} fit, flat 3-3-4-3 distribution, 8 HCP, and 3 cards in opponents' {S} suit (where your {S}K is much better on defense than offense). Pushing to the 3-level vulnerable with only 8 trumps and no ruffing value invites the Matchpoint kiss of death (-200)."
+  },
+
+  // ==================== 4. BALANCING & TWO-SUITERS (6) ====================
+  {
+    id: "b01",
+    board: 19,
+    cat: "balance",
+    dealer: "W",
+    vul: "EW",
+    auction: [{ call: "1S" }, { call: "PASS" }, { call: "PASS" }],
+    hand: {
+      S: ["6", "4"],
+      H: ["K", "Q", "10", "8", "5", "2"],
+      D: ["A", "7", "3"],
+      C: ["8", "5"]
+    },
+    bestBid: "2H",
+    acceptFull: [],
+    acceptHalf: [],
+    principle: "Pass-Out Seat Balancing (Borrow a King)",
+    why: "Balance with 2{H}! In the direct seat, 9 HCP is too light for a 2-level overcall. However, in the Pass-Out seat (after 1{S} – Pass – Pass), East couldn't respond so Partner MUST hold values. Borrow a King (+3 pts) from Partner and compete with your strong 6-card {H} suit!"
+  },
+  {
+    id: "b02",
+    board: 20,
+    cat: "balance",
+    dealer: "W",
+    vul: "None",
+    auction: [{ call: "1C" }, { call: "PASS" }, { call: "PASS" }],
+    hand: {
+      S: ["K", "J", "7"],
+      H: ["Q", "9", "5", "4"],
+      D: ["Q", "J", "8"],
+      C: ["A", "6", "2"]
+    },
+    bestBid: "1NT",
+    acceptFull: [],
+    acceptHalf: ["DBL"],
+    principle: "Balancing 1NT (11–14 HCP Balanced in Pass-Out Seat)",
+    why: "Bid 1NT! In the Pass-Out balancing seat, 1NT shows 11–14 HCP balanced with a stopper (NOT 15–17 — with 15+ you Double first). Your 13 HCP, 3-4-3-3 shape, and {C}A stopper fit 1NT to perfection. Doubling (half credit) is less descriptive and risks forcing Partner into a 4-3 fit."
+  },
+  {
+    id: "b03",
+    board: 21,
+    cat: "balance",
+    dealer: "N",
+    vul: "None",
+    auction: [
+      { call: "PASS" }, { call: "1H" }, { call: "PASS" },
+      { call: "2H" }, { call: "PASS" }, { call: "PASS" }
+    ],
+    hand: {
+      S: ["K", "J", "8", "4"],
+      H: ["7"],
+      D: ["Q", "10", "9", "5"],
+      C: ["K", "9", "6", "2"]
+    },
+    bestBid: "DBL",
+    acceptFull: [],
+    acceptHalf: ["2S"],
+    principle: "Reopening Double (Never Sell Out to a 2-Level Fit)",
+    why: "Reopen with a Balancing Takeout Double! Earlier you rightly passed 1{H} with only 9 HCP. Now EW have stopped in a 2{H} fit, so your side holds half the deck and you have a singleton {H} with 4-1-4-4 shape. Double keeps all three unbid suits in play — sharper than guessing 2{S} (half credit)."
+  },
+  {
+    id: "b04",
+    board: 22,
+    cat: "balance",
+    dealer: "E",
+    vul: "EW",
+    auction: [{ call: "1S" }],
+    hand: {
+      S: ["5"],
+      H: ["9", "6"],
+      D: ["K", "Q", "10", "8", "4"],
+      C: ["A", "J", "9", "7", "3"]
+    },
+    bestBid: "2NT",
+    acceptFull: [],
+    acceptHalf: ["2D"],
+    principle: "Unusual 2NT (5–5 in Two Lowest Unbid Suits)",
+    why: "Bid Unusual 2NT! A direct jump to 2NT over an opponent's 1-level opening is artificial and shows 5–5+ in the two lowest unbid suits (here {D} and {C}). With 10 HCP, 1-2-5-5 shape, and Favorable Vul, 2NT shows both 5-card minors at once — far more effective than overcalling 2{D} (half credit)."
+  },
+  {
+    id: "b05",
+    board: 23,
+    cat: "balance",
+    dealer: "E",
+    vul: "None",
+    auction: [{ call: "1D" }],
+    hand: {
+      S: ["A", "J", "9", "7", "4"],
+      H: ["K", "Q", "8", "6", "2"],
+      D: ["5"],
+      C: ["8", "4"]
+    },
+    bestBid: "2D",
+    acceptFull: [],
+    acceptHalf: ["1S"],
+    principle: "Michaels Cue-Bid (Minor Cue = 5–5 Both Majors)",
+    why: "Bid 2{D} (Michaels Cue-Bid)! Directly cue-bidding RHO's minor opening shows 5–5+ in BOTH majors ({S} and {H}). With 10 HCP and 5-5-1-2 shape, 2{D} lets Partner choose the superior major fit immediately instead of overcalling 1{S} (half credit) and risking never showing your 5-card {H} suit."
+  },
+  {
+    id: "b06",
+    board: 24,
+    cat: "balance",
+    dealer: "E",
+    vul: "EW",
+    auction: [{ call: "1H" }],
+    hand: {
+      S: ["K", "Q", "9", "8", "5"],
+      H: ["7"],
+      D: ["8", "3"],
+      C: ["A", "J", "10", "6", "4"]
+    },
+    bestBid: "2H",
+    acceptFull: [],
+    acceptHalf: ["1S"],
+    principle: "Michaels Cue-Bid (Major Cue = Other Major + Minor)",
+    why: "Bid 2{H} (Michaels Cue-Bid)! Directly cue-bidding RHO's major shows 5+ in the other major ({S}) and 5+ in an unspecified minor ({C} or {D}). With 10 HCP, 5-1-2-5 shape, and Favorable Vul, 2{H} paints the full two-suited picture in one bid (Partner bids 2NT* to ask for your minor). Simple 1{S} gets half credit."
+  }
+];
+
+// ==================== FORMATTING & BRIDGE ENGINE HELPERS ====================
+function fmtSuits(str) {
+  return str
+    .replace(/\{S\}/g, `<span class="suit-s">${SVGS.S}</span>`)
+    .replace(/\{H\}/g, `<span class="suit-h">${SVGS.H}</span>`)
+    .replace(/\{D\}/g, `<span class="suit-d">${SVGS.D}</span>`)
+    .replace(/\{C\}/g, `<span class="suit-c">${SVGS.C}</span>`);
+}
+
+function fmtBid(code, alertText) {
+  let html = "";
+  if (code === "PASS") {
+    html = `<span class="call-pass">Pass</span>`;
+  } else if (code === "DBL") {
+    html = `<span class="call-dbl">Dbl</span>`;
+  } else if (code === "RDBL") {
+    html = `<span class="call-rdbl">Rdbl</span>`;
+  } else {
+    const lvl = code[0];
+    const den = code.slice(1);
+    if (den === "NT") {
+      html = `${lvl}<span class="suit-nt">NT</span>`;
+    } else {
+      const cls = den === "S" ? "suit-s" : den === "H" ? "suit-h" : den === "D" ? "suit-d" : "suit-c";
+      html = `${lvl}<span class="${cls}">${SVGS[den]}</span>`;
+    }
+  }
+  if (alertText) {
+    const plain = alertText.replace(/\{S\}/g, "Spades").replace(/\{H\}/g, "Hearts").replace(/\{D\}/g, "Diamonds").replace(/\{C\}/g, "Clubs");
+    html += `<span class="alert-badge" title="${plain.replace(/"/g, "&quot;")}">*</span>`;
+  }
+  return html;
+}
+
+function calcHCP(hand) {
+  const pts = { A: 4, K: 3, Q: 2, J: 1 };
+  let total = 0;
+  for (const s of ["S", "H", "D", "C"]) {
+    for (const r of hand[s]) total += pts[r] || 0;
+  }
+  return total;
+}
+
+function calcShape(hand) {
+  return `${hand.S.length}-${hand.H.length}-${hand.D.length}-${hand.C.length}`;
+}
+
+function parseContract(code) {
+  if (code === "PASS" || code === "DBL" || code === "RDBL") return null;
+  const level = parseInt(code[0], 10);
+  const denom = code.slice(1);
+  const idx = DENOMS.indexOf(denom);
+  if (isNaN(level) || idx < 0) return null;
+  return { level, denom, rank: (level - 1) * 5 + idx };
+}
+
+function getAuctionState(deal) {
+  let seatIdx = SEAT_ORDER.indexOf(deal.dealer);
+  let lastContract = null; // { rank, side }
+  let dblState = 0; // 0 = none, 1 = doubled, 2 = redoubled
+
+  for (const item of deal.auction) {
+    const seat = SEAT_ORDER[seatIdx % 4];
+    const side = (seat === "N" || seat === "S") ? "NS" : "EW";
+    const c = item.call;
+    if (c === "PASS") {
+      // unchanged
+    } else if (c === "DBL") {
+      dblState = 1;
+    } else if (c === "RDBL") {
+      dblState = 2;
+    } else {
+      const parsed = parseContract(c);
+      lastContract = { rank: parsed.rank, side };
+      dblState = 0;
+    }
+    seatIdx++;
+  }
+  return { nextSeat: SEAT_ORDER[seatIdx % 4], lastContract, dblState };
+}
+
+function isBidLegal(code, auctionState) {
+  const { lastContract, dblState } = auctionState;
+  if (code === "PASS") return true;
+  if (code === "DBL") {
+    return !!lastContract && lastContract.side === "EW" && dblState === 0;
+  }
+  if (code === "RDBL") {
+    return !!lastContract && lastContract.side === "NS" && dblState === 1;
+  }
+  const parsed = parseContract(code);
+  if (!parsed) return false;
+  if (!lastContract) return true;
+  return parsed.rank > lastContract.rank;
+}
+
+function gradeBid(deal, bid) {
+  if (bid === deal.bestBid || (deal.acceptFull && deal.acceptFull.includes(bid))) return 1.0;
+  if (deal.acceptHalf && deal.acceptHalf.includes(bid)) return 0.5;
+  return 0.0;
+}
+
+function getVulInfo(vul) {
+  if (vul === "None") return { text: "None Vul", cls: "vul-nv", relText: "Equal Vul", relCls: "rel-eq", nsVul: false, ewVul: false };
+  if (vul === "EW")   return { text: "EW Vul", cls: "vul-nv", relText: "Favorable Vul (NS NV)", relCls: "rel-fav", nsVul: false, ewVul: true };
+  if (vul === "NS")   return { text: "NS Vul", cls: "vul-v", relText: "Unfavorable Vul (NS Vul)", relCls: "rel-unfav", nsVul: true, ewVul: false };
+  return { text: "Both Vul", cls: "vul-v", relText: "Equal Vul", relCls: "rel-eq", nsVul: true, ewVul: true };
+}
+
+// ==================== PERSISTENCE ====================
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        bestPct: typeof parsed.bestPct === "number" ? parsed.bestPct : null,
+        missedIds: Array.isArray(parsed.missedIds) ? parsed.missedIds.filter(id => DEALS.some(d => d.id === id)) : []
+      };
+    }
+  } catch (e) {}
+  return { bestPct: null, missedIds: [] };
+}
+
+function saveStore(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+
+// ==================== APP STATE ====================
+let store = loadStore();
+let state = {
+  mode: "study",      // "study" | "quiz"
+  category: "all",    // "all" | "overcall" | "doubles" | "lott" | "balance"
+  drillMode: false,
+  showHcp: true,
+  deck: [],
+  idx: 0,
+  answers: {},        // { dealId: { bid, score } }
+  finished: false
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startSession(opts = {}) {
+  state.drillMode = !!opts.drill;
+  let pool;
+  if (state.drillMode) {
+    pool = DEALS.filter(d => store.missedIds.includes(d.id));
+    if (pool.length === 0) {
+      state.drillMode = false;
+      pool = DEALS.slice();
+    }
+  } else if (state.category === "all") {
+    pool = DEALS.slice();
+  } else {
+    pool = DEALS.filter(d => d.cat === state.category);
+  }
+  state.deck = state.mode === "quiz" ? shuffle(pool) : pool;
+  state.idx = 0;
+  state.answers = {};
+  state.finished = false;
+
+  document.getElementById("reportCard").classList.remove("show");
+  document.getElementById("arenaView").style.display = "block";
+  render();
+}
+
+function updateStatsBar() {
+  document.getElementById("statBest").textContent = store.bestPct !== null ? `${store.bestPct}%` : "—";
+  const answeredKeys = Object.keys(state.answers);
+  if (state.mode === "quiz" && !state.finished) {
+    document.getElementById("statLive").textContent = `${answeredKeys.length} / ${state.deck.length} bid`;
+  } else {
+    let pts = 0;
+    for (const k of answeredKeys) pts += state.answers[k].score;
+    document.getElementById("statLive").textContent = `${pts.toFixed(1)} / ${answeredKeys.length}`;
+  }
+  const mCount = store.missedIds.length;
+  document.getElementById("statMissed").textContent = mCount;
+  const pill = document.getElementById("pillMissed");
+  pill.classList.toggle("missed-alert", mCount > 0);
+  document.getElementById("btnDrillMissed").disabled = mCount === 0;
+}
+
+function renderAuctionTable(deal, userAns) {
+  const tbl = document.getElementById("auctionTable");
+  const startOffset = SEAT_ORDER.indexOf(deal.dealer);
+  const cells = [];
+  for (let i = 0; i < startOffset; i++) cells.push({ type: "empty" });
+  const alerts = [];
+  for (const item of deal.auction) {
+    cells.push({ type: "call", call: item.call, alert: item.alert });
+    if (item.alert) alerts.push({ call: item.call, text: item.alert });
+  }
+  // Prompt cell for South (You)
+  if (userAns) {
+    let cls = "ans-selected";
+    if (state.mode === "study" || state.finished) {
+      cls = userAns.score === 1 ? "ans-ok" : userAns.score === 0.5 ? "ans-half" : "ans-err";
+    }
+    cells.push({ type: "answered", call: userAns.bid, cls });
+  } else {
+    cells.push({ type: "prompt" });
+  }
+
+  let html = `<thead><tr>
+    <th>West<span class="seat-sub">LHO</span></th>
+    <th class="seat-ns">North<span class="seat-sub">Partner</span></th>
+    <th>East<span class="seat-sub">RHO</span></th>
+    <th class="seat-ns">South<span class="seat-sub">You</span></th>
+  </tr></thead><tbody>`;
+
+  for (let r = 0; r < cells.length; r += 4) {
+    html += "<tr>";
+    for (let c = 0; c < 4; c++) {
+      const cell = cells[r + c];
+      if (!cell) {
+        html += `<td></td>`;
+      } else if (cell.type === "empty") {
+        html += `<td class="call-empty">&mdash;</td>`;
+      } else if (cell.type === "call") {
+        html += `<td>${fmtBid(cell.call, cell.alert)}</td>`;
+      } else if (cell.type === "prompt") {
+        html += `<td><span class="call-prompt">?</span></td>`;
+      } else if (cell.type === "answered") {
+        html += `<td><span class="call-answered ${cell.cls}">${fmtBid(cell.call)}</span></td>`;
+      }
+    }
+    html += "</tr>";
+  }
+  html += "</tbody>";
+  tbl.innerHTML = html;
+
+  const alertBox = document.getElementById("alertNotes");
+  if (alerts.length > 0) {
+    alertBox.style.display = "block";
+    alertBox.innerHTML = alerts.map(a =>
+      `<strong>Alert (${fmtBid(a.call)}*):</strong> ${fmtSuits(a.text)}`
+    ).join("<br>");
+  } else {
+    alertBox.style.display = "none";
+  }
+}
+
+function renderCompass(deal, vulInfo) {
+  const nsCls = vulInfo.nsVul ? "c-v" : "c-nv";
+  const ewCls = vulInfo.ewVul ? "c-v" : "c-nv";
+  document.getElementById("compassGrid").innerHTML = `
+    <div></div>
+    <div class="c-seat ${nsCls}">N${deal.dealer === "N" ? " (D)" : ""}</div>
+    <div></div>
+    <div class="c-seat ${ewCls}">W${deal.dealer === "W" ? " (D)" : ""}</div>
+    <div class="c-center">Table</div>
+    <div class="c-seat ${ewCls}">E${deal.dealer === "E" ? " (D)" : ""}</div>
+    <div></div>
+    <div class="c-seat ${nsCls} c-you">S${deal.dealer === "S" ? " (D)" : ""}</div>
+    <div></div>
+  `;
+  document.getElementById("compassMeta").innerHTML =
+    `<strong>North</strong> = Partner &nbsp;|&nbsp; <strong>South</strong> = You<br>` +
+    `<span style="color:#9ca3af;">West = LHO &nbsp;|&nbsp; East = RHO &nbsp;|&nbsp; (D) = Dealer</span>`;
+}
+
+function renderBiddingBox(deal, auctionState, userAns) {
+  const locked = state.mode === "study" && !!userAns;
+  const actionsEl = document.getElementById("bidActions");
+  const gridEl = document.getElementById("bidGrid");
+
+  function stateClass(code) {
+    if (!userAns) return "";
+    if (state.mode === "quiz" && !state.finished) {
+      return userAns.bid === code ? "sel-quiz" : "";
+    }
+    if (userAns.bid === code) {
+      return userAns.score === 1 ? "res-ok" : userAns.score === 0.5 ? "res-half" : "res-err";
+    }
+    if (userAns.score < 1 && code === deal.bestBid) {
+      return "res-opt";
+    }
+    return "";
+  }
+
+  const actionDefs = [
+    { code: "PASS", label: "PASS", cls: "act-pass" },
+    { code: "DBL",  label: "DBL",  cls: "act-dbl" },
+    { code: "RDBL", label: "RDBL", cls: "act-rdbl" }
+  ];
+  actionsEl.innerHTML = actionDefs.map(a => {
+    const legal = isBidLegal(a.code, auctionState);
+    const dis = (!legal || locked) ? "disabled" : "";
+    const sc = stateClass(a.code);
+    return `<button class="bid-btn ${a.cls} ${sc}" data-bid="${a.code}" ${dis}>${a.label}</button>`;
+  }).join("");
+
+  let gridHtml = "";
+  for (let lvl = 1; lvl <= 6; lvl++) {
+    for (const den of DENOMS) {
+      const code = `${lvl}${den}`;
+      const legal = isBidLegal(code, auctionState);
+      const dis = (!legal || locked) ? "disabled" : "";
+      const sc = stateClass(code);
+      gridHtml += `<button class="bid-btn lvl-btn ${sc}" data-bid="${code}" ${dis}>${fmtBid(code)}</button>`;
+    }
+  }
+  gridEl.innerHTML = gridHtml;
+
+  document.querySelectorAll(".bid-btn[data-bid]").forEach(btn => {
+    btn.addEventListener("click", () => handleBid(btn.dataset.bid));
+  });
+}
+
+function renderHand(deal) {
+  const hcp = calcHCP(deal.hand);
+  const shape = calcShape(deal.hand);
+  const pill = document.getElementById("hcpPill");
+  const toggleBtn = document.getElementById("btnToggleHcp");
+  if (state.showHcp) {
+    pill.style.display = "inline-block";
+    pill.textContent = `${hcp} HCP · Shape ${shape}`;
+    toggleBtn.textContent = "Hide HCP & Shape";
+  } else {
+    pill.style.display = "none";
+    toggleBtn.textContent = "Show HCP & Shape";
+  }
+
+  const suitMeta = [
+    { key: "S", name: "Spades", cardCls: "card-s" },
+    { key: "H", name: "Hearts", cardCls: "card-h" },
+    { key: "D", name: "Diamonds", cardCls: "card-d" },
+    { key: "C", name: "Clubs", cardCls: "card-c" }
+  ];
+  document.getElementById("handSuits").innerHTML = suitMeta.map(s => {
+    const cards = deal.hand[s.key];
+    const cardsHtml = cards.length > 0
+      ? cards.map(r => `<span class="poker-card ${s.cardCls}"><span>${r}</span><span class="mini-pip">${SVGS[s.key]}</span></span>`).join("")
+      : `<span class="void-tag">Void</span>`;
+    return `<div class="suit-group">
+      <div class="suit-group-head">
+        <span>${SVGS[s.key]} ${s.name}</span>
+        <span>${cards.length}</span>
+      </div>
+      <div class="suit-cards-row">${cardsHtml}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderFeedback(deal, userAns) {
+  const box = document.getElementById("feedbackBox");
+  if (!userAns || (state.mode === "quiz" && !state.finished)) {
+    box.className = "feedback";
+    box.innerHTML = "";
+    return;
+  }
+
+  const cls = userAns.score === 1 ? "fb-ok" : userAns.score === 0.5 ? "fb-half" : "fb-err";
+  const verdict = userAns.score === 1
+    ? "Exact Textbook SAYC Call (+1.0)"
+    : userAns.score === 0.5
+      ? "Reasonable Secondary Call (+0.5)"
+      : "Competitive Error (+0.0)";
+
+  const halfText = (deal.acceptHalf && deal.acceptHalf.length > 0)
+    ? ` &nbsp;|&nbsp; <span style="color:#9ca3af;">Half Credit:</span> <strong>${deal.acceptHalf.map(b => fmtBid(b)).join(", ")}</strong>`
+    : "";
+
+  box.className = `feedback show ${cls}`;
+  box.innerHTML = `
+    <div class="fb-top">
+      <div class="fb-verdict">${verdict}</div>
+      <span class="principle-pill">${fmtSuits(deal.principle)}</span>
+    </div>
+    <div class="fb-compare">
+      <span><span style="color:#9ca3af;">Your Call:</span> <strong>${fmtBid(userAns.bid)}</strong></span>
+      <span><span style="color:#9ca3af;">Optimal SAYC Call:</span> <strong>${fmtBid(deal.bestBid)}</strong>${halfText}</span>
+    </div>
+    <div class="fb-why">${fmtSuits(deal.why)}</div>
+  `;
+}
+
+function renderNavDots() {
+  const wrap = document.getElementById("qNavDots");
+  wrap.innerHTML = state.deck.map((d, i) => {
+    const ans = state.answers[d.id];
+    let cls = "q-dot";
+    if (i === state.idx) cls += " dot-cur";
+    if (ans) {
+      if (state.mode === "quiz" && !state.finished) {
+        cls += " dot-ans";
+      } else {
+        cls += ans.score === 1 ? " dot-ok" : ans.score === 0.5 ? " dot-half" : " dot-err";
+      }
+    }
+    return `<button class="${cls}" data-idx="${i}" title="Deal ${i + 1}">${i + 1}</button>`;
+  }).join("");
+  wrap.querySelectorAll(".q-dot").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.idx = parseInt(btn.dataset.idx, 10);
+      render();
+    });
+  });
+}
+
+function render() {
+  const deal = state.deck[state.idx];
+  const userAns = state.answers[deal.id] || null;
+  const auctionState = getAuctionState(deal);
+  const vulInfo = getVulInfo(deal.vul);
+
+  // Progress
+  document.getElementById("dealProgress").textContent = `Deal ${state.idx + 1} of ${state.deck.length}`;
+  document.getElementById("catBadge").textContent = CATEGORY_NAMES[deal.cat];
+  document.getElementById("drillBadge").style.display = state.drillMode ? "inline-flex" : "none";
+  const pct = Math.round(((state.idx + 1) / state.deck.length) * 100);
+  document.getElementById("progressFill").style.width = `${pct}%`;
+
+  const finishBtn = document.getElementById("btnFinishQuiz");
+  if (state.mode === "quiz") {
+    finishBtn.style.display = "inline-block";
+    const answeredCount = Object.keys(state.answers).length;
+    finishBtn.textContent = `Grade Quiz Now (${answeredCount}/${state.deck.length})`;
+  } else {
+    finishBtn.style.display = "none";
+  }
+
+  // Board banner
+  document.getElementById("boardNum").textContent = `Board #${deal.board}`;
+  document.getElementById("dealerBadge").textContent = `Dealer: ${SEAT_NAMES[deal.dealer]}`;
+  const vb = document.getElementById("vulBadge");
+  vb.textContent = vulInfo.text;
+  vb.className = `vul-badge ${vulInfo.cls}`;
+  const vr = document.getElementById("vulRel");
+  vr.textContent = vulInfo.relText;
+  vr.className = `vul-rel ${vulInfo.relCls}`;
+
+  document.getElementById("turnLabel").textContent = userAns
+    ? (state.mode === "study" ? "Call Graded" : "Call Selected (Change Anytime)")
+    : "Your Turn — South";
+
+  renderAuctionTable(deal, userAns);
+  renderCompass(deal, vulInfo);
+  renderBiddingBox(deal, auctionState, userAns);
+  renderHand(deal);
+  renderFeedback(deal, userAns);
+  renderNavDots();
+  updateStatsBar();
+
+  // Footer navigation
+  document.getElementById("btnPrev").disabled = state.idx === 0;
+  const nextBtn = document.getElementById("btnNext");
+  if (state.idx === state.deck.length - 1) {
+    nextBtn.textContent = state.mode === "quiz" ? "Finish & Grade Quiz" : "View Report Card";
+  } else {
+    nextBtn.innerHTML = "Next Deal &rarr;";
+  }
+}
+
+function handleBid(code) {
+  const deal = state.deck[state.idx];
+  const auctionState = getAuctionState(deal);
+  if (!isBidLegal(code, auctionState)) return;
+  if (state.mode === "study" && state.answers[deal.id]) return;
+
+  const score = gradeBid(deal, code);
+  state.answers[deal.id] = { bid: code, score };
+
+  if (state.mode === "study") {
+    syncMissed(deal.id, score);
+  }
+  render();
+}
+
+function syncMissed(dealId, score) {
+  const set = new Set(store.missedIds);
+  if (score < 1.0) {
+    set.add(dealId);
+  } else {
+    set.delete(dealId);
+  }
+  store.missedIds = Array.from(set);
+  saveStore(store);
+}
+
+function showReportCard() {
+  state.finished = true;
+
+  let totalScore = 0;
+  const sessionMissed = [];
+  const catStats = {};
+
+  for (const deal of state.deck) {
+    if (!catStats[deal.cat]) catStats[deal.cat] = { earned: 0, total: 0 };
+    catStats[deal.cat].total += 1;
+    const ans = state.answers[deal.id];
+    const sc = ans ? ans.score : 0;
+    totalScore += sc;
+    catStats[deal.cat].earned += sc;
+    if (sc < 1.0) sessionMissed.push(deal.id);
+    if (ans) syncMissed(deal.id, sc);
+  }
+
+  const maxScore = state.deck.length;
+  const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+
+  if (!state.drillMode && maxScore >= 6) {
+    if (store.bestPct === null || pct > store.bestPct) {
+      store.bestPct = pct;
+      saveStore(store);
+    }
+  }
+  updateStatsBar();
+
+  document.getElementById("arenaView").style.display = "none";
+  const rc = document.getElementById("reportCard");
+  rc.classList.add("show");
+
+  const gradeCircle = document.getElementById("gradeCircle");
+  let letter = "D", gCls = "grade-low";
+  if (pct >= 92) { letter = "A+"; gCls = "grade-pass"; }
+  else if (pct >= 84) { letter = "A"; gCls = "grade-pass"; }
+  else if (pct >= 75) { letter = "B"; gCls = "grade-mid"; }
+  else if (pct >= 62) { letter = "C"; gCls = "grade-mid"; }
+  gradeCircle.textContent = letter;
+  gradeCircle.className = `grade-circle ${gCls}`;
+
+  document.getElementById("reportHeadline").textContent = `${totalScore.toFixed(1)} / ${maxScore} Points (${pct}%)`;
+  const answeredCount = Object.keys(state.answers).length;
+  document.getElementById("reportSub").textContent =
+    `${state.mode === "quiz" ? "Quiz Mode" : "Study Mode"} · ${answeredCount} of ${maxScore} deals bid · ${sessionMissed.length} missed or half-credit`;
+
+  const drillBtn = document.getElementById("btnReportDrill");
+  drillBtn.style.display = store.missedIds.length > 0 ? "inline-block" : "none";
+  drillBtn.textContent = `Drill Missed Deals (${store.missedIds.length})`;
+
+  // Category accuracy bars
+  const barsHtml = Object.keys(catStats).map(cat => {
+    const st = catStats[cat];
+    const cp = Math.round((st.earned / st.total) * 100);
+    const barColor = cp >= 80 ? "#22c55e" : cp >= 60 ? "#f59e0b" : "#ef4444";
+    return `<div class="tbar-card">
+      <div style="display:flex; justify-content:space-between; font-weight:700;">
+        <span>${CATEGORY_NAMES[cat]}</span>
+        <span>${st.earned.toFixed(1)}/${st.total} (${cp}%)</span>
+      </div>
+      <div class="tbar-track"><div class="tbar-fill" style="width:${cp}%; background:${barColor};"></div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("catBars").innerHTML = barsHtml;
+
+  // Review Table
+  let rows = `<thead><tr>
+    <th>Board</th>
+    <th>Category</th>
+    <th>Vul</th>
+    <th>Auction</th>
+    <th>Your Call</th>
+    <th>Optimal</th>
+    <th>Score</th>
+    <th>Principle</th>
+  </tr></thead><tbody>`;
+
+  for (const deal of state.deck) {
+    const ans = state.answers[deal.id];
+    const sc = ans ? ans.score : 0;
+    const scHtml = sc === 1
+      ? `<span class="tag-ok">1.0</span>`
+      : sc === 0.5
+        ? `<span class="tag-part">0.5</span>`
+        : `<span class="tag-err">0.0</span>`;
+    const auctionSummary = deal.auction.map(a => fmtBid(a.call, a.alert)).join(" &ndash; ");
+    rows += `<tr>
+      <td><strong>#${deal.board}</strong></td>
+      <td>${CATEGORY_NAMES[deal.cat]}</td>
+      <td>${getVulInfo(deal.vul).text}</td>
+      <td>${auctionSummary} &ndash; <strong>?</strong></td>
+      <td>${ans ? fmtBid(ans.bid) : `<span style="color:#6b7280;">No Bid</span>`}</td>
+      <td><strong>${fmtBid(deal.bestBid)}</strong></td>
+      <td>${scHtml}</td>
+      <td>${fmtSuits(deal.principle)}</td>
+    </tr>`;
+  }
+  rows += "</tbody>";
+  document.getElementById("reviewTable").innerHTML = rows;
+}
+
+// ==================== EVENT WIRING ====================
+document.querySelectorAll("#modeGroup button[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.mode = btn.dataset.mode;
+    startSession({ drill: false });
+  });
+});
+
+document.getElementById("selCategory").addEventListener("change", e => {
+  state.category = e.target.value;
+  startSession({ drill: false });
+});
+
+document.getElementById("btnNewSession").addEventListener("click", () => startSession({ drill: false }));
+document.getElementById("btnDrillMissed").addEventListener("click", () => startSession({ drill: true }));
+document.getElementById("btnReportDrill").addEventListener("click", () => startSession({ drill: true }));
+document.getElementById("btnReportFresh").addEventListener("click", () => startSession({ drill: false }));
+document.getElementById("btnFinishQuiz").addEventListener("click", () => showReportCard());
+
+document.getElementById("btnToggleHcp").addEventListener("click", () => {
+  state.showHcp = !state.showHcp;
+  renderHand(state.deck[state.idx]);
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  if (state.idx > 0) {
+    state.idx--;
+    render();
+  }
+});
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (state.idx < state.deck.length - 1) {
+    state.idx++;
+    render();
+  } else {
+    showReportCard();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (state.finished) return;
+  if (e.key === "ArrowRight") {
+    if (state.idx < state.deck.length - 1) { state.idx++; render(); }
+  } else if (e.key === "ArrowLeft") {
+    if (state.idx > 0) { state.idx--; render(); }
+  }
+});
+
+// Boot
+startSession({ drill: false });
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

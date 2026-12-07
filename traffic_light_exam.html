@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYC Traffic Light Bidding Exam (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 40px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.42rem; display: flex; align-items: center; gap: 6px; color: #ffffff; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px; background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn.danger { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 5px 8px; font-size: 0.84rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  /* Progress strip */
+  .progress-wrap {
+    margin-bottom: 14px;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #e5e7eb;
+  }
+  .progress-track {
+    height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: #3b82f6; width: 0%; transition: width 0.2s;
+  }
+  .badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+  }
+  .badge-topic { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-timer { font-family: "JetBrains Mono", ui-monospace, monospace; background: #11161f; color: #e5e7eb; }
+
+  /* Question Card */
+  .exam-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 18px 20px; background: #0d1117;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .auction-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 12px 14px; border: 1.5px solid #374151; border-radius: 8px; background: #05070b;
+    margin-bottom: 14px;
+  }
+  .bid-chip {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 5px 11px; border: 1px solid #374151; border-radius: 6px; background: #11161f;
+    min-width: 68px; color: #f3f4f6;
+  }
+  .bid-chip.chip-opp { background: #161b22; border-style: dashed; border-color: #4b5563; }
+  .bid-chip.chip-focus { border: 2px solid #3b82f6; background: #0f1d36; }
+  .chip-who { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.03em; }
+  .chip-call { font-size: 1.08rem; font-weight: 800; margin-top: 1px; color: #ffffff; }
+  .arrow-sep { color: #6b7280; font-weight: 800; font-size: 1rem; }
+
+  .q-text {
+    font-size: 1.08rem; font-weight: 700; margin: 0 0 14px 0; color: #ffffff;
+  }
+
+  .step-label {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; margin: 0 0 7px 0;
+  }
+
+  /* Traffic Light Buttons */
+  .light-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px;
+  }
+  @media (max-width: 640px) { .light-row { grid-template-columns: 1fr; } }
+  .light-btn {
+    border: 2px solid #374151; border-radius: 8px; padding: 10px 10px; background: #11161f; color: #f3f4f6;
+    cursor: pointer; text-align: left; transition: all 0.12s;
+  }
+  .light-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #6b7280; background: #161d29; }
+  .light-btn:disabled { cursor: default; }
+  .light-btn .lt-head { font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; gap: 6px; color: #ffffff; }
+  .light-btn .lt-sub { font-size: 0.78rem; color: #9ca3af; margin-top: 2px; }
+  .light-btn.sel-red { border-color: #ef4444; background: #2a0e12; }
+  .light-btn.sel-amber { border-color: #f59e0b; background: #261a07; }
+  .light-btn.sel-green { border-color: #22c55e; background: #072414; }
+  .light-btn.grade-ok { border-color: #22c55e !important; background: #072414 !important; }
+  .light-btn.grade-bad { border-color: #ef4444 !important; background: #2a0e12 !important; }
+
+  /* Multiple Choice Options */
+  .choices-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .choice-btn {
+    border: 1.5px solid #374151; border-radius: 8px; padding: 10px 13px; background: #11161f;
+    cursor: pointer; text-align: left; font-size: 0.93rem; color: #f3f4f6;
+    display: flex; align-items: flex-start; gap: 10px; transition: all 0.12s;
+  }
+  .choice-btn:hover:not(:disabled) { background: #18202c; border-color: #60a5fa; }
+  .choice-btn:disabled { cursor: default; }
+  .choice-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 6px; background: #1f2937; border: 1px solid #4b5563;
+    font-weight: 800; font-size: 0.82rem; flex-shrink: 0; color: #e5e7eb;
+  }
+  .choice-btn.selected { border-color: #60a5fa; background: #0f1d36; }
+  .choice-btn.selected .choice-key { background: #2563eb; color: #ffffff; border-color: #60a5fa; }
+  .choice-btn.grade-ok { border-color: #22c55e !important; background: #072414 !important; }
+  .choice-btn.grade-ok .choice-key { background: #16a34a !important; color: #ffffff !important; border-color: #22c55e !important; }
+  .choice-btn.grade-bad { border-color: #ef4444 !important; background: #2a0e12 !important; }
+  .choice-btn.grade-bad .choice-key { background: #dc2626 !important; color: #ffffff !important; border-color: #ef4444 !important; }
+
+  /* Written Recall Box */
+  .written-wrap { margin-bottom: 14px; }
+  textarea.written-input {
+    width: 100%; min-height: 78px; border: 1.5px solid #374151; border-radius: 8px;
+    background: #11161f; color: #f3f4f6;
+    padding: 10px 12px; font-family: inherit; font-size: 0.94rem; resize: vertical;
+  }
+  textarea.written-input::placeholder { color: #6b7280; }
+  textarea.written-input:focus { outline: none; border-color: #60a5fa; }
+  .model-answer-box {
+    margin-top: 10px; border: 1.5px solid #3b82f6; border-radius: 8px; padding: 11px 13px;
+    background: #0c192e; color: #dbeafe; font-size: 0.9rem; display: none;
+  }
+  .model-answer-box.show { display: block; }
+
+  .action-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid #2d333b;
+  }
+
+  /* Feedback Box (Study Mode) */
+  .feedback {
+    margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.partial { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.98rem; }
+
+  /* Report Card */
+  .report-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 20px; background: #0d1117; color: #f3f4f6;
+    display: none;
+  }
+  .report-card.show { display: block; }
+  .score-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    padding-bottom: 14px; border-bottom: 2px solid #2d333b; margin-bottom: 14px;
+  }
+  .grade-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: 4px solid #4b5563;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.55rem; line-height: 1;
+  }
+  .grade-pass { border-color: #22c55e; color: #4ade80; background: #072414; }
+  .grade-mid  { border-color: #f59e0b; color: #fcd34d; background: #261a07; }
+  .grade-low  { border-color: #ef4444; color: #f87171; background: #2a0e12; }
+
+  .topic-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tbar-card {
+    border: 1px solid #2d333b; border-radius: 7px; padding: 9px 11px; background: #11161f; color: #e5e7eb; font-size: 0.84rem;
+  }
+  .tbar-track { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .tbar-fill { height: 100%; background: #22c55e; }
+
+  table.review-table {
+    width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; color: #e5e7eb;
+  }
+  table.review-table th, table.review-table td {
+    border: 1px solid #2d333b; padding: 7px 8px; text-align: left; vertical-align: top;
+  }
+  table.review-table th { background: #161b22; font-weight: 700; color: #ffffff; }
+  .tag-ok { color: #4ade80; font-weight: 800; }
+  .tag-part { color: #fcd34d; font-weight: 800; }
+  .tag-err { color: #f87171; font-weight: 800; }
+
+  /* Question Navigator Pills (Exam Mode) */
+  .q-nav-dots {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;
+  }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #374151; background: #11161f;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; color: #d1d5db;
+  }
+  .q-dot.dot-cur { border: 2px solid #60a5fa; color: #60a5fa; font-weight: 900; }
+  .q-dot.dot-ans { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .q-dot.dot-ok  { background: #072414; border-color: #22c55e; color: #4ade80; }
+  .q-dot.dot-err { background: #2a0e12; border-color: #ef4444; color: #f87171; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+
+  @media (max-width: 540px) {
+    .review-table { min-width: 480px; font-size: 0.78rem !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      SAYC Traffic Light Bidding Exam
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Best Exam: <strong id="statBest">—</strong></span>
+      <span class="stat-pill">Live Score: <strong id="statLive">0 / 0</strong></span>
+      <button class="btn" id="btnRestart">New Exam</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="study">🎓 Study Mode (Instant Feedback)</button>
+      <button class="btn" data-mode="exam20">📝 Exam (20 Qs)</button>
+      <button class="btn" data-mode="exam36">📝 Full Exam (36 Qs)</button>
+    </div>
+    <div class="group">
+      <select id="selStyle" class="mode-select" title="Answer format">
+        <option value="mc">Multiple Choice + Traffic Light</option>
+        <option value="written">Written Recall (Type &amp; Self-Grade)</option>
+      </select>
+      <select id="selTopic" class="mode-select" title="Filter by topic">
+        <option value="all">All Topics (36)</option>
+        <option value="nt_conv">1NT / 2NT Conventions (9)</option>
+        <option value="nt_ladder">NT Ladder &amp; Rebids (9)</option>
+        <option value="raises">Raises &amp; New Suits (9)</option>
+        <option value="doubles">Doubles, 2♣* &amp; Preempts (9)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="examView">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div>
+          <span id="qProgress">Question 1 of 20</span>
+          <span id="topicBadge" class="badge badge-topic" style="margin-left:6px;"></span>
+        </div>
+        <div class="group">
+          <span id="timerBadge" class="badge badge-timer">00:00</span>
+          <button class="btn primary" id="btnFinishExam" style="display:none; padding:4px 10px;">Grade Exam Now</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="qNavDots" class="q-nav-dots"></div>
+    </div>
+
+    <div class="exam-card">
+      <div class="step-label">Auction Sequence</div>
+      <div id="auctionStrip" class="auction-strip"></div>
+
+      <p id="qText" class="q-text"></p>
+
+      <div class="step-label">Step 1 — Pick the Traffic Light</div>
+      <div class="light-row" id="lightRow">
+        <button class="light-btn" data-light="red">
+          <div class="lt-head">🔴 RED LIGHT</div>
+          <div class="lt-sub">Sign-off / Non-Forcing (Partner may Pass)</div>
+        </button>
+        <button class="light-btn" data-light="amber">
+          <div class="lt-head">🟠 AMBER LIGHT</div>
+          <div class="lt-sub">Invitational (Pass minimum / Bid game max)</div>
+        </button>
+        <button class="light-btn" data-light="green">
+          <div class="lt-head">🟢 GREEN LIGHT</div>
+          <div class="lt-sub">Forcing (Partner CANNOT Pass)</div>
+        </button>
+      </div>
+
+      <div id="mcSection">
+        <div class="step-label">Step 2 — What Does This Bid Mean?</div>
+        <div id="choicesList" class="choices-list"></div>
+      </div>
+
+      <div id="writtenSection" class="written-wrap" style="display:none;">
+        <div class="step-label">Step 2 — Write Your Answer (HCP range, shape, and what to do next)</div>
+        <textarea id="writtenInput" class="written-input" placeholder="Type your written explanation here, then click Reveal Model Answer..."></textarea>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;" id="writtenControls">
+          <button class="btn primary" id="btnRevealModel">Reveal Model Answer</button>
+        </div>
+        <div id="modelAnswerBox" class="model-answer-box"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="action-footer">
+        <button class="btn" id="btnPrev">← Prev</button>
+        <div class="group">
+          <button class="btn primary" id="btnCheckStudy" style="display:none;">Check Answer</button>
+          <button class="btn primary" id="btnNext">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportCard" class="report-card">
+    <div class="score-hero">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="gradeCircle" class="grade-circle">A</div>
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.3rem;" id="reportHeadline">Exam Complete!</h2>
+          <div id="reportSub" style="color:#9ca3af; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="btn danger" id="btnRetakeMissed" style="display:none;">🔥 Retake Missed Questions Only</button>
+        <button class="btn primary" id="btnTakeAnother">Start Fresh Exam</button>
+      </div>
+    </div>
+
+    <div id="topicBars" class="topic-bars"></div>
+
+    <div class="step-label">Full Question-by-Question Review</div>
+    <div class="table-scroll"><table class="review-table" id="reviewTable"></table></div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const TOPIC_NAMES = {
+  nt_conv: "1NT / 2NT Conventions",
+  nt_ladder: "NT Ladder & Rebids",
+  raises: "Raises & New Suits",
+  doubles: "Doubles, 2♣* & Preempts"
+};
+
+const LIGHT_LABELS = {
+  red: "🔴 RED LIGHT (Sign-off)",
+  amber: "🟠 AMBER LIGHT (Invitational)",
+  green: "🟢 GREEN LIGHT (Forcing)"
+};
+
+// 36 comprehensive SAYC Traffic Light Exam Questions
+const QUESTIONS = [
+  // ==================== 1. 1NT / 2NT CONVENTIONS (9) ====================
+  {
+    id: "q01", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2NT", true]],
+    question: "You open 1NT (15–17 balanced) and Partner responds 2NT. What does Partner's 2NT mean?",
+    light: "amber",
+    correct: "Invitational (8–9 HCP balanced, no 4-card major): Pass with a minimum (15), bid 3NT with a maximum (16–17).",
+    distractors: [
+      "Game-forcing (10–15 HCP): Opener must bid 3NT regardless of minimum or maximum.",
+      "Weak sign-off (0–7 HCP): Partner wants to stop in 2NT immediately.",
+      "Stayman inquiry asking Opener to show a 4-card major suit."
+    ],
+    why: "Add Partner's 8–9 HCP to your 15–17 = 23–26 combined! Opposite 15 (23–24) you Pass; opposite 16–17 (25–26) you bid 3NT."
+  },
+  {
+    id: "q02", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♣", true]],
+    question: "You open 1NT and Partner bids 2♣ (Stayman). What does it mean and how must you reply?",
+    light: "green",
+    correct: "Asks for a 4-card major (usually 8+ HCP, or 4-4-4-1 short ♣); you MUST answer by shape only: 2♦ (none), 2♥ (4+♥, even with 4♠), or 2♠ (4+♠ only).",
+    distractors: [
+      "Natural weak Club suit (0–7 HCP, 6+ ♣): Pass immediately.",
+      "Invitational showing 10+ HCP and 5+ Clubs: jump to 3NT with a maximum.",
+      "Jacoby Transfer demanding that Opener bid 2♦."
+    ],
+    why: "Stayman is 🟢 100% Forcing for 1 round. Never jump to the 3-level for a 17-HCP maximum — just answer 2♦, 2♥ (always ♥ first with both!), or 2♠."
+  },
+  {
+    id: "q03", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♦*", true]],
+    question: "You open 1NT and Partner bids 2♦* (Jacoby Transfer). What does it show and what must you do?",
+    light: "green",
+    correct: "Shows 5+ Hearts (any strength, 0+ HCP); you MUST complete the transfer by bidding 2♥ (even if you only hold a doubleton Heart!).",
+    distractors: [
+      "Shows a weak 6-card Diamond suit (0–7 HCP): Pass 2♦ immediately.",
+      "Shows 5+ Spades: bid 2♠ to complete the transfer.",
+      "Invitational (8–9 HCP) with 5+ Diamonds: bid 2NT if you don't like Diamonds."
+    ],
+    why: "Over 1NT, 2♦* ALWAYS transfers to ♥ (one suit below!). Never refuse with 2NT and never Pass — Partner could have 6 Hearts and 0 HCP."
+  },
+  {
+    id: "q04", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♥*", true]],
+    question: "You open 1NT and Partner bids 2♥* (Jacoby Transfer). What does Partner have?",
+    light: "green",
+    correct: "5+ Spades (0+ HCP): you MUST bid 2♠ (or super-accept 3♠ with 17 max + 4-card ♠ support). Never raise Hearts!",
+    distractors: [
+      "5+ Hearts (weak): Pass 2♥ or raise to 4♥ with Heart support.",
+      "4 Hearts and 4 Spades (invitational): choose between 3♥ and 3♠.",
+      "6+ Hearts with game-forcing values: jump straight to 4♥."
+    ],
+    why: "Over 1NT, 2♥* is NEVER Hearts — it transfers to SPADES (2♠)! Bidding 3♥/4♥ lands in a disaster 4–2 fit."
+  },
+  {
+    id: "q05", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♣"], ["You", "2♥"], ["Partner", "3♥", true]],
+    question: "After 1NT – 2♣ (Stayman) – 2♥, Partner raises to 3♥. What does 3♥ mean?",
+    light: "amber",
+    correct: "Invitational (8–9 pts with 4+ Hearts): Pass with a minimum (15 HCP), bid 4♥ with a maximum (16–17 HCP).",
+    distractors: [
+      "Weak sign-off (0–7 HCP): Partner wants to stop in 3♥.",
+      "Slam try (16+ HCP): forcing to at least 4♥.",
+      "Asking for aces (Blackwood substitute in Hearts)."
+    ],
+    why: "Raising one step below game (3♥) after finding a Stayman fit is classic 🟠 Amber Light: 8–9 pts invitational!"
+  },
+  {
+    id: "q06", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♣"], ["You", "2♦"], ["Partner", "Pass", true]],
+    question: "After 1NT – 2♣ (Stayman) – 2♦ (no major), Partner Passes 2♦! What hand did Partner hold?",
+    light: "red",
+    correct: "Garbage Stayman (0–7 HCP, short Clubs like 4-4-4-1): rescuing 1NT into a safer 2-level suit contract.",
+    distractors: [
+      "Partner forgot Stayman and thought 2♦ was forcing.",
+      "Invitational (8–9 HCP) hoping Opener will bid 2NT.",
+      "A 5-card Heart suit that missed a fit."
+    ],
+    why: "The one exception to needing 8+ HCP for Stayman is a weak short-Club hand (like 4-4-4-1) where Partner plans to 🔴 Pass any answer (2♦, 2♥, or 2♠)!"
+  },
+  {
+    id: "q07", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "2♥*"], ["You", "2♠"], ["Partner", "2NT", true]],
+    question: "After 1NT – 2♥* (transfer) – 2♠, Partner rebids 2NT. What does this show?",
+    light: "amber",
+    correct: "Invitational (8–9 HCP) with EXACTLY 5 Spades: Opener picks Pass/3♠ (minimum) or 3NT/4♠ (maximum) depending on 2-card vs. 3+-card ♠ support.",
+    distractors: [
+      "Weak hand (0–7 HCP) trying to escape Spades into No-Trump.",
+      "Game-forcing (10+ HCP) with 6+ Spades.",
+      "Denies 5 Spades and asks Opener to bid a minor."
+    ],
+    why: "Transfer then 2NT = 🟠 Amber Light invite (8–9 HCP) with 5 Spades! With 6+ Spades and 8–9 pts, Partner would bid 3♠ instead."
+  },
+  {
+    id: "q08", topic: "nt_conv",
+    auction: [["You", "1NT"], ["Partner", "4NT", true]],
+    question: "You open 1NT and Partner jumps directly to 4NT. What is 4NT here in SAYC?",
+    light: "amber",
+    correct: "Quantitative Slam Invite (16–17 HCP balanced = 31–32 combined): NOT Blackwood! Pass with 15 min, bid 6NT with 16–17 max.",
+    distractors: [
+      "Blackwood asking for Aces: bid 5♣ (0/4), 5♦ (1), 5♥ (2), or 5♠ (3).",
+      "Forcing to 6NT automatically regardless of Opener's point count.",
+      "Sign-off saying 4NT is the safest final contract."
+    ],
+    why: "When NO suit has been agreed (1NT – 4NT), 4NT is Quantitative (🟠 Amber Light slam invite: 16–17 HCP) — never answer Aces!"
+  },
+  {
+    id: "q09", topic: "nt_conv",
+    auction: [["You", "2NT"], ["Partner", "3♥*", true]],
+    question: "You open 2NT (20–21 balanced) and Partner bids 3♥* (Jacoby Transfer). What does it mean?",
+    light: "green",
+    correct: "Shows 5+ Spades (0+ HCP): you MUST complete to 3♠ (or jump to 4♠ with strong support). Never pass or raise Hearts!",
+    distractors: [
+      "Shows 5+ Hearts and asks you to Pass or bid 4♥.",
+      "Minor-suit slam try forcing you to bid 3NT.",
+      "Natural 4-card Heart suit inviting 3NT."
+    ],
+    why: "Systems are ON over 2NT (one level higher!): 3♣ = Stayman, 3♦* = Transfer to ♥, 3♥* = Transfer to ♠ (🟢 100% Forcing)."
+  },
+
+  // ==================== 2. NT LADDER & REBIDS (9) ====================
+  {
+    id: "q10", topic: "nt_ladder",
+    auction: [["Partner", "1♦"], ["You", "1♥"], ["Partner", "1NT", true]],
+    question: "Partner opens 1♦, you respond 1♥, and Partner rebids 1NT. What is Partner's exact HCP range?",
+    light: "red",
+    correct: "12–14 HCP balanced (denies 4 Hearts): lowest rung of the SAYC NT Ladder — Pass with 6–10 HCP!",
+    distractors: [
+      "15–17 HCP balanced: bid 3NT with 8+ HCP.",
+      "18–19 HCP balanced: game is nearly automatic.",
+      "6–10 HCP balanced (weak hand)."
+    ],
+    why: "Opener's 1NT rebid is 🔴 12–14 HCP (if Opener had 15–17 balanced, they would have opened 1NT directly!)."
+  },
+  {
+    id: "q11", topic: "nt_ladder",
+    auction: [["Partner", "1♦"], ["You", "1♥"], ["Partner", "2NT", true]],
+    question: "Partner opens 1♦, you respond 1♥, and Partner JUMPS to 2NT! What does Partner's jump rebid show?",
+    light: "amber",
+    correct: "18–19 HCP balanced (denies 4 Hearts): Pass only with a dead-minimum 6 HCP — bid 3NT with 7–8+ HCP!",
+    distractors: [
+      "12–14 HCP balanced with good Diamond stoppers.",
+      "15–17 HCP balanced (same as opening 1NT).",
+      "11–12 HCP invitational balanced hand."
+    ],
+    why: "Opener's jump to 2NT = 18–19 HCP! With 18–19 + your 7–8+ HCP you already have 25+ combined HCP → automatic 3NT!"
+  },
+  {
+    id: "q12", topic: "nt_ladder",
+    auction: [["You", "1♦"], ["Partner", "1♥"], ["You", "1♠"], ["Partner", "1NT", true]],
+    question: "After 1♦ – 1♥ – 1♠, Partner rebids 1NT. What strength is Partner showing?",
+    light: "red",
+    correct: "Minimum Responder (6–10 HCP, stops Clubs): Pass with a minimum opening hand (12–14 HCP)!",
+    distractors: [
+      "Invitational Responder (11–12 HCP): bid 3NT with any 13+ HCP.",
+      "Game-forcing Responder (13+ HCP): must bid 3NT.",
+      "Shows 4-card Spade support and a minimum hand."
+    ],
+    why: "Responder's 1NT rebid is a 🔴 Red Light (6–10 HCP)! That's why holding 11–12 HCP you MUST bid 2NT (not 1NT) or Partner will pass and miss 3NT!"
+  },
+  {
+    id: "q13", topic: "nt_ladder",
+    auction: [["You", "1♦"], ["Partner", "1♥"], ["You", "1♠"], ["Partner", "2NT", true]],
+    question: "After 1♦ – 1♥ – 1♠, Partner jumps to 2NT. What does Partner's 2NT mean?",
+    light: "amber",
+    correct: "Invitational Responder (11–12 HCP, stops Clubs): Pass with a bare 12 HCP, bid 3NT with 13–14+ HCP!",
+    distractors: [
+      "18–19 HCP balanced (same as Opener's jump to 2NT).",
+      "Weak 6–9 HCP trying to escape Spades.",
+      "Unusual 2NT showing 5–5 in the minors."
+    ],
+    why: "Responder's jump to 2NT = 🟠 Amber Light (11–12 HCP)! Combined with Opener's 13–14+ it reaches 25+ for 3NT."
+  },
+  {
+    id: "q14", topic: "nt_ladder",
+    auction: [["You", "1♠"], ["Partner", "1NT", true]],
+    question: "You open 1♠ and Partner responds 1NT (uncontested SAYC). What does 1NT mean?",
+    light: "red",
+    correct: "Non-forcing in SAYC (6–10 HCP, denies 3+ Spades): Pass with a balanced minimum (12–14), or rebid a 6-card ♠ suit / 2nd suit.",
+    distractors: [
+      "100% Forcing for 1 round (even if Opener has a flat 12 HCP).",
+      "Shows 11–12 HCP invitational with no Spade support.",
+      "Shows 15–17 HCP balanced."
+    ],
+    why: "In SAYC (unlike 2/1 Game Force), 1M – 1NT is 🔴 Non-Forcing (6–10 HCP, denying 3-card support — though Partner CAN still hold a doubleton!)."
+  },
+  {
+    id: "q15", topic: "nt_ladder",
+    auction: [["Partner", "1♣"], ["You", "1♠"], ["Partner", "2♣", true]],
+    question: "Partner opens 1♣, you respond 1♠, and Partner simply rebids 2♣. What does 2♣ tell you?",
+    light: "red",
+    correct: "Minimum Opener (12–15 pts) with a 6+ card Club suit (denies 4 Spades): Pass with 6–10 pts unless you have a 6-card Spade suit!",
+    distractors: [
+      "Forcing 1 round showing 16+ HCP and 5+ Clubs.",
+      "Invitational (16–18 pts): Responder must bid 2NT or 3♣.",
+      "Artificial Stayman asking for a 4-card Heart suit."
+    ],
+    why: "Cheapest repeat of your own suit (1♣ – 1♠ – 2♣) is a classic 🔴 Red Light minimum (12–15 pts, 6+ cards)."
+  },
+  {
+    id: "q16", topic: "nt_ladder",
+    auction: [["Partner", "2♣*"], ["You", "2♦*"], ["Partner", "2NT", true]],
+    question: "Partner opens strong 2♣*, you bid 2♦* (Waiting), and Partner rebids 2NT. What does 2NT show?",
+    light: "red",
+    correct: "22–24 HCP balanced (top rung of NT Ladder): Non-forcing! Responder may Pass with 0–2 HCP, or use 3♣ Stayman / 3♦*–3♥* Transfers / 3NT with 3+ HCP.",
+    distractors: [
+      "20–21 HCP balanced (must bid 3NT with 5+ HCP).",
+      "18–19 HCP balanced with a strong Club suit.",
+      "100% Game-Forcing: Responder is forbidden from Passing even with 0 HCP."
+    ],
+    why: "In SAYC, 2♣* – 2♦* – 2NT is the ONE sequence after 2♣* that is 🔴 Non-Forcing (22–24 balanced; 0–2 opposite 22 is only 22–24, short of game!)."
+  },
+  {
+    id: "q17", topic: "nt_ladder",
+    auction: [["You", "1♣"], ["Partner", "1NT", true]],
+    question: "You open 1♣ and Partner responds 1NT (uncontested). What does Partner's 1NT promise?",
+    light: "red",
+    correct: "6–10 HCP balanced, DENIES any 4-card major (and usually denies 4+ Diamonds): Pass with a balanced 12–14 minimum!",
+    distractors: [
+      "10–12 HCP balanced with a 4-card major.",
+      "Forcing 1 round asking Opener to show a 4-card major.",
+      "15–17 HCP balanced."
+    ],
+    why: "1♣ – 1NT is 🔴 6–10 HCP balanced with NO 4-card major (with 4♥ or 4♠, Partner would bid 1♥/1♠ first!)."
+  },
+  {
+    id: "q18", topic: "nt_ladder",
+    auction: [["You", "1♣"], ["Partner", "1♥"], ["You", "1NT"], ["Partner", "2♥", true]],
+    question: "After 1♣ – 1♥ – 1NT (12–14), Partner rebids 2♥. What is Partner telling you?",
+    light: "red",
+    correct: "Sign-off (6–9 pts, 5–6 Hearts): 'Let's play 2♥ instead of 1NT!' Pass immediately (never bid 2NT or 3♥).",
+    distractors: [
+      "Invitational (10–12 pts, 6 Hearts): bid 4♥ with a maximum.",
+      "Forcing for 1 round asking for 3-card Heart support.",
+      "Shows 5 Hearts and 4 Spades (game-forcing)."
+    ],
+    why: "Cheapest repeat of Responder's suit over 1NT (2♥) is a 🔴 Red Light sign-off (6–9 pts, 5+ ♥)! With 10–12 pts and 6♥, Partner would JUMP to 3♥."
+  },
+
+  // ==================== 3. RAISES & NEW SUITS (9) ====================
+  {
+    id: "q19", topic: "raises",
+    auction: [["You", "1♠"], ["Partner", "2♠", true]],
+    question: "You open 1♠ and Partner makes a simple raise to 2♠. What does 2♠ show?",
+    light: "red",
+    correct: "Minimum raise (6–9 support points, 3+ Spades): Pass with 12–15 pts, invite 3♠ with 16–18, bid 4♠ with 19+!",
+    distractors: [
+      "Invitational (10–12 support points): bid 4♠ with any 14+ HCP.",
+      "Forcing for 1 round asking Opener to describe shape.",
+      "Promises 4+ Spades and 13+ HCP."
+    ],
+    why: "A simple single raise (1M – 2M) is the #1 🔴 Red Light in bridge: strictly capped at 6–9 support points!"
+  },
+  {
+    id: "q20", topic: "raises",
+    auction: [["You", "1♠"], ["Partner", "3♠", true]],
+    question: "You open 1♠ and Partner jumps to 3♠ (uncontested SAYC). What does 3♠ mean?",
+    light: "amber",
+    correct: "Limit Raise (10–12 support points, 4+ Spades or strong 3): Pass with a bare 12–13, bid 4♠ with 14+ pts!",
+    distractors: [
+      "Weak preemptive raise (0–6 HCP, 4+ Spades): always Pass.",
+      "Game-forcing (13+ pts): Opener cannot Pass.",
+      "Natural 6-card Spade suit denying support."
+    ],
+    why: "In SAYC, an uncontested jump raise 1M – 3M is an 🟠 Amber Light Limit Raise (10–12 support pts) — one step below game!"
+  },
+  {
+    id: "q21", topic: "raises",
+    auction: [["You", "1♠"], ["Partner", "4♠", true]],
+    question: "You open 1♠ and Partner jumps straight to 4♠ (uncontested). What type of hand does Partner have?",
+    light: "red",
+    correct: "Preemptive / Shutout Raise (<10 HCP, 5+ Spades, singleton or void): fast arrival to game — almost always Pass (NOT a slam try)!",
+    distractors: [
+      "Monster 16+ HCP hand inviting slam (bid 4NT Blackwood!).",
+      "Balanced 13–15 HCP with 3 Spades.",
+      "Asking Opener to choose between 4♠ and 4NT."
+    ],
+    why: "The Principle of Fast Arrival: jumping straight to 4M over 1M is a 🔴 Shutout (huge trump fit + shortness, <10 HCP) — NOT slam interest!"
+  },
+  {
+    id: "q22", topic: "raises",
+    auction: [["You", "1♦"], ["Partner", "1♠", true]],
+    question: "You open 1♦ and your unpassed Partner responds 1♠. Can you Pass 1♠ with a flat 12 HCP?",
+    light: "green",
+    correct: "NO — 100% Forcing for 1 round! Shows 6+ HCP (unlimited — could be 19 HCP!) and 4+ Spades. You MUST bid again (e.g., 1NT, 2♠, or 2♦).",
+    distractors: [
+      "Yes — Pass with a minimum 12 HCP and no Spade support.",
+      "Only forcing if you have 15+ HCP.",
+      "Shows 6–10 HCP and 5+ Spades (non-forcing)."
+    ],
+    why: "A new suit by an unpassed Responder is ALWAYS a 🟢 Green Light (100% forcing for 1 round) — Partner could hold 18 HCP!"
+  },
+  {
+    id: "q23", topic: "raises",
+    auction: [["You", "1♥"], ["Partner", "2♣", true]],
+    question: "You open 1♥ and your unpassed Partner bids 2♣ (2-over-1 in SAYC). What does 2♣ promise?",
+    light: "green",
+    correct: "10+ points and 4+ Clubs — 100% Forcing for 1 round in SAYC (NOT automatic game force unless Partner forces again!).",
+    distractors: [
+      "Weak 6–9 HCP trying to rescue 1♥ into Clubs (Pass with a minimum).",
+      "Always promises 15+ HCP and slam interest.",
+      "Artificial Stayman asking for 4 Spades."
+    ],
+    why: "In SAYC, an unpassed 2-over-1 response (1♥ – 2♣) shows 10+ pts and is 🟢 Forcing for ONE round!"
+  },
+  {
+    id: "q24", topic: "raises",
+    auction: [["You", "1♥"], ["Partner", "2♣"], ["You", "2NT"], ["Partner", "3♠", true]],
+    question: "After 1♥ – 2♣ – 2NT (18–19), Partner bids a NEW SUIT at the 3-level (3♠)! What must you do?",
+    light: "green",
+    correct: "100% Game-Forcing! Shows 4 Spades + 5+ Clubs searching for the right game/slam — NEVER Pass! Bid 3NT (with stoppers), 4♠ (with 4♠), or 4♣.",
+    distractors: [
+      "Weak sign-off: Partner wants to play 3♠ partscore.",
+      "Invitational (10–11 HCP): Pass with a minimum 18 HCP.",
+      "Shows 6+ Spades and asks Opener to Pass with doubleton ♠."
+    ],
+    why: "Never pass Responder's new suit at the 3-level (🟢 Green Light)! Passing 3♠ on T24802 Bd 10 left 31 combined HCP in a 4–2 partscore!"
+  },
+  {
+    id: "q25", topic: "raises",
+    auction: [["Partner", "1♠"], ["You", "1NT"], ["Partner", "3♠", true]],
+    question: "Partner opens 1♠, you bid 1NT (6–10), and Partner JUMPS to 3♠. What does 3♠ mean?",
+    light: "amber",
+    correct: "Invitational (16–18 pts) with a good 6+ card Spade suit: Pass with 6–7 pts, bid 4♠ with 8–9 pts or doubleton honour!",
+    distractors: [
+      "Minimum 12–15 pts with 6 Spades (always Pass).",
+      "Forcing to 4♠ even if you have 6 HCP and singleton Spade.",
+      "Shows 5 Spades and 4 Hearts."
+    ],
+    why: "Jumping in your own major (1♠ – 1NT – 3♠) is 🟠 Amber Light (16–18 pts, 6+ ♠) — much better than blasting 3NT with bare doubletons!"
+  },
+  {
+    id: "q26", topic: "raises",
+    auction: [["Partner", "1♥"], ["You", "1♠"], ["Partner", "3♠", true]],
+    question: "Partner opens 1♥, you respond 1♠, and Partner JUMPS to 3♠. What is Partner showing?",
+    light: "amber",
+    correct: "Invitational (16–18 support points) with 4-card Spade support: Pass with a bare 6–7 pts, bid 4♠ with 8+ pts!",
+    distractors: [
+      "Minimum 12–15 pts with 4 Spades (just competing).",
+      "Game-forcing (19+ pts): you must explore slam.",
+      "Only promises 3 Spades and a balanced hand."
+    ],
+    why: "Opener's jump-raise of Responder's major = 🟠 16–18 support pts + 4-card fit! Add your points: 8+ makes 24–26 → bid 4♠!"
+  },
+  {
+    id: "q27", topic: "raises",
+    auction: [["You", "1♦"], ["Opp", "Dbl", false, true], ["Partner", "2♦", true]],
+    question: "You open 1♦, Opponent doubles for takeout, and Partner raises to 2♦. What does 2♦ show?",
+    light: "red",
+    correct: "Weak competitive raise (6–9 pts, often shaded to 4–7 after a double!): with 10+ HCP Partner would Redouble (XX)! Almost always Pass 2♦.",
+    distractors: [
+      "Strong invitational raise (10–12 pts): jump to 5♦ with 15 HCP!",
+      "Forcing for 1 round showing 5+ Diamonds.",
+      "Shows 10+ HCP and denies a 4-card major."
+    ],
+    why: "After an opponent's double, a direct single raise (2♦) is strictly 🔴 Weak (often 4–8 pts, because 10+ HCP Redoubles first!). Never jump to 5♦!"
+  },
+
+  // ==================== 4. DOUBLES, 2♣* & PREEMPTS (9) ====================
+  {
+    id: "q28", topic: "doubles",
+    auction: [["You", "1♣"], ["Opp", "1♠", false, true], ["Partner", "Dbl*", true]],
+    question: "You open 1♣, Opponent overcalls 1♠, and Partner makes a Negative ('Sputnik') Double! What does it mean?",
+    light: "green",
+    correct: "Forcing for 1 round! Shows 6+ pts and 4+ Hearts (unbid major) — you MUST pull (bid 2♥ with 4♥, 1NT with ♠ stopper, or 2♣), NEVER Pass without 4–5 strong ♠ trumps!",
+    distractors: [
+      "Penalty double saying Partner has ♠KQJ9 and wants to defend 1♠X.",
+      "Non-forcing suggestion: Pass if you have a minimum 12–14 HCP.",
+      "Shows 5+ Diamonds and denies Hearts."
+    ],
+    why: "A Negative ('Sputnik') Double is 🟢 100% Forcing for 1 round! Passing with doubleton ♠T7 (like T24826 Bd 17) turns it into a -570 disaster."
+  },
+  {
+    id: "q29", topic: "doubles",
+    auction: [["Opp", "1♥", false, true], ["Partner", "Dbl*", true], ["Opp", "Pass", false, true]],
+    question: "Opponent opens 1♥ and Partner makes a Takeout Double (followed by Pass). You hold 1 HCP and ♠JT74. What must you do?",
+    light: "green",
+    correct: "100% Forcing! Bid your longest unbid suit at the cheapest level (1♠ = 0–8 HCP) — NEVER Pass a Takeout Double without 4–5 strong Hearts!",
+    distractors: [
+      "Pass because 1 HCP is too weak to bid.",
+      "Jump to 2♠ to show you have 4 Spades.",
+      "Bid 1NT to warn Partner you have a weak hand."
+    ],
+    why: "Partner's Takeout Double is a 🟢 Green Light — Partner is short in Hearts and asking you to pick a suit even with 0 HCP! Cheapest bid = 0–8 pts."
+  },
+  {
+    id: "q30", topic: "doubles",
+    auction: [["Opp", "1♦", false, true], ["You", "Dbl*"], ["Opp", "Pass", false, true], ["Partner", "2♠", true]],
+    question: "Opponent opens 1♦, you make a Takeout Double, and Partner JUMPS to 2♠! What is Partner telling you?",
+    light: "amber",
+    correct: "Invitational (9–11 pts, 4+ Spades): Partner is showing real values (not a forced 0–8 hand) — Pass with 12–14 min, bid 4♠ with 15+!",
+    distractors: [
+      "Weak preemptive hand (0–5 HCP, 6 Spades): always Pass.",
+      "Game-forcing (13+ HCP): must bid at least 4♠.",
+      "Forced 0–8 HCP bid."
+    ],
+    why: "Over a Takeout Double: cheapest bid = 0–8 (🔴), jump 1 level = 9–11 (🟠 Amber Light invite!), cue-bid or game = 12+ (🟢)."
+  },
+  {
+    id: "q31", topic: "doubles",
+    auction: [["You", "1NT"], ["Opp", "2♦", false, true], ["Partner", "Pass"], ["Opp", "Pass", false, true], ["You", "Dbl*"], ["Partner", "2♠*", true]],
+    question: "You open 1NT, Opponent bids 2♦, Partner PASSES, you reopen with Dbl*, and Partner bids 2♠*. What does 2♠* show?",
+    light: "red",
+    correct: "Forced weak response (0–7 HCP, 4+ ♠): Partner ALREADY passed 2♦ (showing weakness) and only bid 2♠ because you forced them! Pass 2♠!",
+    distractors: [
+      "Invitational (8–9 HCP, 5+ Spades): jump to 4♠ with 4-card support!",
+      "Game-forcing (10+ HCP): bid 3NT or 4♠.",
+      "Transfer to Clubs."
+    ],
+    why: "Once Partner passes 2♦ freely, they are capped at 0–7 HCP! Reopening Dbl forces them to bid, so 2♠* is a 🔴 Red Light — don't bid your 1NT twice!"
+  },
+  {
+    id: "q32", topic: "doubles",
+    auction: [["Partner", "2♣*", true], ["Opp", "Pass", false, true]],
+    question: "Partner opens strong artificial 2♣* (22+ HCP). You hold 1 HCP and ♠J763. What does 2♣* demand?",
+    light: "green",
+    correct: "100% Forcing! Bid 2♦* (Waiting / Artificial) with <8 HCP — NEVER Pass and NEVER bid 2♠ without 8+ HCP and a good 5+ suit!",
+    distractors: [
+      "Bid 2♠ right away to show your 4-card Spade suit.",
+      "Pass with only 1 HCP so you don't get too high.",
+      "Bid 2NT to show a balanced weak hand."
+    ],
+    why: "Over strong 2♣*, 2♦* (Waiting) is mandatory with <8 HCP! Bidding 2♠ directly promises 8+ HCP & 5+ Spades (cost 0% on T24826 Bd 1)."
+  },
+  {
+    id: "q33", topic: "doubles",
+    auction: [["Partner", "2♣*"], ["You", "2♦*"], ["Partner", "2♠", true]],
+    question: "After Partner's strong 2♣* and your 2♦* (Waiting), Partner bids 2♠. Can you Pass 2♠ with 1 HCP?",
+    light: "green",
+    correct: "NO — Forcing for 1 round (game-forcing in SAYC)! With 4-card Spade support and 1 HCP, jump to 4♠ (Fast Arrival = weak hand with fit, warning off slam).",
+    distractors: [
+      "Yes — Pass 2♠ immediately with 1 HCP.",
+      "Bid 3NT to show no Aces.",
+      "Rebid 3♦ to show a 4-card Diamond suit."
+    ],
+    why: "2♣* – 2♦* – 2♠ is 🟢 Forcing! With a weak hand and trump fit, jump to game (4♠ = Fast Arrival) so Partner knows not to try for slam."
+  },
+  {
+    id: "q34", topic: "doubles",
+    auction: [["Partner", "3♠", true], ["Opp", "Pass", false, true]],
+    question: "Partner opens 3♠ (preempt). What is Partner showing and when should you raise to 4♠?",
+    light: "red",
+    correct: "Weak 7-card Spade suit (5–9 HCP, ~6–7 tricks): Pass unless you hold ~3.5–4+ QUICK TRICKS (Aces & Kings) — don't raise on soft Jacks & Queens!",
+    distractors: [
+      "Strong 16–18 HCP with 6+ Spades: raise with any 8+ HCP.",
+      "Forcing for 1 round asking for Aces.",
+      "Invitational 10–12 HCP: raise with any 13+ HCP."
+    ],
+    why: "A 3-level preempt is a 🔴 Shutout! Opposite a preempt, count Aces & Kings (cover cards) — raising on soft J/Q losers went 4♠ -2 on T24826 Bd 5."
+  },
+  {
+    id: "q35", topic: "doubles",
+    auction: [["You", "1♠"], ["Opp", "2♦", false, true], ["Partner", "3♦*", true]],
+    question: "You open 1♠, Opponent overcalls 2♦, and Partner bids the opponent's suit (3♦* — Unassuming Cue-Bid). What does 3♦* mean?",
+    light: "green",
+    correct: "Limit Raise or BETTER (10+ support points + Spade fit)! Forcing at least to 3♠ — bid 3♠ with a minimum, 4♠ with extras!",
+    distractors: [
+      "Natural Diamond suit wanting to play 3♦.",
+      "Weak preemptive raise (4–7 pts, 4 Spades).",
+      "Asking for a Diamond stopper for 3NT (denies Spade support)."
+    ],
+    why: "Cue-bidding the opponent's suit after Partner opens is an Unassuming Cue-Bid (🟢 Forcing): 10+ support points and trump fit (leaving 3♠ purely competitive!)."
+  },
+  {
+    id: "q36", topic: "doubles",
+    auction: [["Opp", "1NT", false, true], ["Partner", "2NT*", true], ["Opp", "4♠", false, true]],
+    question: "Opponent opens 1NT, Partner overcalls Unusual 2NT*, and RHO bids 4♠ (at Favorable Vul). What did Partner's 2NT* show?",
+    light: "green",
+    correct: "Both Minors (5+ ♦ and 5+ ♣)! Asks you to pick your better minor — and with a 9–10 card fit + shortness at Favorable Vul, sacrifice in 5♣/5♦!",
+    distractors: [
+      "20–21 HCP balanced (natural strong No-Trump).",
+      "Both Majors (5+ ♥ and 5+ ♠).",
+      "Invitational balanced hand (11–12 HCP) asking you to bid 3NT."
+    ],
+    why: "A jump/direct 2NT overcall over 1NT is Unusual 2NT (🟢 asking you to pick a minor: 5–5 in ♦ & ♣)! Taking the 5♣X -1 (-100) sac beat 4♠ (-620) on T24826 Bd 16."
+  }
+];
+
+const STORAGE_KEY = "sayc_traffic_light_exam_v1";
+
+let app = {
+  mode: "study",       // study | exam20 | exam36
+  style: "mc",         // mc | written
+  topic: "all",
+  deck: [],            // active question objects (with shuffled choices)
+  idx: 0,
+  answers: {},         // qId -> { light, choiceIdx, writtenText, selfOk, checked }
+  finished: false,
+  startMs: 0,
+  timerHandle: null,
+  bestPct: null
+};
+
+function loadMeta() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (typeof p.bestPct === "number") app.bestPct = p.bestPct;
+    }
+  } catch (_) {}
+  document.getElementById("statBest").textContent = app.bestPct !== null ? app.bestPct + "%" : "—";
+}
+function saveBest(pct) {
+  if (app.bestPct === null || pct > app.bestPct) {
+    app.bestPct = pct;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ bestPct: pct })); } catch (_) {}
+    document.getElementById("statBest").textContent = pct + "%";
+  }
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function fmtSuits(text) {
+  return text
+    .replace(/♠/g, `<span class="suit-s">${SVGS.S}</span>`)
+    .replace(/♥/g, `<span class="suit-h">${SVGS.H}</span>`)
+    .replace(/♦/g, `<span class="suit-d">${SVGS.D}</span>`)
+    .replace(/♣/g, `<span class="suit-c">${SVGS.C}</span>`);
+}
+
+function fmtCall(call) {
+  const star = call.endsWith("*") ? `<sup style="color:#60a5fa;font-weight:900;">*</sup>` : "";
+  const clean = call.replace("*", "");
+  if (clean === "Pass") return `<span style="color:#4ade80;">Pass</span>`;
+  if (clean === "Dbl") return `<span style="color:#f87171;">Dbl</span>${star}`;
+  return fmtSuits(clean) + star;
+}
+
+function prepareDeck(customIds = null) {
+  let pool = customIds
+    ? QUESTIONS.filter(q => customIds.includes(q.id))
+    : (app.topic === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.topic === app.topic));
+
+  if (!customIds) {
+    // Keep q01 (1NT - 2NT) first when in study mode on all/nt_conv, otherwise shuffle!
+    if (app.mode === "exam20") {
+      // Ensure q01 is included in 20-question exam when topic is all, shuffled cleanly
+      const rest = shuffle(pool.filter(q => q.id !== "q01"));
+      const hasQ1 = pool.some(q => q.id === "q01");
+      pool = hasQ1 ? shuffle([QUESTIONS[0], ...rest.slice(0, Math.min(19, rest.length))]) : rest.slice(0, 20);
+    } else if (app.mode === "exam36") {
+      pool = shuffle(pool);
+    } else {
+      pool = shuffle(pool);
+    }
+  }
+
+  app.deck = pool.map(q => {
+    const opts = shuffle([
+      { text: q.correct, isCorrect: true },
+      ...q.distractors.map(d => ({ text: d, isCorrect: false }))
+    ]);
+    return Object.assign({}, q, { opts });
+  });
+  app.idx = 0;
+  app.answers = {};
+  app.finished = false;
+
+  document.getElementById("reportCard").classList.remove("show");
+  document.getElementById("examView").style.display = "block";
+  startTimer();
+  renderQuestion();
+  updateLiveScore();
+}
+
+function startTimer() {
+  clearInterval(app.timerHandle);
+  app.startMs = Date.now();
+  const el = document.getElementById("timerBadge");
+  el.textContent = "00:00";
+  app.timerHandle = setInterval(() => {
+    if (app.finished) return;
+    const s = Math.floor((Date.now() - app.startMs) / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    el.textContent = `${mm}:${ss}`;
+  }, 500);
+}
+
+function isExamMode() { return app.mode === "exam20" || app.mode === "exam36"; }
+
+function getAns(qId) {
+  if (!app.answers[qId]) {
+    app.answers[qId] = { light: null, choiceIdx: null, writtenText: "", selfOk: null, checked: false, modelShown: false };
+  }
+  return app.answers[qId];
+}
+
+function scoreQuestion(q, a) {
+  const lightOk = a.light === q.light;
+  let meaningOk = false;
+  if (app.style === "mc") {
+    meaningOk = a.choiceIdx !== null && q.opts[a.choiceIdx] && q.opts[a.choiceIdx].isCorrect;
+  } else {
+    meaningOk = a.selfOk === true;
+  }
+  const pts = (lightOk ? 0.5 : 0) + (meaningOk ? 0.5 : 0);
+  return { lightOk, meaningOk, pts, full: lightOk && meaningOk };
+}
+
+function updateLiveScore() {
+  let answeredCount = 0;
+  let ptsSum = 0;
+  for (const q of app.deck) {
+    const a = app.answers[q.id];
+    if (!a) continue;
+    const isDone = isExamMode()
+      ? (a.light !== null && (app.style === "mc" ? a.choiceIdx !== null : a.selfOk !== null))
+      : a.checked;
+    if (isDone) {
+      answeredCount++;
+      if (!isExamMode() || app.finished) {
+        ptsSum += scoreQuestion(q, a).pts;
+      }
+    }
+  }
+  const el = document.getElementById("statLive");
+  if (isExamMode() && !app.finished) {
+    el.textContent = `${answeredCount} / ${app.deck.length} answered`;
+  } else {
+    el.textContent = `${ptsSum % 1 === 0 ? ptsSum : ptsSum.toFixed(1)} / ${answeredCount}`;
+  }
+}
+
+function renderNavDots() {
+  const wrap = document.getElementById("qNavDots");
+  wrap.innerHTML = app.deck.map((q, i) => {
+    const a = app.answers[q.id];
+    let cls = "";
+    if (i === app.idx) cls += " dot-cur";
+    if (a) {
+      if (!isExamMode() && a.checked) {
+        const sc = scoreQuestion(q, a);
+        cls += sc.full ? " dot-ok" : " dot-err";
+      } else if (a.light !== null && (app.style === "mc" ? a.choiceIdx !== null : a.selfOk !== null)) {
+        cls += " dot-ans";
+      }
+    }
+    return `<button class="q-dot${cls}" data-i="${i}">${i + 1}</button>`;
+  }).join("");
+  wrap.querySelectorAll(".q-dot").forEach(b => {
+    b.addEventListener("click", () => {
+      app.idx = parseInt(b.dataset.i, 10);
+      renderQuestion();
+    });
+  });
+}
+
+function renderQuestion() {
+  const q = app.deck[app.idx];
+  const a = getAns(q.id);
+  const locked = !isExamMode() && a.checked;
+
+  document.getElementById("qProgress").textContent = `Question ${app.idx + 1} of ${app.deck.length}`;
+  document.getElementById("topicBadge").textContent = TOPIC_NAMES[q.topic];
+  document.getElementById("progressFill").style.width = `${((app.idx + 1) / app.deck.length) * 100}%`;
+
+  const finishBtn = document.getElementById("btnFinishExam");
+  finishBtn.style.display = isExamMode() ? "inline-block" : "none";
+
+  // Auction strip
+  const strip = document.getElementById("auctionStrip");
+  strip.innerHTML = q.auction.map((item, idx) => {
+    const [who, call, isFocus, isOpp] = item;
+    const chipCls = isFocus ? "chip-focus" : (isOpp ? "chip-opp" : "");
+    const arrow = idx > 0 ? `<span class="arrow-sep">→</span>` : "";
+    return `${arrow}<div class="bid-chip ${chipCls}"><span class="chip-who">${who}</span><span class="chip-call">${fmtCall(call)}</span></div>`;
+  }).join("");
+
+  document.getElementById("qText").innerHTML = fmtSuits(q.question);
+
+  // Traffic Light buttons
+  document.querySelectorAll("#lightRow .light-btn").forEach(btn => {
+    const lt = btn.dataset.light;
+    btn.className = "light-btn";
+    btn.disabled = locked;
+    if (a.light === lt) btn.classList.add("sel-" + lt);
+    if (locked) {
+      if (lt === q.light) btn.classList.add("grade-ok");
+      else if (a.light === lt && lt !== q.light) btn.classList.add("grade-bad");
+    }
+  });
+
+  // MC vs Written section
+  const mcSec = document.getElementById("mcSection");
+  const wrSec = document.getElementById("writtenSection");
+  if (app.style === "mc") {
+    mcSec.style.display = "block";
+    wrSec.style.display = "none";
+    const letters = ["A", "B", "C", "D"];
+    const list = document.getElementById("choicesList");
+    list.innerHTML = q.opts.map((o, i) => {
+      let cls = "choice-btn";
+      if (a.choiceIdx === i) cls += " selected";
+      if (locked) {
+        if (o.isCorrect) cls += " grade-ok";
+        else if (a.choiceIdx === i && !o.isCorrect) cls += " grade-bad";
+      }
+      return `<button class="${cls}" data-ci="${i}" ${locked ? "disabled" : ""}>
+        <span class="choice-key">${letters[i]}</span>
+        <span>${fmtSuits(o.text)}</span>
+      </button>`;
+    }).join("");
+    list.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        a.choiceIdx = parseInt(btn.dataset.ci, 10);
+        renderQuestion();
+        updateLiveScore();
+      });
+    });
+  } else {
+    mcSec.style.display = "none";
+    wrSec.style.display = "block";
+    const ta = document.getElementById("writtenInput");
+    ta.value = a.writtenText || "";
+    ta.disabled = locked;
+    const modelBox = document.getElementById("modelAnswerBox");
+    const ctrl = document.getElementById("writtenControls");
+    if (a.modelShown || locked) {
+      modelBox.className = "model-answer-box show";
+      modelBox.innerHTML = `<strong>Model Answer (${LIGHT_LABELS[q.light]}):</strong><br>${fmtSuits(q.correct)}
+        <div style="margin-top:6px; color:#93c5fd; font-size:0.84rem;"><em>Why:</em> ${fmtSuits(q.why)}</div>`;
+      ctrl.innerHTML = locked
+        ? `<span style="font-size:0.85rem; font-weight:700; color:#9ca3af;">Self-grade recorded: ${a.selfOk ? "✅ Got It" : "❌ Missed It"}</span>`
+        : `<button class="btn ${a.selfOk === true ? "success" : ""}" id="btnSelfOk">✅ I Got the Meaning Right</button>
+           <button class="btn ${a.selfOk === false ? "danger" : ""}" id="btnSelfBad">❌ I Missed / Forgot It</button>`;
+      if (!locked) {
+        document.getElementById("btnSelfOk").addEventListener("click", () => {
+          a.selfOk = true;
+          if (!isExamMode() && a.light !== null) a.checked = true;
+          renderQuestion(); updateLiveScore();
+        });
+        document.getElementById("btnSelfBad").addEventListener("click", () => {
+          a.selfOk = false;
+          if (!isExamMode() && a.light !== null) a.checked = true;
+          renderQuestion(); updateLiveScore();
+        });
+      }
+    } else {
+      modelBox.className = "model-answer-box";
+      modelBox.innerHTML = "";
+      ctrl.innerHTML = `<button class="btn primary" id="btnRevealModel">Reveal Model Answer</button>`;
+      document.getElementById("btnRevealModel").addEventListener("click", () => {
+        a.modelShown = true;
+        renderQuestion();
+      });
+    }
+  }
+
+  // Study mode check button & feedback
+  const checkBtn = document.getElementById("btnCheckStudy");
+  const fb = document.getElementById("feedbackBox");
+  if (!isExamMode()) {
+    if (a.checked) {
+      checkBtn.style.display = "none";
+      const sc = scoreQuestion(q, a);
+      fb.className = "feedback show " + (sc.full ? "ok" : (sc.pts > 0 ? "partial" : "err"));
+      const head = sc.full
+        ? "✅ Spot On! (Traffic Light + Meaning)"
+        : (sc.pts > 0
+          ? `🟡 Half Credit — ${sc.lightOk ? "Traffic Light right, review Meaning" : "Meaning right, Traffic Light is " + LIGHT_LABELS[q.light]}`
+          : `❌ Review Rule — ${LIGHT_LABELS[q.light]}`);
+      fb.innerHTML = `<h3>${head}</h3><div>${fmtSuits(q.why)}</div>`;
+    } else {
+      fb.className = "feedback";
+      fb.innerHTML = "";
+      const ready = app.style === "mc" ? (a.light !== null && a.choiceIdx !== null) : false;
+      checkBtn.style.display = app.style === "mc" ? "inline-block" : "none";
+      checkBtn.disabled = !ready;
+    }
+  } else {
+    checkBtn.style.display = "none";
+    fb.className = "feedback";
+    fb.innerHTML = "";
+  }
+
+  // Prev / Next buttons
+  document.getElementById("btnPrev").disabled = app.idx === 0;
+  const nextBtn = document.getElementById("btnNext");
+  if (app.idx === app.deck.length - 1) {
+    nextBtn.textContent = isExamMode() ? "Finish & Grade Exam ✓" : "See Session Summary ✓";
+  } else {
+    nextBtn.textContent = "Next Question →";
+  }
+
+  renderNavDots();
+}
+
+function showReport() {
+  app.finished = true;
+  clearInterval(app.timerHandle);
+  document.getElementById("examView").style.display = "none";
+  const rc = document.getElementById("reportCard");
+  rc.classList.add("show");
+
+  let totalPts = 0, lightHits = 0, meaningHits = 0;
+  const byTopic = {};
+  const missedIds = [];
+
+  for (const q of app.deck) {
+    const a = getAns(q.id);
+    const sc = scoreQuestion(q, a);
+    totalPts += sc.pts;
+    if (sc.lightOk) lightHits++;
+    if (sc.meaningOk) meaningHits++;
+    if (!sc.full) missedIds.push(q.id);
+    if (!byTopic[q.topic]) byTopic[q.topic] = { pts: 0, max: 0 };
+    byTopic[q.topic].pts += sc.pts;
+    byTopic[q.topic].max += 1;
+  }
+
+  const pct = Math.round((totalPts / app.deck.length) * 100);
+  if (isExamMode()) saveBest(pct);
+  updateLiveScore();
+
+  let grade = "F", gCls = "grade-low";
+  if (pct >= 93) { grade = "A+"; gCls = "grade-pass"; }
+  else if (pct >= 85) { grade = "A"; gCls = "grade-pass"; }
+  else if (pct >= 75) { grade = "B"; gCls = "grade-pass"; }
+  else if (pct >= 65) { grade = "C"; gCls = "grade-mid"; }
+  else { grade = "D"; gCls = "grade-low"; }
+
+  const gc = document.getElementById("gradeCircle");
+  gc.className = "grade-circle " + gCls;
+  gc.textContent = grade;
+
+  const elapsed = document.getElementById("timerBadge").textContent;
+  document.getElementById("reportHeadline").textContent = `Score: ${totalPts % 1 === 0 ? totalPts : totalPts.toFixed(1)} / ${app.deck.length} (${pct}%)`;
+  document.getElementById("reportSub").textContent = `Traffic Lights: ${lightHits}/${app.deck.length} · Exact Meanings: ${meaningHits}/${app.deck.length} · Time: ${elapsed}`;
+
+  const retakeBtn = document.getElementById("btnRetakeMissed");
+  if (missedIds.length > 0) {
+    retakeBtn.style.display = "inline-block";
+    retakeBtn.textContent = `🔥 Retake Missed Questions (${missedIds.length})`;
+    retakeBtn.onclick = () => prepareDeck(missedIds);
+  } else {
+    retakeBtn.style.display = "none";
+  }
+
+  // Topic breakdown bars
+  document.getElementById("topicBars").innerHTML = Object.entries(byTopic).map(([t, d]) => {
+    const tp = Math.round((d.pts / d.max) * 100);
+    const col = tp >= 80 ? "#16a34a" : (tp >= 60 ? "#d97706" : "#dc2626");
+    return `<div class="tbar-card">
+      <div style="display:flex; justify-content:space-between; font-weight:700;">
+        <span>${TOPIC_NAMES[t]}</span><span>${tp}%</span>
+      </div>
+      <div class="tbar-track"><div class="tbar-fill" style="width:${tp}%; background:${col};"></div></div>
+    </div>`;
+  }).join("");
+
+  // Review table
+  let tbl = `<thead><tr><th style="width:4%;">#</th><th style="width:18%;">Auction</th><th style="width:16%;">Traffic Light</th><th>Correct Meaning &amp; Why</th><th style="width:12%;">Result</th></tr></thead><tbody>`;
+  app.deck.forEach((q, i) => {
+    const a = getAns(q.id);
+    const sc = scoreQuestion(q, a);
+    const aucStr = q.auction.map(x => fmtCall(x[1])).join(" → ");
+    const tag = sc.full ? `<span class="tag-ok">✓ 100%</span>` : (sc.pts > 0 ? `<span class="tag-part">◐ 50%</span>` : `<span class="tag-err">✗ Miss</span>`);
+    const yourLt = a.light ? LIGHT_LABELS[a.light] : "<em>Blank</em>";
+    const ltCell = sc.lightOk ? `<span class="tag-ok">${LIGHT_LABELS[q.light]}</span>` : `<div>You: ${yourLt}</div><div><strong>Ans: ${LIGHT_LABELS[q.light]}</strong></div>`;
+    tbl += `<tr>
+      <td><strong>${i + 1}</strong></td>
+      <td>${aucStr}</td>
+      <td>${ltCell}</td>
+      <td><div><strong>${fmtSuits(q.correct)}</strong></div><div style="color:#9ca3af; margin-top:3px;">${fmtSuits(q.why)}</div></td>
+      <td>${tag}</td>
+    </tr>`;
+  });
+  tbl += "</tbody>";
+  document.getElementById("reviewTable").innerHTML = tbl;
+}
+
+// ==================== EVENT WIRING ====================
+document.querySelectorAll("#lightRow .light-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const q = app.deck[app.idx];
+    const a = getAns(q.id);
+    if (!isExamMode() && a.checked) return;
+    a.light = btn.dataset.light;
+    if (!isExamMode() && app.style === "written" && a.selfOk !== null) a.checked = true;
+    renderQuestion();
+    updateLiveScore();
+  });
+});
+
+document.getElementById("writtenInput").addEventListener("input", e => {
+  const q = app.deck[app.idx];
+  getAns(q.id).writtenText = e.target.value;
+});
+
+document.getElementById("btnCheckStudy").addEventListener("click", () => {
+  const q = app.deck[app.idx];
+  const a = getAns(q.id);
+  a.checked = true;
+  renderQuestion();
+  updateLiveScore();
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  if (app.idx > 0) { app.idx--; renderQuestion(); }
+});
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (app.idx < app.deck.length - 1) {
+    app.idx++;
+    renderQuestion();
+  } else {
+    showReport();
+  }
+});
+
+document.getElementById("btnFinishExam").addEventListener("click", () => showReport());
+document.getElementById("btnRestart").addEventListener("click", () => prepareDeck());
+document.getElementById("btnTakeAnother").addEventListener("click", () => prepareDeck());
+
+document.querySelectorAll("#modeGroup .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.mode = btn.dataset.mode;
+    prepareDeck();
+  });
+});
+
+document.getElementById("selStyle").addEventListener("change", e => {
+  app.style = e.target.value;
+  renderQuestion();
+});
+
+document.getElementById("selTopic").addEventListener("change", e => {
+  app.topic = e.target.value;
+  prepareDeck();
+});
+
+// Keyboard shortcuts for MC mode
+document.addEventListener("keydown", e => {
+  if (app.finished || document.activeElement.tagName === "TEXTAREA") return;
+  const q = app.deck[app.idx];
+  const a = getAns(q.id);
+  const locked = !isExamMode() && a.checked;
+  if (!locked && app.style === "mc") {
+    const k = e.key.toLowerCase();
+    if (k === "r") { a.light = "red"; renderQuestion(); updateLiveScore(); }
+    else if (k === "y" || k === "o") { a.light = "amber"; renderQuestion(); updateLiveScore(); }
+    else if (k === "g") { a.light = "green"; renderQuestion(); updateLiveScore(); }
+    else if (["1","2","3","4"].includes(k)) { a.choiceIdx = parseInt(k, 10) - 1; renderQuestion(); updateLiveScore(); }
+    else if (["a","b","c","d"].includes(k)) { a.choiceIdx = k.charCodeAt(0) - 97; renderQuestion(); updateLiveScore(); }
+  }
+  if (e.key === "Enter") {
+    if (!isExamMode() && !a.checked && a.light !== null && a.choiceIdx !== null && app.style === "mc") {
+      a.checked = true; renderQuestion(); updateLiveScore();
+    } else if (app.idx < app.deck.length - 1 && (isExamMode() || a.checked)) {
+      app.idx++; renderQuestion();
+    }
+  }
+});
+
+// Boot
+loadMeta();
+prepareDeck();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

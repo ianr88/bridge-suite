@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge Card Memory &amp; Counting Trainer (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 38px;
+    line-height: 1.42;
+  }
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 6px; color: #ffffff; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px; background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 4px 8px; border: 1px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+    user-select: none;
+  }
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 5px 8px; font-size: 0.83rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #ffffff; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+  }
+  .badge-mode { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-trick { background: #052e16; border-color: #22c55e; color: #86efac; font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .badge-freeze { background: #451a03; border-color: #f59e0b; color: #fcd34d; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.24fr 0.92fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card-panel {
+    border: 1px solid #2d333b; border-radius: 8px; padding: 12px; background: #0d1117;
+    page-break-inside: avoid;
+  }
+  .section-label {
+    font-size: 0.79rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+
+  /* Compass Table (Skill Rule 1: N Top, S Bottom, E Left, W Right) */
+  .compass-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compass-table td { vertical-align: middle; padding: 4px; width: 33.33%; }
+  .hand-card {
+    border: 1.5px solid #374151; border-radius: 7px; padding: 7px 9px; background: #11161f; min-height: 112px; color: #f3f4f6;
+  }
+  .hand-card.south-card { border-color: #60a5fa; border-width: 2px; box-shadow: 0 0 0 1px rgba(96,165,250,0.22); }
+  .hand-card.north-card { border-color: #6b7280; border-width: 1.5px; }
+  .hand-card.hidden-hand {
+    background: #080b10; border-style: dashed; border-color: #374151; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; color: #9ca3af; font-size: 0.8rem;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-weight: 700; font-size: 0.77rem; color: #d1d5db; border-bottom: 1px solid #262c36; padding-bottom: 3px; margin-bottom: 5px;
+  }
+  .suit-line {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.94rem; margin: 2px 0; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .suit-line.hl-suit { background: rgba(59, 130, 246, 0.2); border-radius: 4px; padding: 0 3px; margin: 2px -3px; }
+  .card-hl {
+    display: inline-block; background: #facc15; color: #000000; border: 1.5px solid #fde047; border-radius: 4px;
+    padding: 0 3px; font-weight: 900;
+  }
+  .card-playable {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #ffffff !important;
+    border: 1.5px solid #93c5fd;
+    border-radius: 5px;
+    padding: 0 5px;
+    margin: 0 1px;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45);
+    animation: pulseCard 1.1s infinite ease-in-out;
+  }
+  .card-playable:hover { background: #2563eb; transform: translateY(-1px); }
+  @keyframes pulseCard {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45); }
+    50%      { box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.8); }
+  }
+  .card-back-count {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; font-weight: 700;
+    color: #e5e7eb; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: #1f2937;
+  }
+
+  /* Center Trick Arena (N top, W left, E right, S bottom) */
+  .trick-arena {
+    border: 1.8px solid #4b5563; border-radius: 9px; padding: 8px 6px; background: #05070b;
+    min-height: 176px; display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    align-items: center; justify-items: center; position: relative;
+  }
+  .slot-N { grid-column: 2; grid-row: 1; }
+  .slot-W { grid-column: 1; grid-row: 2; }
+  .slot-C { grid-column: 2; grid-row: 2; text-align: center; font-size: 0.72rem; font-weight: 700; color: #9ca3af; line-height: 1.25; }
+  .slot-E { grid-column: 3; grid-row: 2; }
+  .slot-S { grid-column: 2; grid-row: 3; }
+
+  .play-tile {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between;
+    width: 44px; height: 58px; padding: 4px 3px;
+    border: 1.5px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #111827;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    font-family: "JetBrains Mono", "Segoe UI", sans-serif; font-weight: 800;
+    animation: cardDrop 0.16s ease-out;
+  }
+  .play-tile.suit-s, .play-tile .suit-s { color: #000000; }
+  .play-tile.suit-h, .play-tile .suit-h { color: #dc2626; }
+  .play-tile.suit-d, .play-tile .suit-d { color: #0b28e2; }
+  .play-tile.suit-c, .play-tile .suit-c { color: #16a34a; }
+  .play-tile svg path[fill="#f8fafc"] { fill: #000000; }
+  .play-tile svg path[fill="#f87171"] { fill: #dc2626; }
+  .play-tile svg path[fill="#60a5fa"] { fill: #0b28e2; }
+  .play-tile svg path[fill="#4ade80"] { fill: #16a34a; }
+  @keyframes cardDrop {
+    from { transform: scale(0.84); opacity: 0.35; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .play-tile.tile-win { border: 2.5px solid #16a34a; background: #f0fdf4; box-shadow: 0 0 0 2px rgba(34,197,94,0.35); }
+  .play-tile.tile-void { border: 2.5px solid #dc2626; background: #fef2f2; }
+  .play-tile .pt-rank { font-size: 0.98rem; line-height: 1; align-self: flex-start; padding-left: 2px; }
+  .play-tile .pt-suit { font-size: 1.25rem; line-height: 1; }
+
+  .play-controls {
+    margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid #2d333b; border-radius: 7px; background: #11161f;
+  }
+  .trick-score-pills { font-size: 0.82rem; font-weight: 700; display: flex; gap: 10px; align-items: center; color: #e5e7eb; }
+
+  /* Coach Bar */
+  .coach-bar {
+    border: 1px solid #1e3a8a; border-left: 5px solid #3b82f6; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 12px; background: #0c192e; font-size: 0.86rem; color: #dbeafe;
+  }
+  .coach-bar.alert-void { border-color: #7f1d1d; border-left-color: #ef4444; background: #2a0e12; color: #fecaca; }
+  .coach-bar.ready-quiz { border-color: #78350f; border-left-color: #f59e0b; background: #261a07; color: #fde68a; }
+  .coach-title { font-weight: 800; margin-bottom: 2px; font-size: 0.85rem; }
+
+  /* Quiz Panel */
+  .quiz-box { border: 1px solid #2d333b; border-radius: 8px; padding: 12px; background: #11161f; }
+  .quiz-waiting {
+    text-align: center; padding: 28px 12px; color: #9ca3af; font-size: 0.9rem;
+  }
+  .q-part { margin-bottom: 13px; }
+  .q-part:last-of-type { margin-bottom: 8px; }
+  .q-prompt { font-weight: 700; font-size: 0.94rem; margin-bottom: 7px; color: #f3f4f6; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ans-btn {
+    border: 1.5px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 7px;
+    padding: 8px 13px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    min-width: 46px; text-align: center; transition: all 0.11s;
+  }
+  .ans-btn:hover:not(:disabled) { border-color: #60a5fa; background: #1e293b; }
+  .ans-btn.selected { background: #2563eb; color: #ffffff; border-color: #60a5fa; }
+  .ans-btn.grade-ok { background: #16a34a !important; color: #ffffff !important; border-color: #22c55e !important; }
+  .ans-btn.grade-bad { background: #dc2626 !important; color: #ffffff !important; border-color: #ef4444 !important; }
+  .ans-btn:disabled { cursor: default; }
+
+  .feedback { margin-top: 11px; border-radius: 7px; padding: 11px 13px; font-size: 0.88rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.partial { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.96rem; }
+  .feedback-actions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* Post-Answer Trick Tape */
+  .tape-panel {
+    margin-top: 14px; border: 1px solid #2d333b; border-radius: 8px; padding: 11px 13px;
+    background: #0d1117; display: none;
+  }
+  .tape-panel.show { display: block; }
+  .tape-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px; margin-top: 7px;
+  }
+  .tape-item {
+    border: 1px solid #2d333b; border-radius: 6px; padding: 6px 8px; background: #11161f; color: #e5e7eb;
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8rem;
+  }
+  .tape-item.tape-void { border-color: #ef4444; background: #2a0e12; }
+  .tape-head { font-weight: 800; color: #9ca3af; font-size: 0.74rem; margin-bottom: 3px; display: flex; justify-content: space-between; }
+
+  .cheat-sheet {
+    margin-top: 14px; border: 1px solid #2d333b; border-radius: 8px; padding: 10px 14px;
+    background: #0d1117; color: #d1d5db; font-size: 0.82rem;
+  }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; margin-top: 5px; }
+  .cheat-item { border-left: 3px solid #3b82f6; padding-left: 8px; }
+  code { background: #1f2937; color: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+
+  @media (max-width: 600px) {
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.68rem !important; }
+    .suit-line { font-size: 0.76rem !important; letter-spacing: 0.01em !important; }
+    .trick-arena { min-height: 150px !important; padding: 4px !important; }
+    .play-tile { width: 34px !important; height: 48px !important; padding: 3px 2px !important; }
+    .play-tile .pt-rank { font-size: 0.82rem !important; }
+    .play-tile .pt-suit { font-size: 1rem !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Bridge Card Memory &amp; Counting Trainer
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Accuracy: <strong id="statScore">0 / 0</strong> (<span id="statPct">—</span>)</span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <span class="stat-pill">Best: <strong id="statBest">0</strong></span>
+      <button class="btn" id="btnResetStats">Reset</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="trumps">1. 🔢 Trump Countdown</button>
+      <button class="btn" data-mode="boss">2. 👑 Boss Card &amp; Honours</button>
+      <button class="btn" data-mode="voids">3. 🚨 Void Radar</button>
+      <button class="btn" data-mode="count13">4. 🧩 Count to 13</button>
+      <button class="btn" data-mode="freeze">5. ⚡ StepBridge Freeze-Frame</button>
+    </div>
+    <div class="group">
+      <select id="selPace" class="mode-select" title="Clockwise card-by-card playback speed">
+        <option value="calm">Pace: Calm (~5.5s/trick)</option>
+        <option value="club" selected>Pace: Club (~3.8s/trick)</option>
+        <option value="fast">Pace: Sabi Fast (~2.3s/trick)</option>
+        <option value="manual">Pace: Manual (Click / Space)</option>
+      </select>
+      <label class="toggle" title="Pause on South &amp; Dummy turns so you click your own cards">
+        <input type="checkbox" id="chkActivePlay"> Active Play (Click NS)
+      </label>
+      <label class="toggle" title="Show live mental-counting hints while tricks play">
+        <input type="checkbox" id="chkCoach" checked> Coach Assist
+      </label>
+    </div>
+  </div>
+
+  <div class="hand-banner">
+    <div class="hand-title">
+      <span id="roundLabel">Drill #1</span>
+      <span id="modeBadge" class="badge badge-mode">Trump Countdown</span>
+      <span id="trickBadge" class="badge badge-trick">Trick 0 / 3</span>
+      <span id="freezeBadge" class="badge badge-freeze" style="display:none;">⏸️ FREEZE CHECKPOINT</span>
+    </div>
+    <div class="group">
+      <button class="btn" id="btnPausePlay">⏸ Pause</button>
+      <button class="btn" id="btnStepTrick" style="display:none;">Next Trick → (Space)</button>
+      <button class="btn primary" id="btnNewDrill">New Hand →</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: Live 4-Seat StepBridge Compass Table -->
+    <div class="card-panel">
+      <div class="section-label">
+        <span id="tableHeadline">Watch the Played Tricks — No Peeking Once Swept!</span>
+        <span id="contractTag" style="text-transform:none; color:#f3f4f6;"></span>
+      </div>
+
+      <table class="compass-table">
+        <tr>
+          <td></td>
+          <td id="seatN"></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td id="seatW"></td>
+          <td>
+            <div class="trick-arena" id="trickArena">
+              <div class="slot-N" id="slotN"></div>
+              <div class="slot-W" id="slotW"></div>
+              <div class="slot-C" id="slotC">Ready</div>
+              <div class="slot-E" id="slotE"></div>
+              <div class="slot-S" id="slotS"></div>
+            </div>
+          </td>
+          <td id="seatE"></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td id="seatS"></td>
+          <td></td>
+        </tr>
+      </table>
+
+      <div class="play-controls">
+        <div class="trick-score-pills">
+          <span>Tricks Swept: <strong id="sweptCount">0</strong></span>
+          <span style="color:#4ade80;">NS: <strong id="nsTricks">0</strong></span>
+          <span style="color:#f87171;">EW: <strong id="ewTricks">0</strong></span>
+        </div>
+        <div class="group">
+          <button class="btn" id="btnReplayTricks" style="display:none;">↺ Watch Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Coach Bar + Memory Quiz + Feedback -->
+    <div class="card-panel">
+      <div class="section-label">
+        <span>Memory Check</span>
+        <span id="quizStatus" style="text-transform:none; color:#9ca3af;">Watching tricks…</span>
+      </div>
+
+      <div id="coachBar" class="coach-bar"></div>
+
+      <div id="quizBox" class="quiz-box"></div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- Post-Answer Trick Tape (Hidden until answered so you cannot cheat!) -->
+  <div id="tapePanel" class="tape-panel">
+    <div class="section-label" style="margin-bottom:2px;">
+      <span>🎞️ Trick Tape Replay (Revealed After Answering)</span>
+      <span id="tapeNote" style="text-transform:none; color:#9ca3af;"></span>
+    </div>
+    <div id="tapeGrid" class="tape-grid"></div>
+  </div>
+
+  <div class="cheat-sheet">
+    <div class="section-label" style="margin-bottom:4px;"><span>How Experts Actually Remember Cards (4 Lightweight Habits)</span></div>
+    <div class="cheat-grid">
+      <div class="cheat-item"><strong>1. Count Down Trumps:</strong> Subtract <code>13 − (Yours + Dummy)</code> at Trick 1 (e.g. 5 out). Each round both follow = subtract 2 (<code>5 → 3 → 1 → 0</code>).</div>
+      <div class="cheat-item"><strong>2. Honours Only (A K Q J 10):</strong> Ignore <code>2–9</code> at first! Just ask: <em>&ldquo;Which of the top 5 honours are STILL out?&rdquo;</em></div>
+      <div class="cheat-item"><strong>3. Void Alarm Bell:</strong> The instant either defender fails to follow suit, lock it in: <em>&ldquo;The OTHER defender holds every remaining card in that suit!&rdquo;</em></div>
+      <div class="cheat-item"><strong>4. Count to 13:</strong> Once you spot a defender's exact length in 3 suits (e.g. <code>3 + 4 + 2 = 9</code>), subtract from 13 to know their 4th suit (<code>4</code>)!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUITS = ["S", "H", "D", "C"];
+const SUIT_CLS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SUIT_NAME = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+const RANKS = ["A", "K", "Q", "J", "T", "9", "8", "7", "6", "5", "4", "3", "2"];
+const HONOURS5 = ["A", "K", "Q", "J", "T"];
+const CLOCKWISE = ["W", "N", "E", "S"];
+const SEAT_NAME = { N: "North (Dummy)", S: "South (You)", E: "East", W: "West" };
+const MODE_NAMES = {
+  trumps: "1. Trump Countdown",
+  boss: "2. Boss Card & Honours",
+  voids: "3. Void Radar",
+  count13: "4. Count to 13",
+  freeze: "5. StepBridge Freeze-Frame"
+};
+
+// Real T24826 deals for Mode 5 (Freeze-Frame) before switching to infinite fresh deals
+const REAL_T24826_DEALS = [
+  {
+    label: "T24826 Board 12 (1NT / 3NT by S)",
+    trump: "NT",
+    leader: "W",
+    hands: { N: "Q642.4.AQT43.AT8", E: "K75.T652.7.J6532", S: "AT9.Q873.K96.K97", W: "J83.AKJ9.J852.Q4" }
+  },
+  {
+    label: `T24826 Board 6 (<span class="suit-d">5${SVGS.D}</span> by S)`,
+    trump: "D",
+    leader: "W",
+    hands: { N: "AKT.T9.KJT32.T98", E: "9752.A65.874.K43", S: "J8.K87.AQ965.AJ6", W: "Q643.QJ432..Q752" }
+  },
+  {
+    label: `T24826 Board 2 (<span class="suit-h">4${SVGS.H}</span> by S)`,
+    trump: "H",
+    leader: "W",
+    hands: { N: "QT83.KQ8765.6.QT", E: "764.94.K9753.J63", S: "AKJ5.AJ32.AT2.87", W: "92.T.QJ84.AK9542" }
+  },
+  {
+    label: "T24826 Board 9 (3NT by S)",
+    trump: "NT",
+    leader: "W",
+    hands: { N: "T9.AQ7654.T8.AKJ", E: "65.KJT98.J643.98", S: "KQ872.3.AQ9.Q765", W: "AJ43.2.K752.T432" }
+  }
+];
+
+const STORAGE_KEY = "bridge_card_memory_v1";
+
+const PACE_PRESETS = {
+  calm:   { cardMs: 750, holdMs: 2400, gapMs: 500 },
+  club:   { cardMs: 520, holdMs: 1650, gapMs: 420 },
+  fast:   { cardMs: 320, holdMs: 1000, gapMs: 320 },
+  manual: { cardMs: 280, holdMs: 0,    gapMs: 0 }
+};
+
+let app = {
+  mode: "trumps",
+  paceKey: "club",
+  activePlay: false,
+  coach: true,
+  roundNum: 0,
+  realDealCursor: 0,
+
+  // Active drill state
+  drill: null,       // { label, trump, initHands, curHands, tricks, checkpoints, cpIdx, highlightSuit, highlightCard, targetDef, modeMeta }
+  trickCursor: 0,    // how many tricks have finished playing
+  playIdx: 0,        // 0..3 clockwise card index inside current trick
+  phase: "preplay",  // "preplay" | "dropping" | "awaiting_card" | "holding" | "quiz"
+  pendingPlay: null, // { seat, s, r } when awaiting_card
+  paused: false,
+  timer: null,
+  nsTricks: 0,
+  ewTricks: 0,
+  revealedAll: false,
+  inQuiz: false,
+  quizAnswered: false,
+  curQuiz: null,
+  selA: null,
+  selB: null,
+  selMulti: new Set(),
+
+  stats: { correct: 0, total: 0, streak: 0, best: 0 }
+};
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) app.stats = Object.assign(app.stats, JSON.parse(raw));
+  } catch (_) {}
+  renderStats();
+}
+function saveStats() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.stats)); } catch (_) {}
+  renderStats();
+}
+function renderStats() {
+  const s = app.stats;
+  document.getElementById("statScore").textContent = `${s.correct} / ${s.total}`;
+  document.getElementById("statPct").textContent = s.total ? Math.round((s.correct / s.total) * 100) + "%" : "—";
+  document.getElementById("statStreak").textContent = s.streak;
+  document.getElementById("statBest").textContent = s.best;
+}
+
+function shuffle(a) {
+  const arr = a.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function rankIdx(r) { return RANKS.indexOf(r); }
+function fmtRank(r) { return r === "T" ? "10" : r; }
+function suitBadge(s) { return `<span class="${SUIT_CLS[s]}">${SVGS[s]} ${SUIT_NAME[s]}</span>`; }
+function cardBadge(card) {
+  const s = card.s, r = card.r;
+  return `<span class="${SUIT_CLS[s]}">${SVGS[s]} ${fmtRank(r)}</span>`;
+}
+function sortSuit(arr) { return arr.slice().sort((a, b) => rankIdx(a) - rankIdx(b)); }
+
+function parseDealStrings(map) {
+  const out = {};
+  for (const seat of CLOCKWISE) {
+    const parts = map[seat].split(".");
+    out[seat] = { S: parts[0].split(""), H: parts[1].split(""), D: parts[2].split(""), C: parts[3].split("") };
+  }
+  return out;
+}
+function cloneHands(h) {
+  const o = {};
+  for (const seat of CLOCKWISE) {
+    o[seat] = { S: h[seat].S.slice(), H: h[seat].H.slice(), D: h[seat].D.slice(), C: h[seat].C.slice() };
+  }
+  return o;
+}
+
+function dealRandom52() {
+  const deck = [];
+  for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
+  const sh = shuffle(deck);
+  const h = { W: {S:[],H:[],D:[],C:[]}, N: {S:[],H:[],D:[],C:[]}, E: {S:[],H:[],D:[],C:[]}, S: {S:[],H:[],D:[],C:[]} };
+  for (let i = 0; i < 52; i++) {
+    const seat = CLOCKWISE[Math.floor(i / 13)];
+    h[seat][sh[i].s].push(sh[i].r);
+  }
+  for (const seat of CLOCKWISE) for (const s of SUITS) h[seat][s] = sortSuit(h[seat][s]);
+  return h;
+}
+
+// Deal with custom constraint on one or more seats' suit counts
+function dealMatching(predicate, maxTries = 2000) {
+  for (let t = 0; t < maxTries; t++) {
+    const h = dealRandom52();
+    if (predicate(h)) return h;
+  }
+  return dealRandom52();
+}
+
+// Simulate legal bridge tricks from a starting deal, returning array of trick objects:
+// { num, leader, ledSuit, plays: [{seat, s, r, showedOut}], winner }
+function simulateTricks(startHands, trump, firstLeader, numTricks, planFn = null) {
+  const cur = cloneHands(startHands);
+  const tricks = [];
+  let leader = firstLeader;
+
+  for (let t = 1; t <= numTricks; t++) {
+    // Pick lead card
+    let leadCard = planFn ? planFn(t, leader, cur, tricks) : null;
+    if (!leadCard) {
+      // Pick longest suit or trump early if NS leading
+      const availSuits = SUITS.filter(s => cur[leader][s].length > 0);
+      if (!availSuits.length) break;
+      let chosenSuit = availSuits.sort((a, b) => cur[leader][b].length - cur[leader][a].length)[0];
+      const list = cur[leader][chosenSuit];
+      leadCard = { s: chosenSuit, r: list[0] };
+    }
+    const ledSuit = leadCard.s;
+    const plays = [];
+    const li = CLOCKWISE.indexOf(leader);
+
+    for (let k = 0; k < 4; k++) {
+      const seat = CLOCKWISE[(li + k) % 4];
+      let card;
+      if (k === 0) {
+        card = leadCard;
+      } else {
+        const follow = cur[seat][ledSuit];
+        if (follow.length > 0) {
+          // Realistic play: play high if winning cheaply, else low/middle
+          const bestSoFar = trickWinnerSoFar(plays, ledSuit, trump);
+          const beating = follow.filter(r => rankIdx(r) < rankIdx(bestSoFar.r) && bestSoFar.s === ledSuit);
+          if (k === 3 && beating.length > 0 && !sameSide(seat, bestSoFar.seat)) {
+            card = { s: ledSuit, r: beating[beating.length - 1] }; // win as cheaply as possible
+          } else if (k === 1 && follow.length >= 2 && Math.random() < 0.28) {
+            card = { s: ledSuit, r: follow[0] }; // occasionally play honour 2nd hand
+          } else {
+            card = { s: ledSuit, r: follow[follow.length - 1] }; // low
+          }
+        } else {
+          // Void in ledSuit: ruff only occasionally if trump contract & enemy winning, else discard from longest non-trump
+          const trList = trump !== "NT" ? cur[seat][trump] : [];
+          const bestSoFar = trickWinnerSoFar(plays, ledSuit, trump);
+          if (trump !== "NT" && trList.length > 0 && !sameSide(seat, bestSoFar.seat) && (bestSoFar.s !== trump || rankIdx(trList[trList.length - 1]) < rankIdx(bestSoFar.r))) {
+            card = { s: trump, r: trList[trList.length - 1] };
+          } else {
+            const nonTr = SUITS.filter(s => s !== ledSuit && s !== trump && cur[seat][s].length > 0);
+            const fallback = SUITS.filter(s => cur[seat][s].length > 0);
+            const pool = nonTr.length ? nonTr : fallback;
+            pool.sort((a, b) => cur[seat][b].length - cur[seat][a].length);
+            const ds = pool[0];
+            card = { s: ds, r: cur[seat][ds][cur[seat][ds].length - 1] };
+          }
+        }
+      }
+      // Remove card from seat's hand
+      const arr = cur[seat][card.s];
+      const idx = arr.indexOf(card.r);
+      arr.splice(idx, 1);
+      plays.push({ seat, s: card.s, r: card.r, showedOut: card.s !== ledSuit });
+    }
+
+    const winPlay = trickWinnerSoFar(plays, ledSuit, trump);
+    tricks.push({ num: t, leader, ledSuit, plays, winner: winPlay.seat });
+    leader = winPlay.seat;
+  }
+
+  return { tricks, endHands: cur };
+}
+
+function sameSide(a, b) {
+  return (a === "N" || a === "S") === (b === "N" || b === "S");
+}
+
+function trickWinnerSoFar(plays, ledSuit, trump) {
+  let best = plays[0];
+  for (let i = 1; i < plays.length; i++) {
+    const p = plays[i];
+    if (trump !== "NT" && p.s === trump && best.s !== trump) {
+      best = p;
+    } else if (p.s === best.s && rankIdx(p.r) < rankIdx(best.r)) {
+      best = p;
+    }
+  }
+  return best;
+}
+
+// Compute exact state of all hands after N tricks
+function stateAfter(initHands, tricks, count) {
+  const h = cloneHands(initHands);
+  const playedBySuit = { S: [], H: [], D: [], C: [] };
+  const voidSeen = { W: {}, N: {}, E: {}, S: {} };
+  const playedBySeatSuit = { W:{S:0,H:0,D:0,C:0}, N:{S:0,H:0,D:0,C:0}, E:{S:0,H:0,D:0,C:0}, S:{S:0,H:0,D:0,C:0} };
+  for (let i = 0; i < count; i++) {
+    const tr = tricks[i];
+    for (const p of tr.plays) {
+      const idx = h[p.seat][p.s].indexOf(p.r);
+      if (idx >= 0) h[p.seat][p.s].splice(idx, 1);
+      playedBySuit[p.s].push(p.r);
+      playedBySeatSuit[p.seat][p.s]++;
+      if (p.showedOut) voidSeen[p.seat][tr.ledSuit] = p.s; // store discard suit
+    }
+  }
+  return { hands: h, playedBySuit, voidSeen, playedBySeatSuit };
+}
+
+// ==================== MODE GENERATORS ====================
+
+function buildModeTrumps() {
+  const trump = SUITS[Math.floor(Math.random() * 4)];
+  const initHands = dealMatching(h => {
+    const ns = h.N[trump].length + h.S[trump].length;
+    const ew = h.E[trump].length + h.W[trump].length;
+    return ns >= 7 && ns <= 10 && ew >= 3 && ew <= 6 && h.S[trump].length >= 3 && h.N[trump].length >= 2;
+  });
+  const targetRounds = 1 + Math.floor(Math.random() * 3); // 1, 2, or 3 trump rounds
+  const addDistractor = Math.random() < 0.55;
+  const totalTricks = targetRounds + (addDistractor ? 1 : 0);
+
+  const plan = (t, leader, cur) => {
+    // Interleave 1 side trick if addDistractor and t === 2
+    if (addDistractor && t === 2) {
+      const others = SUITS.filter(s => s !== trump && cur[leader][s].length > 0);
+      if (others.length) return { s: others[0], r: cur[leader][others[0]][0] };
+    }
+    if (cur[leader][trump].length > 0) {
+      return { s: trump, r: cur[leader][trump][0] };
+    }
+    return null;
+  };
+  const { tricks } = simulateTricks(initHands, trump, "S", totalTricks, plan);
+  const st = stateAfter(initHands, tricks, tricks.length);
+  const ewLeft = st.hands.E[trump].length + st.hands.W[trump].length;
+  const wLeft = st.hands.W[trump].length;
+  const eLeft = st.hands.E[trump].length;
+  const wVoid = !!st.voidSeen.W[trump];
+  const eVoid = !!st.voidSeen.E[trump];
+
+  // Build guaranteed unambiguous Part B
+  let partB;
+  if (ewLeft === 0 || wVoid || eVoid) {
+    const ansWho = ewLeft === 0 ? "none" : (wVoid ? "E" : "W");
+    partB = {
+      type: "choice",
+      prompt: `Who still holds ${suitBadge(trump)}?`,
+      options: [
+        { val: "none", label: "Neither (All Drawn!)" },
+        { val: "W", label: "West Only" },
+        { val: "E", label: "East Only" }
+      ],
+      answer: ansWho
+    };
+  } else {
+    // Ask if a specific honour from EW's starting trumps already fell or is still out
+    const ewStartHonours = initHands.E[trump].concat(initHands.W[trump]).filter(r => HONOURS5.includes(r));
+    const checkRank = ewStartHonours.length
+      ? ewStartHonours[Math.floor(Math.random() * ewStartHonours.length)]
+      : "Q";
+    const stillOut = st.hands.E[trump].includes(checkRank) || st.hands.W[trump].includes(checkRank);
+    const inNS = st.hands.N[trump].includes(checkRank) || st.hands.S[trump].includes(checkRank);
+    if (!inNS) {
+      partB = {
+        type: "choice",
+        prompt: `What happened to ${cardBadge({ s: trump, r: checkRank })}?`,
+        options: [
+          { val: "out", label: "Still Out (EW hold it)" },
+          { val: "fell", label: "Already Played!" }
+        ],
+        answer: stillOut ? "out" : "fell"
+      };
+    } else {
+      partB = null;
+    }
+  }
+
+  const nsStart = initHands.N[trump].length + initHands.S[trump].length;
+  const ewStart = 13 - nsStart;
+  return {
+    label: `Trump Suit: ${SUIT_NAME[trump]}`,
+    trump,
+    initHands,
+    tricks,
+    highlightSuit: trump,
+    highlightCard: null,
+    coachPrep: `NS start with <strong>${nsStart}</strong> ${suitBadge(trump)} → Opponents hold <strong>${ewStart}</strong>. Count down as they follow!`,
+    checkpoints: [
+      {
+        atTrick: tricks.length,
+        quiz: {
+          partA: {
+            type: "num",
+            prompt: `How many ${suitBadge(trump)} do East + West STILL hold?`,
+            nums: [0, 1, 2, 3, 4, 5, 6],
+            answer: ewLeft
+          },
+          partB,
+          explain: `EW started with ${ewStart} ${suitBadge(trump)} (W: ${initHands.W[trump].length}, E: ${initHands.E[trump].length}). After ${tricks.length} tricks, W has <strong>${wLeft}</strong> and E has <strong>${eLeft}</strong> → <strong>${ewLeft} left</strong>.`
+        }
+      }
+    ]
+  };
+}
+
+function buildModeBoss() {
+  const suit = SUITS[Math.floor(Math.random() * 4)];
+  const otherSuit = SUITS[(SUITS.indexOf(suit) + 1) % 4];
+  const initHands = dealMatching(h => {
+    const ns = h.N[suit].length + h.S[suit].length;
+    const nsCards = h.N[suit].concat(h.S[suit]);
+    const hasMid = nsCards.some(r => ["Q", "J", "T", "9"].includes(r));
+    return ns >= 6 && ns <= 9 && h.S[suit].length >= 3 && h.N[suit].length >= 2 && hasMid;
+  });
+
+  const numTricks = 4 + Math.floor(Math.random() * 2); // 4 or 5 tricks
+  const plan = (t, leader, cur) => {
+    // Play target suit on tricks 1, 3 (and sometimes 4), other suit on 2 & 5
+    const wantTarget = (t === 1 || t === 3);
+    const s = wantTarget ? suit : otherSuit;
+    if (cur[leader][s].length > 0) {
+      const list = cur[leader][s];
+      // Lead top honour sometimes to drop honours, or low
+      return { s, r: t === 1 ? list[0] : list[list.length - 1] };
+    }
+    return null;
+  };
+  const { tricks } = simulateTricks(initHands, "NT", "W", numTricks, plan);
+  const st = stateAfter(initHands, tricks, tricks.length);
+
+  // Pick highest remaining card in S or N in target suit to test "Is it the Boss?"
+  const nsRem = st.hands.S[suit].map(r => ({ seat: "S", s: suit, r }))
+    .concat(st.hands.N[suit].map(r => ({ seat: "N", s: suit, r })))
+    .sort((a, b) => rankIdx(a.r) - rankIdx(b.r));
+  const ewRem = st.hands.E[suit].concat(st.hands.W[suit]).sort((a, b) => rankIdx(a) - rankIdx(b));
+
+  const targetCard = nsRem.length ? nsRem[0] : null;
+  const higherOut = targetCard ? ewRem.filter(r => rankIdx(r) < rankIdx(targetCard.r)) : [];
+  const isBoss = higherOut.length === 0;
+  const ewHonoursLeft = ewRem.filter(r => HONOURS5.includes(r));
+
+  return {
+    label: `Honour Focus: ${SUIT_NAME[suit]} (NT)`,
+    trump: "NT",
+    initHands,
+    tricks,
+    highlightSuit: suit,
+    highlightCard: targetCard,
+    coachPrep: `Focus ONLY on the top 5 honours (<strong>A K Q J 10</strong>) of ${suitBadge(suit)} as tricks fly by — ignore small spot cards!`,
+    checkpoints: [
+      {
+        atTrick: tricks.length,
+        quiz: {
+          partA: targetCard ? {
+            type: "choice",
+            prompt: `Look at ${cardBadge(targetCard)} (${SEAT_NAME[targetCard.seat]}). Is it currently the HIGHEST (Boss) ${suitBadge(suit)} left?`,
+            options: [
+              { val: "yes", label: "✅ YES — It's the Boss!" },
+              { val: "no", label: "❌ NO — Higher Card(s) Still Out" }
+            ],
+            answer: isBoss ? "yes" : "no"
+          } : null,
+          partB: {
+            type: "multi",
+            prompt: `Tap EVERY ${suitBadge(suit)} honour (A K Q J 10) that East/West STILL hold (or tap None):`,
+            options: ["A", "K", "Q", "J", "T", "NONE"],
+            answerSet: ewHonoursLeft.length ? ewHonoursLeft : ["NONE"]
+          },
+          explain: `${targetCard ? (isBoss ? `Yes! ${cardBadge(targetCard)} IS the boss card.` : `No — EW still hold ${higherOut.map(r => cardBadge({s:suit, r})).join(", ")} above ${cardBadge(targetCard)}.`) : ""} EW remaining ${suitBadge(suit)} honours: <strong>${ewHonoursLeft.length ? ewHonoursLeft.map(fmtRank).join(", ") : "None"}</strong>.`
+        }
+      }
+    ]
+  };
+}
+
+function buildModeVoids() {
+  const suit = SUITS[Math.floor(Math.random() * 4)];
+  const voidSeat = Math.random() < 0.5 ? "E" : "W";
+  const otherDef = voidSeat === "E" ? "W" : "E";
+  let initHands, tricks, st;
+
+  for (let attempt = 0; attempt < 25; attempt++) {
+    initHands = dealMatching(h => {
+      return h[voidSeat][suit].length === 1 &&
+        h[voidSeat][suit][0] !== "A" &&
+        h[otherDef][suit].length >= 3 && h[otherDef][suit].length <= 5 &&
+        h.S[suit].length >= 3 && h.N[suit].length >= 3;
+    });
+
+    // Play suit on tricks 1 & 2 (so voidSeat shows out on Trick 2!), then play 2 more tricks in other suits to test retention
+    const plan = (t, leader, cur) => {
+      if (t <= 2 && cur[leader][suit].length > 0) return { s: suit, r: cur[leader][suit][0] };
+      const others = SUITS.filter(s => s !== suit && cur[leader][s].length > 0);
+      if (others.length) return { s: others[t % others.length], r: cur[leader][others[t % others.length]][0] };
+      return null;
+    };
+    tricks = simulateTricks(initHands, "NT", "S", 4, plan).tricks;
+    st = stateAfter(initHands, tricks, tricks.length);
+    if (st.voidSeen[voidSeat][suit]) break;
+  }
+  const otherRem = st.hands[otherDef][suit].length;
+  const discardSuit = st.voidSeen[voidSeat][suit];
+
+  return {
+    label: `Void Radar (${SUIT_NAME[suit]})`,
+    trump: "NT",
+    initHands,
+    tricks,
+    highlightSuit: suit,
+    highlightCard: null,
+    coachPrep: `Watch ${suitBadge(suit)} closely! The instant a defender shows out, note <strong>WHO</strong> showed out and how many ${suitBadge(suit)} the other defender has left.`,
+    checkpoints: [
+      {
+        atTrick: tricks.length,
+        quiz: {
+          partA: {
+            type: "choice",
+            prompt: `Which defender showed out (was void) in ${suitBadge(suit)}?`,
+            options: [
+              { val: "W", label: "West" },
+              { val: "E", label: "East" }
+            ],
+            answer: voidSeat
+          },
+          partB: {
+            type: "num",
+            prompt: `How many ${suitBadge(suit)} does the OTHER defender STILL hold?`,
+            nums: [0, 1, 2, 3, 4, 5],
+            answer: otherRem
+          },
+          explain: `<strong>${SEAT_NAME[voidSeat]}</strong> showed out of ${suitBadge(suit)} (started with 1${discardSuit ? `, discarding ${suitBadge(discardSuit)}` : ""}). <strong>${SEAT_NAME[otherDef]}</strong> started with ${initHands[otherDef][suit].length} and still holds <strong>${otherRem}</strong> ${suitBadge(suit)}!`
+        }
+      }
+    ]
+  };
+}
+
+function buildModeCount13() {
+  const targetDef = Math.random() < 0.5 ? "W" : "E";
+  const secretSuit = SUITS[Math.floor(Math.random() * 4)];
+  const knownSuits = SUITS.filter(s => s !== secretSuit);
+  let initHands, tricks;
+
+  // Retry until targetDef genuinely shows out of all 3 knownSuits before the quiz
+  for (let attempt = 0; attempt < 30; attempt++) {
+    initHands = dealMatching(h => {
+      const l0 = h[targetDef][knownSuits[0]].length;
+      const l1 = h[targetDef][knownSuits[1]].length;
+      const l2 = h[targetDef][knownSuits[2]].length;
+      const lS = h[targetDef][secretSuit].length;
+      return l0 >= 1 && l0 <= 3 && l1 >= 1 && l1 <= 3 && l2 >= 1 && l2 <= 2 && lS >= 4 && lS <= 8 &&
+        (h.N[knownSuits[0]].length + h.S[knownSuits[0]].length >= 6) &&
+        (h.N[knownSuits[1]].length + h.S[knownSuits[1]].length >= 6) &&
+        (h.N[knownSuits[2]].length + h.S[knownSuits[2]].length >= 6);
+    }, 4000);
+
+    const shownOut = new Set();
+    const plan = (t, leader, cur, past) => {
+      for (const tr of past) {
+        for (const p of tr.plays) {
+          if (p.seat === targetDef && p.showedOut) shownOut.add(tr.ledSuit);
+        }
+      }
+      for (const ks of knownSuits) {
+        if (!shownOut.has(ks) && cur[leader][ks].length > 0) {
+          return { s: ks, r: cur[leader][ks][0] };
+        }
+      }
+      // Fallback: avoid leading secretSuit if any known suit is still available
+      for (const ks of knownSuits) {
+        if (cur[leader][ks].length > 0) return { s: ks, r: cur[leader][ks][0] };
+      }
+      return null;
+    };
+    const { tricks: fullTricks } = simulateTricks(initHands, "NT", "S", 12, plan);
+    let stopAt = -1;
+    const seen = new Set();
+    for (let i = 0; i < fullTricks.length; i++) {
+      for (const p of fullTricks[i].plays) {
+        if (p.seat === targetDef && p.showedOut && knownSuits.includes(fullTricks[i].ledSuit)) {
+          seen.add(fullTricks[i].ledSuit);
+        }
+      }
+      if (seen.size === 3) { stopAt = i + 1; break; }
+    }
+    if (stopAt > 0) {
+      tricks = fullTricks.slice(0, stopAt);
+      break;
+    }
+    tricks = fullTricks;
+  }
+  const startLen = initHands[targetDef][secretSuit].length;
+  const lensDesc = knownSuits.map(s => `${initHands[targetDef][s].length} ${suitBadge(s)}`).join(" + ");
+
+  return {
+    label: `Count to 13 — Track ${SEAT_NAME[targetDef]}`,
+    trump: "NT",
+    initHands,
+    tricks,
+    highlightSuit: secretSuit,
+    highlightCard: null,
+    targetDef,
+    knownSuits,
+    coachPrep: `Track <strong>${SEAT_NAME[targetDef]}</strong> in the 3 played suits (${knownSuits.map(suitBadge).join(", ")}). Add them up and subtract from <strong>13</strong> to deduce ${suitBadge(secretSuit)}!`,
+    checkpoints: [
+      {
+        atTrick: tricks.length,
+        quiz: {
+          partA: {
+            type: "num",
+            prompt: `Counting to 13: How many ${suitBadge(secretSuit)} did <strong>${SEAT_NAME[targetDef]}</strong> START with?`,
+            nums: [2, 3, 4, 5, 6, 7, 8],
+            answer: startLen
+          },
+          partB: null,
+          explain: `${SEAT_NAME[targetDef]} showed out after playing ${lensDesc} (= ${13 - startLen} cards). Subtract from 13: <strong>13 − ${13 - startLen} = ${startLen} ${suitBadge(secretSuit)}</strong>!`
+        }
+      }
+    ]
+  };
+}
+
+function buildModeFreeze() {
+  let label, trump, leader, initHands;
+  if (app.realDealCursor < REAL_T24826_DEALS.length) {
+    const rd = REAL_T24826_DEALS[app.realDealCursor++];
+    label = rd.label;
+    trump = rd.trump;
+    leader = rd.leader;
+    initHands = parseDealStrings(rd.hands);
+  } else {
+    initHands = dealRandom52();
+    const bestSuit = SUITS.slice().sort((a, b) =>
+      (initHands.N[b].length + initHands.S[b].length) - (initHands.N[a].length + initHands.S[a].length)
+    )[0];
+    const nsMax = initHands.N[bestSuit].length + initHands.S[bestSuit].length;
+    trump = nsMax >= 8 ? bestSuit : "NT";
+    leader = "W";
+    label = trump === "NT" ? "Fresh 3NT Hand (Freeze-Frame)" : `Fresh 4${SUIT_NAME[trump]} Hand (Freeze-Frame)`;
+  }
+
+  const { tricks } = simulateTricks(initHands, trump, leader, 10);
+  const cpTricks = [4, 7, 10];
+  const checkpoints = cpTricks.map((atTrick, ci) => {
+    const st = stateAfter(initHands, tricks, atTrick);
+    // Pick a suit that has actually been played at least once!
+    const playedSuits = SUITS.filter(s => st.playedBySuit[s].length >= 4);
+    const focusSuit = (ci === 0 && trump !== "NT" && playedSuits.includes(trump))
+      ? trump
+      : (playedSuits[Math.floor(Math.random() * playedSuits.length)] || SUITS[0]);
+
+    const ewLeft = st.hands.E[focusSuit].length + st.hands.W[focusSuit].length;
+    const ewHonours = st.hands.E[focusSuit].concat(st.hands.W[focusSuit]).filter(r => HONOURS5.includes(r));
+
+    if (ci === 0) {
+      const maxNum = Math.max(7, ewLeft);
+      const numOpts = Array.from({ length: maxNum + 1 }, (_, i) => i);
+      return {
+        atTrick,
+        quiz: {
+          partA: {
+            type: "num",
+            prompt: `⏸️ FREEZE (Trick ${atTrick})! How many ${suitBadge(focusSuit)} do East + West STILL hold?`,
+            nums: numOpts,
+            answer: ewLeft
+          },
+          partB: null,
+          explain: `After Trick ${atTrick}, W holds ${st.hands.W[focusSuit].length} and E holds ${st.hands.E[focusSuit].length} ${suitBadge(focusSuit)} → <strong>${ewLeft} left</strong>.`
+        }
+      };
+    } else if (ci === 1) {
+      const nsRem = st.hands.S[focusSuit].map(r => ({ seat: "S", s: focusSuit, r }))
+        .concat(st.hands.N[focusSuit].map(r => ({ seat: "N", s: focusSuit, r })))
+        .sort((a, b) => rankIdx(a.r) - rankIdx(b.r));
+      if (nsRem.length) {
+        const tc = nsRem[0];
+        const ewRem = st.hands.E[focusSuit].concat(st.hands.W[focusSuit]);
+        const higher = ewRem.filter(r => rankIdx(r) < rankIdx(tc.r));
+        return {
+          atTrick,
+          highlightCard: tc,
+          highlightSuit: focusSuit,
+          quiz: {
+            partA: {
+              type: "choice",
+              prompt: `⏸️ FREEZE (Trick ${atTrick})! Is ${cardBadge(tc)} currently the HIGHEST remaining ${suitBadge(focusSuit)}?`,
+              options: [
+                { val: "yes", label: "✅ YES — Boss Card!" },
+                { val: "no", label: "❌ NO — Higher Card Out" }
+              ],
+              answer: higher.length === 0 ? "yes" : "no"
+            },
+            partB: null,
+            explain: higher.length === 0
+              ? `Yes! ${cardBadge(tc)} is the highest ${suitBadge(focusSuit)} left.`
+              : `No — EW still hold ${higher.map(r => cardBadge({s:focusSuit, r})).join(", ")} above ${cardBadge(tc)}.`
+          }
+        };
+      }
+    }
+    return {
+      atTrick,
+      highlightSuit: focusSuit,
+      quiz: {
+        partA: {
+          type: "multi",
+          prompt: `⏸️ FREEZE (Trick ${atTrick})! Tap EVERY ${suitBadge(focusSuit)} honour (A K Q J 10) that East/West STILL hold (or tap None):`,
+          options: ["A", "K", "Q", "J", "T", "NONE"],
+          answerSet: ewHonours.length ? ewHonours : ["NONE"]
+        },
+        partB: null,
+        explain: `Remaining EW ${suitBadge(focusSuit)} honours: <strong>${ewHonours.length ? ewHonours.map(fmtRank).join(", ") : "None"}</strong> (${ewLeft} total cards left in EW).`
+      }
+    };
+  });
+
+  return {
+    label,
+    trump,
+    initHands,
+    tricks,
+    highlightSuit: trump === "NT" ? null : trump,
+    highlightCard: null,
+    coachPrep: `Watch the full hand play live — it will <strong>FREEZE at Tricks 4, 7, and 10</strong> with rapid-fire card memory checks!`,
+    checkpoints
+  };
+}
+
+// ==================== ENGINE & RENDERING ====================
+
+function startNewDrill() {
+  clearTimeout(app.timer);
+  app.roundNum++;
+  app.trickCursor = 0;
+  app.playIdx = 0;
+  app.phase = "preplay";
+  app.pendingPlay = null;
+  app.nsTricks = 0;
+  app.ewTricks = 0;
+  app.revealedAll = false;
+  app.inQuiz = false;
+  app.quizAnswered = false;
+  app.paused = false;
+
+  let d;
+  if (app.mode === "trumps") d = buildModeTrumps();
+  else if (app.mode === "boss") d = buildModeBoss();
+  else if (app.mode === "voids") d = buildModeVoids();
+  else if (app.mode === "count13") d = buildModeCount13();
+  else d = buildModeFreeze();
+
+  d.curHands = cloneHands(d.initHands);
+  d.cpIdx = 0;
+  app.drill = d;
+
+  document.getElementById("tapePanel").className = "tape-panel";
+  document.getElementById("btnReplayTricks").style.display = "none";
+  document.getElementById("feedbackBox").className = "feedback";
+  clearArena("Study Dummy<br>Ready!");
+  renderHeaderAndHands();
+  renderCoachBar();
+  renderQuizWaiting();
+  updatePlayButtons();
+}
+
+function replaySameTricks() {
+  clearTimeout(app.timer);
+  const d = app.drill;
+  d.curHands = cloneHands(d.initHands);
+  d.cpIdx = 0;
+  app.trickCursor = 0;
+  app.playIdx = 0;
+  app.phase = "preplay";
+  app.pendingPlay = null;
+  app.nsTricks = 0;
+  app.ewTricks = 0;
+  app.revealedAll = false;
+  app.inQuiz = false;
+  app.quizAnswered = false;
+  app.paused = false;
+  document.getElementById("tapePanel").className = "tape-panel";
+  document.getElementById("feedbackBox").className = "feedback";
+  clearArena("Study Dummy<br>Ready!");
+  renderHeaderAndHands();
+  renderCoachBar();
+  renderQuizWaiting();
+  updatePlayButtons();
+}
+
+function startPlay() {
+  if (app.phase !== "preplay") return;
+  clearTimeout(app.timer);
+  app.phase = "dropping";
+  app.playIdx = 0;
+  app.paused = false;
+  renderQuizWaiting();
+  updatePlayButtons();
+  stepCardPlay();
+}
+
+function clearArena(msg) {
+  for (const s of CLOCKWISE) document.getElementById("slot" + s).innerHTML = "";
+  document.getElementById("slotC").innerHTML = msg || "";
+}
+
+function renderHandHTML(seat, label, handObj, isVisible) {
+  const totalCards = SUITS.reduce((acc, s) => acc + handObj[s].length, 0);
+  if (!isVisible) {
+    return `<div class="hand-card hidden-hand">
+      <div style="font-weight:700; color:#e5e7eb;">${label}</div>
+      <div class="card-back-count">${totalCards} cards</div>
+      <div style="margin-top:3px; font-size:0.74rem;">Hidden during play</div>
+    </div>`;
+  }
+  const d = app.drill;
+  const clsCard = seat === "S" ? "south-card" : (seat === "N" ? "north-card" : "");
+  const lines = SUITS.map(s => {
+    const isHlSuit = d.highlightSuit === s;
+    const cardsStr = handObj[s].length
+      ? handObj[s].map(r => {
+          const isPlayable = app.phase === "awaiting_card" && app.pendingPlay &&
+            app.pendingPlay.seat === seat && app.pendingPlay.s === s && app.pendingPlay.r === r;
+          if (isPlayable) {
+            return `<button type="button" class="card-playable" id="btnPlayCard" title="Click (or press Space) to play this card">${fmtRank(r)}</button>`;
+          }
+          const isHlCard = d.highlightCard && d.highlightCard.seat === seat && d.highlightCard.s === s && d.highlightCard.r === r && app.inQuiz;
+          return isHlCard ? `<span class="card-hl">${fmtRank(r)}</span>` : fmtRank(r);
+        }).join(" ")
+      : `<span style="opacity:0.4;">—</span>`;
+    return `<div class="suit-line ${isHlSuit ? "hl-suit" : ""} ${SUIT_CLS[s]}">${SVGS[s]} ${cardsStr}</div>`;
+  }).join("");
+  return `<div class="hand-card ${clsCard}">
+    <div class="hand-header"><span>${label}</span><span>${totalCards} cards</span></div>
+    ${lines}
+  </div>`;
+}
+
+function renderHeaderAndHands() {
+  const d = app.drill;
+  document.getElementById("roundLabel").textContent = `Drill #${app.roundNum}`;
+  document.getElementById("modeBadge").textContent = MODE_NAMES[app.mode];
+  document.getElementById("trickBadge").textContent = `Trick ${app.trickCursor} / ${d.tricks.length}`;
+  document.getElementById("contractTag").innerHTML = d.label;
+  document.getElementById("sweptCount").textContent = app.trickCursor;
+  document.getElementById("nsTricks").textContent = app.nsTricks;
+  document.getElementById("ewTricks").textContent = app.ewTricks;
+  document.getElementById("freezeBadge").style.display = (app.inQuiz && app.mode === "freeze") ? "inline-block" : "none";
+
+  // Standard Bridge Compass: N Top, S Bottom, W Left, E Right
+  document.getElementById("seatN").innerHTML = renderHandHTML("N", "NORTH (Dummy)", d.curHands.N, true);
+  document.getElementById("seatS").innerHTML = renderHandHTML("S", "SOUTH (You)", d.curHands.S, true);
+  document.getElementById("seatE").innerHTML = renderHandHTML("E", "EAST", d.curHands.E, app.revealedAll);
+  document.getElementById("seatW").innerHTML = renderHandHTML("W", "WEST", d.curHands.W, app.revealedAll);
+
+  const playBtn = document.getElementById("btnPlayCard");
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      if (app.phase === "awaiting_card") commitCurrentPlay();
+    });
+  }
+}
+
+function renderCoachBar(liveMsg = null, cls = "") {
+  const bar = document.getElementById("coachBar");
+  const d = app.drill;
+  if (!app.coach) {
+    bar.className = "coach-bar";
+    bar.innerHTML = `<div class="coach-title">Exam Mode (Coach Assist OFF)</div><div>Study Dummy &amp; South, lock in your starting count, then press <strong>Start Play</strong>!</div>`;
+    return;
+  }
+  if (liveMsg) {
+    bar.className = "coach-bar " + cls;
+    bar.innerHTML = liveMsg;
+    return;
+  }
+  bar.className = "coach-bar";
+  bar.innerHTML = `<div class="coach-title">🧠 Mental Counting Habit</div><div>${d.coachPrep}</div>`;
+}
+
+function renderQuizWaiting() {
+  const statusEl = document.getElementById("quizStatus");
+  const box = document.getElementById("quizBox");
+  const d = app.drill;
+  const cp = d.checkpoints[d.cpIdx];
+  const atCheckpoint = !!(cp && app.trickCursor === cp.atTrick);
+
+  if (app.phase === "preplay") {
+    statusEl.textContent = "Study Dummy first!";
+    box.innerHTML = `<div class="quiz-waiting">
+      <div style="font-size:1.5rem; margin-bottom:6px;">🧘</div>
+      <div><strong>Take a moment to study North &amp; South first!</strong></div>
+      <div style="margin-top:5px; font-size:0.84rem;">Lock in your starting count before Trick 1 begins — cards will play clockwise one by one.</div>
+      <div style="margin-top:14px;">
+        <button class="btn primary" id="btnStartPlayBox" style="padding:9px 18px; font-size:0.95rem;">▶ Start Play (Space)</button>
+      </div>
+    </div>`;
+    document.getElementById("btnStartPlayBox").addEventListener("click", startPlay);
+    return;
+  }
+
+  if (app.phase === "awaiting_card" && app.pendingPlay) {
+    const who = app.pendingPlay.seat === "S" ? "South (You)" : "North (Dummy)";
+    statusEl.textContent = `Your turn — ${who}`;
+    box.innerHTML = `<div class="quiz-waiting">
+      <div style="font-size:1.5rem; margin-bottom:6px;">👆</div>
+      <div><strong>Active Play: Click the glowing ${cardBadge(app.pendingPlay)} in ${who}</strong></div>
+      <div style="margin-top:5px; font-size:0.83rem;">(Or press <code>Space</code> to play it and continue clockwise.)</div>
+    </div>`;
+    return;
+  }
+
+  if (app.phase === "holding" && app.paceKey === "manual") {
+    statusEl.textContent = atCheckpoint ? "Ready to answer!" : "Click Next Trick (or Space)";
+    const lbl = atCheckpoint ? "Sweep & Answer → (Space)" : "Next Trick → (Space)";
+    box.innerHTML = `<div class="quiz-waiting">
+      <div style="font-size:1.5rem; margin-bottom:6px;">✋</div>
+      <div><strong>Trick ${app.trickCursor} Complete — Update Your Count!</strong></div>
+      <div style="margin-top:5px; font-size:0.83rem;">Take as long as you need, then sweep this trick away.</div>
+      <div style="margin-top:14px;">
+        <button class="btn primary" id="btnManualAdvanceBox" style="padding:8px 16px;">${lbl}</button>
+      </div>
+    </div>`;
+    document.getElementById("btnManualAdvanceBox").addEventListener("click", finishTrickHold);
+    return;
+  }
+
+  statusEl.textContent = "Watching clockwise play…";
+  box.innerHTML = `<div class="quiz-waiting">
+    <div style="font-size:1.5rem; margin-bottom:6px;">👀</div>
+    <div><strong>Watch the cards land clockwise in the center!</strong></div>
+    <div style="margin-top:4px; font-size:0.83rem;">Once the tricks sweep away, your memory check will appear right here.</div>
+  </div>`;
+}
+
+function updatePlayButtons() {
+  const btnPause = document.getElementById("btnPausePlay");
+  const btnStep = document.getElementById("btnStepTrick");
+  const d = app.drill;
+  const cp = d && d.checkpoints[d.cpIdx];
+  const atCheckpoint = !!(cp && app.trickCursor === cp.atTrick);
+
+  if (app.phase === "preplay") {
+    btnPause.disabled = true;
+    btnPause.textContent = "⏸ Pause";
+    btnStep.style.display = "inline-block";
+    btnStep.disabled = false;
+    btnStep.textContent = "▶ Start Play (Space)";
+  } else if (app.phase === "quiz") {
+    btnPause.disabled = true;
+    btnStep.style.display = "none";
+  } else if (app.phase === "awaiting_card") {
+    btnPause.disabled = true;
+    btnStep.style.display = "inline-block";
+    btnStep.disabled = false;
+    btnStep.textContent = "Play Highlighted Card (Space)";
+  } else if (app.paceKey === "manual") {
+    btnPause.disabled = true;
+    btnStep.style.display = "inline-block";
+    btnStep.disabled = app.phase !== "holding";
+    btnStep.textContent = atCheckpoint ? "Sweep & Answer → (Space)" : "Next Trick → (Space)";
+  } else {
+    btnPause.disabled = false;
+    btnPause.textContent = app.paused ? "▶ Resume" : "⏸ Pause";
+    btnStep.style.display = "none";
+  }
+}
+
+function stepCardPlay() {
+  if (app.paused || app.phase === "quiz" || app.phase === "preplay") return;
+  const d = app.drill;
+  if (app.trickCursor >= d.tricks.length) return;
+  const tr = d.tricks[app.trickCursor];
+
+  if (app.playIdx === 0) {
+    clearArena(`Trick ${tr.num}<br>${SVGS[tr.ledSuit]}`);
+  }
+
+  const p = tr.plays[app.playIdx];
+  if (app.activePlay && (p.seat === "S" || p.seat === "N")) {
+    app.phase = "awaiting_card";
+    app.pendingPlay = p;
+    document.getElementById("slotC").innerHTML = `Trick ${tr.num}<br>Play ${p.seat === "S" ? "South" : "Dummy"}`;
+    renderHeaderAndHands();
+    renderQuizWaiting();
+    updatePlayButtons();
+    return;
+  }
+
+  commitCurrentPlay();
+}
+
+function commitCurrentPlay() {
+  const d = app.drill;
+  const tr = d.tricks[app.trickCursor];
+  const p = tr.plays[app.playIdx];
+  app.pendingPlay = null;
+  app.phase = "dropping";
+
+  // Remove card from seat's hand and drop onto table clockwise
+  const arr = d.curHands[p.seat][p.s];
+  const idx = arr.indexOf(p.r);
+  if (idx >= 0) arr.splice(idx, 1);
+
+  const isVoid = p.showedOut;
+  const tileCls = `play-tile ${SUIT_CLS[p.s]} ${isVoid && app.coach ? "tile-void" : ""}`;
+  document.getElementById("slot" + p.seat).innerHTML = `<div class="${tileCls}">
+    <span class="pt-rank">${fmtRank(p.r)}</span>
+    <span class="pt-suit">${SVGS[p.s]}</span>
+  </div>`;
+
+  if (app.coach && isVoid && (p.seat === "E" || p.seat === "W")) {
+    renderCoachBar(`<div class="coach-title">🚨 VOID ALARM BELL!</div><div><strong>${SEAT_NAME[p.seat]}</strong> just showed out of ${suitBadge(tr.ledSuit)} (discarded ${suitBadge(p.s)})!</div>`, "alert-void");
+  }
+
+  app.playIdx++;
+  const preset = PACE_PRESETS[app.paceKey];
+
+  if (app.playIdx < 4) {
+    document.getElementById("slotC").innerHTML = `Trick ${tr.num}<br>${SVGS[tr.ledSuit]}`;
+    renderHeaderAndHands();
+    renderQuizWaiting();
+    updatePlayButtons();
+    app.timer = setTimeout(() => stepCardPlay(), preset.cardMs);
+    return;
+  }
+
+  // All 4 cards of this trick have now landed!
+  const winTile = document.querySelector(`#slot${tr.winner} .play-tile`);
+  if (winTile) winTile.classList.add("tile-win");
+  document.getElementById("slotC").innerHTML = `Trick ${tr.num}<br>Won: ${tr.winner}`;
+
+  app.trickCursor++;
+  app.playIdx = 0;
+  if (tr.winner === "N" || tr.winner === "S") app.nsTricks++;
+  else app.ewTricks++;
+  app.phase = "holding";
+  renderHeaderAndHands();
+
+  // Live coach assist cue if no defender void alert already fired on this trick
+  const hadDefVoid = tr.plays.some(pl => pl.showedOut && (pl.seat === "E" || pl.seat === "W"));
+  if (app.coach && !hadDefVoid) {
+    if (app.mode === "count13" && d.targetDef) {
+      const st = stateAfter(d.initHands, d.tricks, app.trickCursor);
+      const tally = d.knownSuits.map(s => {
+        const cnt = st.playedBySeatSuit[d.targetDef][s];
+        const done = !!st.voidSeen[d.targetDef][s];
+        return `${suitBadge(s)}: <strong>${cnt}${done ? " ✓" : ""}</strong>`;
+      }).join(" &nbsp;·&nbsp; ");
+      renderCoachBar(`<div class="coach-title">🧩 Live Count for ${SEAT_NAME[d.targetDef]}</div><div>${tally}</div>`);
+    } else if (app.mode === "trumps" && tr.ledSuit === d.trump) {
+      const st = stateAfter(d.initHands, d.tricks, app.trickCursor);
+      const left = st.hands.E[d.trump].length + st.hands.W[d.trump].length;
+      renderCoachBar(`<div class="coach-title">🔢 Live Trump Countdown</div><div>Keep subtracting from 13! (Only <strong>${left}</strong> opponent ${suitBadge(d.trump)} left after Trick ${tr.num}!)</div>`);
+    }
+  }
+
+  renderQuizWaiting();
+  updatePlayButtons();
+
+  if (app.paceKey !== "manual") {
+    app.timer = setTimeout(() => finishTrickHold(), preset.holdMs);
+  }
+}
+
+function finishTrickHold() {
+  clearTimeout(app.timer);
+  if (app.paused || app.phase !== "holding") return;
+  const d = app.drill;
+  const cp = d.checkpoints[d.cpIdx];
+
+  if (cp && app.trickCursor === cp.atTrick) {
+    clearArena("Tricks<br>Swept");
+    enterQuiz(cp);
+    return;
+  }
+
+  clearArena("Swept…");
+  app.phase = "dropping";
+  app.playIdx = 0;
+  renderQuizWaiting();
+  updatePlayButtons();
+
+  const preset = PACE_PRESETS[app.paceKey];
+  if (app.paceKey === "manual") {
+    stepCardPlay();
+  } else {
+    app.timer = setTimeout(() => stepCardPlay(), preset.gapMs);
+  }
+}
+
+function enterQuiz(cp) {
+  app.phase = "quiz";
+  app.inQuiz = true;
+  app.quizAnswered = false;
+  app.curQuiz = cp.quiz;
+  app.selA = null;
+  app.selB = null;
+  app.selMulti = new Set();
+
+  if (cp.highlightSuit) app.drill.highlightSuit = cp.highlightSuit;
+  if (cp.highlightCard) app.drill.highlightCard = cp.highlightCard;
+
+  renderHeaderAndHands();
+  updatePlayButtons();
+  document.getElementById("quizStatus").textContent = "Answer from memory!";
+  renderCoachBar(`<div class="coach-title">⏸️ Trick Swept — Test Your Memory!</div><div>Answer below without peeking. Full trick tape unlocks right after you submit!</div>`, "ready-quiz");
+  renderQuizUI();
+}
+
+function renderPartHTML(part, partKey) {
+  if (!part) return "";
+  let btns = "";
+  if (part.type === "num") {
+    const sel = partKey === "A" ? app.selA : app.selB;
+    btns = part.nums.map(n => {
+      let cls = "ans-btn";
+      if (sel === n) cls += " selected";
+      if (app.quizAnswered) {
+        if (n === part.answer) cls += " grade-ok";
+        else if (sel === n && n !== part.answer) cls += " grade-bad";
+      }
+      return `<button class="${cls}" data-pk="${partKey}" data-val="${n}" ${app.quizAnswered ? "disabled" : ""}>${n}</button>`;
+    }).join("");
+  } else if (part.type === "choice") {
+    const sel = partKey === "A" ? app.selA : app.selB;
+    btns = part.options.map(o => {
+      let cls = "ans-btn";
+      if (sel === o.val) cls += " selected";
+      if (app.quizAnswered) {
+        if (o.val === part.answer) cls += " grade-ok";
+        else if (sel === o.val && o.val !== part.answer) cls += " grade-bad";
+      }
+      return `<button class="${cls}" data-pk="${partKey}" data-val="${o.val}" ${app.quizAnswered ? "disabled" : ""}>${o.label}</button>`;
+    }).join("");
+  } else if (part.type === "multi") {
+    btns = part.options.map(opt => {
+      const isSel = app.selMulti.has(opt);
+      const isAns = part.answerSet.includes(opt);
+      let cls = "ans-btn";
+      if (isSel) cls += " selected";
+      if (app.quizAnswered) {
+        if (isAns) cls += " grade-ok";
+        else if (isSel && !isAns) cls += " grade-bad";
+      }
+      const lbl = opt === "NONE" ? "None" : fmtRank(opt);
+      return `<button class="${cls}" data-pk="MULTI" data-val="${opt}" ${app.quizAnswered ? "disabled" : ""}>${lbl}</button>`;
+    }).join("");
+  }
+  return `<div class="q-part">
+    <div class="q-prompt">${part.prompt}</div>
+    <div class="pill-grid">${btns}</div>
+  </div>`;
+}
+
+function isQuizReady() {
+  const q = app.curQuiz;
+  const aReady = !q.partA || (q.partA.type === "multi" ? app.selMulti.size > 0 : app.selA !== null);
+  const bReady = !q.partB || (q.partB.type === "multi" ? app.selMulti.size > 0 : app.selB !== null);
+  return aReady && bReady;
+}
+
+function renderQuizUI() {
+  const q = app.curQuiz;
+  const box = document.getElementById("quizBox");
+  const html = renderPartHTML(q.partA, "A") + renderPartHTML(q.partB, "B") +
+    (!app.quizAnswered
+      ? `<div style="margin-top:10px;"><button class="btn primary" id="btnSubmitQuiz" ${isQuizReady() ? "" : "disabled"}>Check Answer (Enter)</button></div>`
+      : "");
+  box.innerHTML = html;
+
+  box.querySelectorAll(".ans-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (app.quizAnswered) return;
+      const pk = btn.dataset.pk;
+      const raw = btn.dataset.val;
+      if (pk === "MULTI") {
+        if (raw === "NONE") {
+          app.selMulti.clear();
+          app.selMulti.add("NONE");
+        } else {
+          app.selMulti.delete("NONE");
+          if (app.selMulti.has(raw)) app.selMulti.delete(raw);
+          else app.selMulti.add(raw);
+        }
+      } else if (pk === "A") {
+        app.selA = q.partA.type === "num" ? parseInt(raw, 10) : raw;
+      } else {
+        app.selB = q.partB.type === "num" ? parseInt(raw, 10) : raw;
+      }
+      renderQuizUI();
+    });
+  });
+
+  const sub = document.getElementById("btnSubmitQuiz");
+  if (sub) sub.addEventListener("click", submitQuiz);
+}
+
+function gradePart(part, partKey) {
+  if (!part) return true;
+  if (part.type === "multi") {
+    const sel = Array.from(app.selMulti).sort().join(",");
+    const ans = part.answerSet.slice().sort().join(",");
+    return sel === ans;
+  }
+  const val = partKey === "A" ? app.selA : app.selB;
+  return val === part.answer;
+}
+
+function submitQuiz() {
+  if (app.quizAnswered || !isQuizReady()) return;
+  app.quizAnswered = true;
+  const q = app.curQuiz;
+  const okA = gradePart(q.partA, "A");
+  const okB = gradePart(q.partB, "B");
+  const bothOk = okA && okB;
+  const hasTwo = !!(q.partA && q.partB);
+
+  app.stats.total++;
+  if (bothOk) {
+    app.stats.correct++;
+    app.stats.streak++;
+    if (app.stats.streak > app.stats.best) app.stats.best = app.stats.streak;
+  } else {
+    app.stats.streak = 0;
+  }
+  saveStats();
+
+  const d = app.drill;
+  const hasMoreCheckpoints = d.cpIdx + 1 < d.checkpoints.length;
+  if (!hasMoreCheckpoints) {
+    app.revealedAll = true;
+    document.getElementById("btnReplayTricks").style.display = "inline-block";
+  }
+
+  renderHeaderAndHands();
+  renderQuizUI();
+  renderTrickTape();
+
+  const fb = document.getElementById("feedbackBox");
+  const fbCls = bothOk ? "ok" : (hasTwo && (okA || okB) ? "partial" : "err");
+  const title = bothOk
+    ? "✅ Sharp Memory! 100% Correct!"
+    : (hasTwo && (okA || okB) ? "🟡 Half Right — Check the Highlighted Answer!" : "❌ Missed — Review the Trick Tape Below!");
+
+  const nextAction = hasMoreCheckpoints
+    ? `<button class="btn primary" id="btnResumeFreeze">▶ Resume Hand to Next Freeze (Space)</button>`
+    : `<button class="btn primary" id="btnNextAfterQuiz">Next Hand → (Space)</button>
+       <button class="btn" id="btnReplayAfterQuiz">↺ Watch Same Hand Again</button>`;
+
+  fb.className = `feedback show ${fbCls}`;
+  fb.innerHTML = `<h3>${title}</h3><div>${q.explain}</div><div class="feedback-actions">${nextAction}</div>`;
+
+  if (hasMoreCheckpoints) {
+    document.getElementById("btnResumeFreeze").addEventListener("click", resumeFreezeHand);
+  } else {
+    document.getElementById("btnNextAfterQuiz").addEventListener("click", startNewDrill);
+    document.getElementById("btnReplayAfterQuiz").addEventListener("click", replaySameTricks);
+  }
+}
+
+function resumeFreezeHand() {
+  clearTimeout(app.timer);
+  const d = app.drill;
+  d.cpIdx++;
+  d.highlightCard = null;
+  app.inQuiz = false;
+  app.quizAnswered = false;
+  app.phase = "dropping";
+  app.playIdx = 0;
+  app.paused = false;
+  document.getElementById("feedbackBox").className = "feedback";
+  document.getElementById("tapePanel").className = "tape-panel";
+  renderHeaderAndHands();
+  renderCoachBar();
+  renderQuizWaiting();
+  updatePlayButtons();
+  app.timer = setTimeout(() => stepCardPlay(), 350);
+}
+
+function renderTrickTape() {
+  const d = app.drill;
+  const panel = document.getElementById("tapePanel");
+  const grid = document.getElementById("tapeGrid");
+  panel.className = "tape-panel show";
+  document.getElementById("tapeNote").textContent = `Showing Tricks 1–${app.trickCursor} (red border = show-out / discard)`;
+
+  grid.innerHTML = d.tricks.slice(0, app.trickCursor).map(tr => {
+    const anyVoid = tr.plays.some(p => p.showedOut && (p.seat === "E" || p.seat === "W"));
+    const cardsLine = tr.plays.map(p => {
+      const winMark = p.seat === tr.winner ? "*" : "";
+      return `<span><strong>${p.seat}:</strong>${cardBadge(p)}${winMark}</span>`;
+    }).join(" ");
+    return `<div class="tape-item ${anyVoid ? "tape-void" : ""}">
+      <div class="tape-head"><span>Trick ${tr.num} (Lead: ${tr.leader})</span><span>Won: ${tr.winner}</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">${cardsLine}</div>
+    </div>`;
+  }).join("");
+}
+
+// ==================== CONTROLS ====================
+document.querySelectorAll("#modeGroup .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.mode = btn.dataset.mode;
+    startNewDrill();
+  });
+});
+
+document.getElementById("selPace").addEventListener("change", e => {
+  app.paceKey = e.target.value;
+  if (app.phase === "preplay" || app.phase === "quiz" || app.phase === "awaiting_card") {
+    updatePlayButtons();
+    if (app.phase !== "quiz") renderQuizWaiting();
+    return;
+  }
+  clearTimeout(app.timer);
+  app.paused = false;
+  updatePlayButtons();
+  renderQuizWaiting();
+  if (app.phase === "holding") {
+    if (app.paceKey !== "manual") {
+      app.timer = setTimeout(() => finishTrickHold(), 900);
+    }
+  } else if (app.phase === "dropping") {
+    app.timer = setTimeout(() => stepCardPlay(), 300);
+  }
+});
+
+document.getElementById("chkActivePlay").addEventListener("change", e => {
+  app.activePlay = e.target.checked;
+  if (!app.activePlay && app.phase === "awaiting_card") {
+    commitCurrentPlay();
+  }
+});
+
+document.getElementById("chkCoach").addEventListener("change", e => {
+  app.coach = e.target.checked;
+  renderCoachBar();
+});
+
+document.getElementById("btnPausePlay").addEventListener("click", () => {
+  if (app.phase === "quiz" || app.phase === "preplay" || app.phase === "awaiting_card" || app.paceKey === "manual") return;
+  app.paused = !app.paused;
+  updatePlayButtons();
+  if (!app.paused) {
+    if (app.phase === "holding") {
+      app.timer = setTimeout(() => finishTrickHold(), 650);
+    } else if (app.phase === "dropping") {
+      app.timer = setTimeout(() => stepCardPlay(), 300);
+    }
+  } else {
+    clearTimeout(app.timer);
+  }
+});
+
+document.getElementById("btnStepTrick").addEventListener("click", () => {
+  if (app.phase === "preplay") startPlay();
+  else if (app.phase === "awaiting_card") commitCurrentPlay();
+  else if (app.phase === "holding" && app.paceKey === "manual") finishTrickHold();
+});
+
+document.getElementById("btnNewDrill").addEventListener("click", startNewDrill);
+document.getElementById("btnReplayTricks").addEventListener("click", replaySameTricks);
+document.getElementById("btnResetStats").addEventListener("click", () => {
+  app.stats = { correct: 0, total: 0, streak: 0, best: 0 };
+  saveStats();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === " ") {
+    e.preventDefault();
+    if (app.phase === "preplay") {
+      startPlay();
+    } else if (app.phase === "awaiting_card") {
+      commitCurrentPlay();
+    } else if (app.phase === "holding" && app.paceKey === "manual") {
+      finishTrickHold();
+    } else if (app.phase === "quiz" && app.quizAnswered) {
+      const hasMore = app.drill.cpIdx + 1 < app.drill.checkpoints.length;
+      if (hasMore) resumeFreezeHand();
+      else startNewDrill();
+    }
+  } else if (e.key === "Enter" && app.phase === "quiz" && !app.quizAnswered && isQuizReady()) {
+    e.preventDefault();
+    submitQuiz();
+  }
+});
+
+// Boot
+loadStats();
+startNewDrill();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

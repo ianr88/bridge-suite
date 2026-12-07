@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYC Opening Lead Studio (4-Colour)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 44px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1060px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.96em; height: 1.02em; vertical-align: -0.14em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  .suit-inline { display: inline-flex; align-items: center; gap: 1px; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 {
+    margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 6px; color: #ffffff;
+  }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px;
+    background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+  .stat-pill.missed-pill.has-missed {
+    border-color: #ef4444; background: #2a0e12; color: #fca5a5;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn.danger { background: #b91c1c; color: #ffffff; border-color: #ef4444; }
+  button.btn.danger:hover:not(:disabled) { background: #991b1b; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 6px 9px; font-size: 0.84rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+  select.mode-select:focus { outline: none; border-color: #60a5fa; }
+
+  /* Progress Strip */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #e5e7eb;
+  }
+  .progress-track { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3b82f6; width: 0%; transition: width 0.2s; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 700;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+  }
+  .badge-topic { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-mp { background: #161b22; border-color: #4b5563; color: #d1d5db; }
+  .badge-contract { background: #1e1b4b; border-color: #6366f1; color: #e0e7ff; font-size: 0.82rem; padding: 3px 11px; }
+  .badge-vul-none { background: #111827; border-color: #4b5563; color: #9ca3af; }
+  .badge-vul-ns { background: #261a07; border-color: #f59e0b; color: #fcd34d; }
+  .badge-vul-ew { background: #2a0e12; border-color: #ef4444; color: #fca5a5; }
+  .badge-vul-both { background: #3b0a12; border-color: #f87171; color: #fecaca; }
+
+  .q-nav-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .q-dot {
+    width: 28px; height: 26px; border-radius: 6px; border: 1px solid #374151; background: #11161f;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer; color: #d1d5db;
+  }
+  .q-dot.dot-cur { border: 2px solid #60a5fa; color: #60a5fa; font-weight: 900; }
+  .q-dot.dot-ans { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .q-dot.dot-ok  { background: #072414; border-color: #22c55e; color: #4ade80; }
+  .q-dot.dot-part { background: #261a07; border-color: #f59e0b; color: #fcd34d; }
+  .q-dot.dot-err { background: #2a0e12; border-color: #ef4444; color: #f87171; }
+
+  /* Main Studio Card */
+  .studio-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 16px 18px; background: #0d1117;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+  .deal-meta-strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #161b22;
+    margin-bottom: 14px;
+  }
+  .deal-meta-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .deal-title { font-weight: 700; font-size: 0.94rem; color: #ffffff; }
+  .step-label {
+    font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; margin: 0 0 7px 0;
+  }
+
+  /* Upper Grid: Auction Box + Mini Felt Arena */
+  .table-top-grid {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; margin-bottom: 16px;
+  }
+  @media (max-width: 780px) {
+    .table-top-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 4-Column Auction Box */
+  .auction-panel {
+    border: 1px solid #2d333b; border-radius: 8px; background: #080b10; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .auction-header-row {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  table.auction-table {
+    width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: center;
+  }
+  table.auction-table th {
+    padding: 6px 4px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.03em; border-bottom: 1.5px solid #2d333b; color: #9ca3af; background: #161b22;
+  }
+  table.auction-table th.col-declarer {
+    background: #271b07; color: #fcd34d; border-bottom-color: #d97706;
+  }
+  table.auction-table th.col-you {
+    background: #0f1d36; color: #93c5fd; border-bottom-color: #3b82f6;
+  }
+  table.auction-table td {
+    padding: 6px 4px; border-bottom: 1px solid #1c222b; font-weight: 700; color: #f3f4f6;
+  }
+  table.auction-table td.col-declarer { background: rgba(217, 119, 6, 0.07); }
+  table.auction-table td.col-you { background: rgba(59, 130, 246, 0.08); }
+  .call-pass { color: #6b7280; font-weight: 500; font-size: 0.85rem; }
+  .call-dbl { color: #f87171; font-weight: 900; }
+  .call-rdbl { color: #60a5fa; font-weight: 900; }
+  .call-alert { color: #fbbf24; font-size: 0.78em; vertical-align: super; margin-left: 1px; }
+  .auction-notes {
+    margin-top: 9px; padding-top: 7px; border-top: 1px dashed #2d333b;
+    font-size: 0.78rem; color: #9ca3af;
+  }
+  .auction-notes strong { color: #fbbf24; }
+
+  /* Mini Felt Arena */
+  .felt-arena {
+    border: 1.5px solid #1e4635; border-radius: 10px;
+    background: radial-gradient(circle at center, #0e3324 0%, #071e15 72%, #04130d 100%);
+    padding: 12px; display: grid;
+    grid-template-areas:
+      ". north ."
+      "west center east"
+      ". south .";
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: center; justify-items: center; gap: 8px;
+    min-height: 222px; position: relative;
+  }
+  .seat-box {
+    background: rgba(13, 17, 23, 0.88); border: 1px solid #2d333b; border-radius: 7px;
+    padding: 5px 10px; text-align: center; min-width: 96px;
+  }
+  .seat-north { grid-area: north; }
+  .seat-west  { grid-area: west; border-color: #d97706; background: rgba(39, 27, 7, 0.88); }
+  .seat-east  { grid-area: east; }
+  .seat-south { grid-area: south; border-color: #3b82f6; background: rgba(15, 29, 54, 0.9); }
+  .seat-dir { font-size: 0.78rem; font-weight: 800; color: #ffffff; letter-spacing: 0.02em; }
+  .seat-role { font-size: 0.7rem; color: #9ca3af; font-weight: 600; }
+  .seat-west .seat-role { color: #fcd34d; }
+  .seat-south .seat-role { color: #93c5fd; }
+
+  .lead-slot-wrap {
+    grid-area: center; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .lead-slot {
+    width: 78px; height: 106px; border-radius: 9px; border: 2px dashed #2e6b50;
+    background: rgba(0, 0, 0, 0.28); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    color: #6ee7b7; font-size: 0.72rem; font-weight: 700; padding: 6px;
+    transition: all 0.16s ease;
+  }
+  .lead-slot.filled {
+    border: 2.5px solid #3b82f6; background: #ffffff; color: #111827; padding: 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    animation: cardDrop 0.18s ease-out;
+  }
+  .lead-slot.filled.slot-ok { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 0 18px rgba(34, 197, 94, 0.4); }
+  .lead-slot.filled.slot-part { border-color: #d97706; background: #fffbeb; box-shadow: 0 0 18px rgba(245, 158, 11, 0.38); }
+  .lead-slot.filled.slot-err { border-color: #dc2626; background: #fef2f2; box-shadow: 0 0 18px rgba(239, 68, 68, 0.4); }
+  .lead-slot.filled .suit-s, .play-card .suit-s, .play-card.suit-s { color: #000000; }
+  .lead-slot.filled .suit-h, .play-card .suit-h, .play-card.suit-h { color: #dc2626; }
+  .lead-slot.filled .suit-d, .play-card .suit-d, .play-card.suit-d { color: #0b28e2; }
+  .lead-slot.filled .suit-c, .play-card .suit-c, .play-card.suit-c { color: #16a34a; }
+  .lead-slot.filled svg path[fill="#f8fafc"], .play-card svg path[fill="#f8fafc"] { fill: #000000; }
+  .lead-slot.filled svg path[fill="#f87171"], .play-card svg path[fill="#f87171"] { fill: #dc2626; }
+  .lead-slot.filled svg path[fill="#60a5fa"], .play-card svg path[fill="#60a5fa"] { fill: #0b28e2; }
+  .lead-slot.filled svg path[fill="#4ade80"], .play-card svg path[fill="#4ade80"] { fill: #16a34a; }
+  @keyframes cardDrop {
+    from { transform: translateY(14px) scale(0.9); opacity: 0.4; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .felt-card-inner {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+  }
+  .felt-card-rank { font-size: 1.65rem; font-weight: 900; line-height: 1; }
+  .felt-card-pip .suit-icon { width: 1.75rem; height: 1.85rem; }
+  .lead-slot-caption {
+    font-size: 0.7rem; font-weight: 700; color: #a7f3d0; letter-spacing: 0.03em; text-transform: uppercase;
+  }
+
+  /* Interactive 13-Card Hand */
+  .hand-section {
+    border: 1px solid #2d333b; border-radius: 8px; background: #080b10; padding: 12px 14px;
+  }
+  .hand-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hand-suits-grid {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start;
+  }
+  .suit-group {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 10px; border: 1px solid #1f2630; border-radius: 8px; background: #0d1117;
+  }
+  .suit-group-head {
+    display: flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 800;
+    color: #9ca3af; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .cards-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .play-card {
+    width: 52px; height: 74px; border-radius: 7px; border: 1.5px solid #cbd5e1;
+    background: #ffffff; color: #111827; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; padding: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s, border-color 0.12s, background 0.12s, box-shadow 0.12s;
+    position: relative;
+  }
+  .play-card:hover:not(:disabled) {
+    transform: translateY(-5px); background: #f8fafc; border-color: #3b82f6;
+    box-shadow: 0 6px 14px rgba(59, 130, 246, 0.38);
+  }
+  .play-card:disabled { cursor: default; }
+  .play-card .c-rank { font-size: 1.15rem; font-weight: 900; line-height: 1; }
+  .play-card .c-pip .suit-icon { width: 1.25rem; height: 1.32rem; }
+  .play-card.card-selected {
+    border: 2.5px solid #2563eb; background: #eff6ff; transform: translateY(-4px);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+  }
+  .play-card.card-best {
+    border: 2.5px solid #16a34a !important; background: #dcfce7 !important;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+  }
+  .play-card.card-part {
+    border: 2.5px solid #d97706 !important; background: #fef3c7 !important;
+  }
+  .play-card.card-miss {
+    border: 2.5px solid #dc2626 !important; background: #fee2e2 !important;
+  }
+  .play-card .card-tag {
+    position: absolute; top: -8px; right: -5px; font-size: 0.6rem; font-weight: 900;
+    padding: 1px 4px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.02em;
+  }
+  .tag-best-pill { background: #16a34a; color: #ffffff; }
+  .tag-you-pill  { background: #2563eb; color: #ffffff; }
+  .tag-miss-pill { background: #dc2626; color: #ffffff; }
+  .tag-part-pill { background: #d97706; color: #ffffff; }
+
+  /* Coaching Feedback Box */
+  .feedback {
+    margin-top: 14px; border-radius: 8px; padding: 13px 15px; font-size: 0.91rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.partial { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .fb-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .fb-title { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rule-tag-pill {
+    display: inline-block; font-size: 0.76rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff;
+  }
+  .fb-compare {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 9px;
+  }
+  .card-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px;
+    background: #11161f; border: 1px solid #374151; font-weight: 800; font-size: 0.9rem; color: #f3f4f6;
+  }
+  .rule11-box {
+    margin-top: 10px; padding: 9px 12px; border-radius: 7px;
+    background: rgba(15, 29, 54, 0.85); border: 1px solid #3b82f6; color: #dbeafe; font-size: 0.86rem;
+  }
+  .rule11-box strong { color: #93c5fd; }
+
+  .action-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #2d333b;
+  }
+
+  /* Report Card */
+  .report-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 20px; background: #0d1117; color: #f3f4f6;
+    display: none;
+  }
+  .report-card.show { display: block; }
+  .score-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    padding-bottom: 14px; border-bottom: 2px solid #2d333b; margin-bottom: 14px;
+  }
+  .grade-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: 4px solid #4b5563;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.55rem; line-height: 1;
+  }
+  .grade-pass { border-color: #22c55e; color: #4ade80; background: #072414; }
+  .grade-mid  { border-color: #f59e0b; color: #fcd34d; background: #261a07; }
+  .grade-low  { border-color: #ef4444; color: #f87171; background: #2a0e12; }
+
+  .topic-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tbar-card {
+    border: 1px solid #2d333b; border-radius: 7px; padding: 9px 11px; background: #161b22;
+    color: #e5e7eb; font-size: 0.84rem;
+  }
+  .tbar-track { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .tbar-fill { height: 100%; background: #22c55e; }
+
+  .review-wrap { overflow-x: auto; }
+  table.review-table {
+    width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; color: #e5e7eb;
+  }
+  table.review-table th, table.review-table td {
+    border: 1px solid #2d333b; padding: 7px 8px; text-align: left; vertical-align: middle;
+  }
+  table.review-table th { background: #161b22; font-weight: 700; color: #ffffff; }
+  .tag-ok { color: #4ade80; font-weight: 800; }
+  .tag-part { color: #fcd34d; font-weight: 800; }
+  .tag-err { color: #f87171; font-weight: 800; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+
+  @media (max-width: 480px) {
+    .felt-arena { padding: 8px 6px !important; gap: 5px !important; min-height: 196px !important; }
+    .seat-box { min-width: 70px !important; padding: 4px 6px !important; }
+    .seat-dir { font-size: 0.72rem !important; }
+    .seat-role { font-size: 0.64rem !important; }
+    .lead-slot { width: 66px !important; height: 92px !important; }
+    .play-card { width: 46px !important; height: 66px !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      SAYC Opening Lead Studio (4-Colour)
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Best Score: <strong id="statBest">&mdash;</strong></span>
+      <span class="stat-pill">Live Score: <strong id="statLive">0.0 / 0</strong></span>
+      <span class="stat-pill missed-pill" id="statMissedPill">Missed: <strong id="statMissed">0</strong></span>
+      <button class="btn danger" id="btnDrillMissed" disabled>Drill Missed Only</button>
+      <button class="btn" id="btnNewSession">New Session</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="study">Study Mode (Instant Feedback)</button>
+      <button class="btn" data-mode="quiz">Quiz Mode (Score at End)</button>
+    </div>
+    <div class="group">
+      <select id="selCategory" class="mode-select" title="Filter by lead category">
+        <option value="all">All Leads (24)</option>
+        <option value="nt">vs. No-Trump (6)</option>
+        <option value="suit">vs. Suit Contracts (6)</option>
+        <option value="partner">Partner's Suit &amp; Competitive (6)</option>
+        <option value="slam">vs. Slams (6)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="studioView">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div>
+          <span id="dealProgress">Deal 1 of 24</span>
+          <span id="catBadge" class="badge badge-topic" style="margin-left:6px;"></span>
+        </div>
+        <div class="group">
+          <button class="btn primary" id="btnGradeQuiz" style="display:none; padding:4px 10px;">Grade Quiz Now</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="dealNavDots" class="q-nav-dots"></div>
+    </div>
+
+    <div class="studio-card">
+      <div class="deal-meta-strip">
+        <div class="deal-meta-left">
+          <span id="vulBadge" class="badge"></span>
+          <span class="badge badge-mp">Matchpoints</span>
+          <span id="contractBadge" class="badge badge-contract"></span>
+        </div>
+        <div class="deal-title" id="dealTitle"></div>
+      </div>
+
+      <div class="table-top-grid">
+        <div class="auction-panel">
+          <div>
+            <div class="auction-header-row">
+              <div class="step-label" style="margin:0;">Auction (W &ndash; N &ndash; E &ndash; S)</div>
+              <span class="badge" id="dealerBadge">Dealer: West</span>
+            </div>
+            <table class="auction-table">
+              <thead>
+                <tr>
+                  <th class="col-declarer">W (Declarer)</th>
+                  <th>N (Partner)</th>
+                  <th>E (Dummy)</th>
+                  <th class="col-you">S (You &middot; On Lead)</th>
+                </tr>
+              </thead>
+              <tbody id="auctionBody"></tbody>
+            </table>
+          </div>
+          <div id="auctionNotes" class="auction-notes" style="display:none;"></div>
+        </div>
+
+        <div class="felt-arena">
+          <div class="seat-box seat-north">
+            <div class="seat-dir">North</div>
+            <div class="seat-role">Partner</div>
+          </div>
+          <div class="seat-box seat-west">
+            <div class="seat-dir">West</div>
+            <div class="seat-role" id="feltDeclarerRole">Declarer</div>
+          </div>
+          <div class="lead-slot-wrap">
+            <div class="lead-slot" id="leadSlot">
+              <span>Click a card below to lead</span>
+            </div>
+            <div class="lead-slot-caption" id="leadSlotCaption">Opening Lead Slot</div>
+          </div>
+          <div class="seat-box seat-east">
+            <div class="seat-dir">East</div>
+            <div class="seat-role">Dummy</div>
+          </div>
+          <div class="seat-box seat-south">
+            <div class="seat-dir">South (You)</div>
+            <div class="seat-role">Opening Leader</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hand-section">
+        <div class="hand-header">
+          <div class="step-label" style="margin:0;">Your 13-Card Hand (South) &mdash; Click Any Card to Lead</div>
+          <span class="badge" id="handSummaryBadge"></span>
+        </div>
+        <div id="handContainer" class="hand-suits-grid"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="action-footer">
+        <button class="btn" id="btnPrev">&larr; Prev Deal</button>
+        <div class="group">
+          <button class="btn primary" id="btnNext">Next Deal &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportCard" class="report-card">
+    <div class="score-hero">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="gradeCircle" class="grade-circle">A</div>
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.3rem;" id="reportHeadline">Session Complete!</h2>
+          <div id="reportSub" style="color:#9ca3af; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="btn danger" id="btnReportDrillMissed" style="display:none;">Drill Missed Deals</button>
+        <button class="btn primary" id="btnReportFresh">Start Fresh Session</button>
+      </div>
+    </div>
+
+    <div class="step-label">Category Accuracy</div>
+    <div id="topicBars" class="topic-bars"></div>
+
+    <div class="step-label">Deal-by-Deal Review</div>
+    <div class="review-wrap">
+      <table class="review-table" id="reviewTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "sayc_opening_lead_v1";
+
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUIT_META = {
+  S: { name: "Spades", cls: "suit-s" },
+  H: { name: "Hearts", cls: "suit-h" },
+  D: { name: "Diamonds", cls: "suit-d" },
+  C: { name: "Clubs", cls: "suit-c" }
+};
+
+const CATEGORY_NAMES = {
+  nt: "vs. No-Trump",
+  suit: "vs. Suit Contracts",
+  partner: "Partner's Suit & Competitive",
+  slam: "vs. Slams"
+};
+
+const HCP_MAP = { A: 4, K: 3, Q: 2, J: 1 };
+
+// 24 Verified SAYC Opening Lead Deals (6 per category)
+// Auction columns are always W - N - E - S, starting with Dealer West.
+// Suit tokens {S}, {H}, {D}, {C} are rendered exclusively via Wikimedia 4-colour SVGs.
+const DEALS = [
+  // ==================== 1. VS. NO-TRUMP (6) ====================
+  {
+    id: "nt01",
+    cat: "nt",
+    title: "Classic 4th-Best Attack vs. 3NT",
+    vul: "None",
+    contract: "3NT",
+    auction: ["1NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["K", "J", "8", "5", "2"], H: ["9", "6", "3"], D: ["Q", "7", "4"], C: ["A", "6"] },
+    bestCard: "S5",
+    acceptFull: ["S5"],
+    acceptHalf: ["S2", "S8"],
+    seriousErrors: [],
+    ruleTag: "4th-Best Longest & Strongest",
+    ruleOf11: true,
+    why: "Against an uninformative 1NT - 3NT auction, attack your longest and strongest suit ({S}K-J-8-5-2). With no 3-card touching honour sequence, SAYC leads 4th-best ({S}5), keeping {S}K-J intact over dummy while your {C}A provides a quick side entry to run Spades."
+  },
+  {
+    id: "nt02",
+    cat: "nt",
+    title: "Honour Sequence After Stayman Denial",
+    vul: "EW Vul",
+    contract: "3NT",
+    auction: ["1NT", "Pass", "2C*", "Pass", "2D", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "2{C}* = Stayman; 2{D} = denies a 4-card major.",
+    hand: { S: ["9", "6", "3"], H: ["K", "5", "2"], D: ["8", "4"], C: ["Q", "J", "T", "7", "3"] },
+    bestCard: "CQ",
+    acceptFull: ["CQ"],
+    acceptHalf: ["C7", "CJ", "CT"],
+    seriousErrors: [],
+    ruleTag: "Top of 3-Card Honour Sequence",
+    ruleOf11: false,
+    why: "Lead {C}Q, the top of your 3-card honour sequence ({C}Q-J-10-7-3). A touching honour sequence is the gold standard lead against 3NT: it forces out high honours from Declarer without risking a cheap trick to the {C}9, and your {H}K is a potential entry."
+  },
+  {
+    id: "nt03",
+    cat: "nt",
+    title: "Broken Sequence Against Strong 2NT",
+    vul: "Both Vul",
+    contract: "3NT",
+    auction: ["2NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["8", "5", "2"], H: ["Q", "J", "9", "6", "2"], D: ["7", "4", "3"], C: ["9", "4"] },
+    bestCard: "HQ",
+    acceptFull: ["HQ"],
+    acceptHalf: ["H6", "HJ"],
+    seriousErrors: [],
+    ruleTag: "Top of Broken Honour Sequence",
+    ruleOf11: false,
+    why: "In SAYC against No-Trump, a broken honour sequence (two touching honours plus the card one rank lower, such as K-Q-10, Q-J-9, or J-10-8) is led from the top. Lead {H}Q from {H}Q-J-9-6-2 to establish Hearts quickly while Partner still has entries."
+  },
+  {
+    id: "nt04",
+    cat: "nt",
+    title: "Avoid Bid Minors; Attack Unbid Major",
+    vul: "NS Vul",
+    contract: "3NT",
+    auction: ["1C", "Pass", "1D", "Pass", "1NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["A", "T", "7", "4"], H: ["8", "5", "2"], D: ["K", "Q", "9", "6"], C: ["8", "3"] },
+    bestCard: "S4",
+    acceptFull: ["S4"],
+    acceptHalf: ["S7", "ST"],
+    seriousErrors: ["DK", "DQ", "D9", "D6"],
+    ruleTag: "4th-Best Unbid Major (Avoid Bid Suits)",
+    ruleOf11: true,
+    why: "Declarer and Dummy bid both Clubs and Diamonds and bypassed both majors. Never lead {D}K into Dummy's bid Diamond suit! Against NT it is completely standard to underlead an Ace: lead 4th-best {S}4 from your stronger unbid major ({S}A-10-7-4)."
+  },
+  {
+    id: "nt05",
+    cat: "nt",
+    title: "Stayman Deduction & Solid Sequence",
+    vul: "None",
+    contract: "3NT",
+    auction: ["1NT", "Pass", "2C*", "Pass", "2S", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "2{C}* = Stayman; 2{S} = 4+ Spades. East chose 3NT instead of raising Spades.",
+    hand: { S: ["9", "5", "3"], H: ["K", "7", "4"], D: ["K", "Q", "J", "5"], C: ["8", "6", "2"] },
+    bestCard: "DK",
+    acceptFull: ["DK"],
+    acceptHalf: ["DQ", "DJ", "D5"],
+    seriousErrors: [],
+    ruleTag: "Auction Clues + Top of Sequence",
+    ruleOf11: false,
+    why: "Listen to the auction! West showed 4 Spades, and East used Stayman before signing off in 3NT (strongly implying 4 Hearts). Both majors belong to the opponents. Attack the unbid minor with {D}K, top of your solid {D}K-Q-J-5 sequence."
+  },
+  {
+    id: "nt06",
+    cat: "nt",
+    title: "Preserve Control: 4th-Best from A-Q-x-x-x",
+    vul: "EW Vul",
+    contract: "3NT",
+    auction: ["1NT", "Pass", "2NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["7", "4"], H: ["A", "Q", "9", "6", "3"], D: ["8", "5", "2"], C: ["7", "6", "4"] },
+    bestCard: "H6",
+    acceptFull: ["H6"],
+    acceptHalf: ["H3", "H9"],
+    seriousErrors: ["HA"],
+    ruleTag: "4th-Best (Keep Control vs. NT)",
+    ruleOf11: true,
+    why: "With no outside entries, cashing {H}A unsupported from {H}A-Q-9-6-3 hands Declarer stoppers and strands your suit. Lead 4th-best {H}6: if Partner holds {H}K (or wins a trick and returns a Heart through Declarer's {H}K), you run the entire Heart suit."
+  },
+
+  // ==================== 2. VS. SUIT CONTRACTS (6) ====================
+  {
+    id: "suit01",
+    cat: "suit",
+    title: "Ace from A-K-x-x Against a Major Game",
+    vul: "None",
+    contract: "4S",
+    auction: ["1S", "Pass", "2S", "Pass", "4S", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["7", "4"], H: ["A", "K", "8", "5"], D: ["9", "6", "3"], C: ["J", "8", "4", "2"] },
+    bestCard: "HA",
+    acceptFull: ["HA"],
+    acceptHalf: ["HK"],
+    seriousErrors: ["H8", "H5"],
+    ruleTag: "Ace from A-K-x+ (SAYC vs. Suit)",
+    ruleOf11: false,
+    why: "In SAYC against a suit contract, lead the Ace from A-K-x or longer (and the King from A-K doubleton). Leading {H}A is completely safe, lets you inspect Dummy before deciding whether to continue Hearts or switch, and promises the {H}K."
+  },
+  {
+    id: "suit02",
+    cat: "suit",
+    title: "Top of Touching Honours vs. 4 Hearts",
+    vul: "NS Vul",
+    contract: "4H",
+    auction: ["1H", "Pass", "1S", "Pass", "2H", "Pass", "4H", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["9", "6", "3"], H: ["8", "5"], D: ["K", "Q", "J", "7"], C: ["8", "6", "4", "2"] },
+    bestCard: "DK",
+    acceptFull: ["DK"],
+    acceptHalf: ["DQ", "DJ", "D7"],
+    seriousErrors: [],
+    ruleTag: "Top of Touching Honours (K-Q-J)",
+    ruleOf11: false,
+    why: "Against a suit contract, leading from a touching honour sequence ({D}K-Q-J-7) in an unbid suit is the safest aggressive attack in bridge. Lead {D}K to set up quick Diamond tricks before Declarer can discard losers on Dummy's Spades."
+  },
+  {
+    id: "suit03",
+    cat: "suit",
+    title: "Singleton Lead with Quick Trump Control",
+    vul: "EW Vul",
+    contract: "4S",
+    auction: ["1S", "Pass", "3S", "Pass", "4S", "Pass", "Pass", "Pass"],
+    notes: "3{S} = Limit raise (10-12 points, 4+ Spades).",
+    hand: { S: ["A", "6", "3"], H: ["8", "5", "4", "2"], D: ["7"], C: ["K", "9", "6", "4", "2"] },
+    bestCard: "D7",
+    acceptFull: ["D7"],
+    acceptHalf: [],
+    seriousErrors: [],
+    ruleTag: "Singleton Lead (with Trump Control)",
+    ruleOf11: false,
+    why: "A singleton lead ({D}7) is deadly when you hold quick trump control ({S}A). You are not risking a natural trump trick; when you win {S}A (or if Partner wins {D}A right away), you can orchestrate an immediate Diamond ruff to defeat 4{S}."
+  },
+  {
+    id: "suit04",
+    cat: "suit",
+    title: "Never Underlead an Ace vs. a Suit Contract",
+    vul: "Both Vul",
+    contract: "4S",
+    auction: ["1S", "Pass", "2D", "Pass", "2S", "Pass", "4S", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["6", "4"], H: ["A", "J", "7", "5", "2"], D: ["8", "5", "3"], C: ["Q", "J", "T"] },
+    bestCard: "CQ",
+    acceptFull: ["CQ"],
+    acceptHalf: ["CJ", "CT"],
+    seriousErrors: ["HJ", "H7", "H5", "H2"],
+    ruleTag: "Never Underlead an Ace vs. Suit",
+    ruleOf11: false,
+    why: "Hearts may be your 5-card suit, but NEVER underlead an Ace against a suit contract! Declarer could win a singleton or doubleton {H}K and ruff later, vanishing your {H}A. Lead {C}Q (top of your {C}Q-J-10 sequence) in the unbid suit instead."
+  },
+  {
+    id: "suit05",
+    cat: "suit",
+    title: "Trump Lead Against a 2-Suited Preference",
+    vul: "None",
+    contract: "2H",
+    auction: ["1H", "Pass", "1S", "Pass", "2D", "Pass", "2H", "Pass", "Pass", "Pass"],
+    notes: "East gave a simple preference to 2{H}, suggesting 2-card Heart support and Diamond shortness.",
+    hand: { S: ["K", "J", "8", "4"], H: ["7", "4"], D: ["A", "Q", "7", "2"], C: ["9", "6", "3"] },
+    bestCard: "H7",
+    acceptFull: ["H7"],
+    acceptHalf: ["H4", "C9"],
+    seriousErrors: ["DQ", "D7", "D2"],
+    ruleTag: "Lead Trump to Cut Down Ruffs",
+    ruleOf11: false,
+    why: "You hold strong tenaces behind both of the opponents' side suits ({D}A-Q over West's Diamonds, {S}K-J over East's Spades), and Dummy is likely short in Diamonds looking to ruff. Lead a trump ({H}7, top of doubleton) to cut down Dummy's ruffs while protecting your honours."
+  },
+  {
+    id: "suit06",
+    cat: "suit",
+    title: "Top of Doubleton to Protect Tenaces",
+    vul: "EW Vul",
+    contract: "4H",
+    auction: ["1H", "Pass", "2H", "Pass", "4H", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["A", "Q", "8", "4"], H: ["9", "6", "3"], D: ["K", "J", "7", "2"], C: ["8", "5"] },
+    bestCard: "C8",
+    acceptFull: ["C8"],
+    acceptHalf: ["C5", "H9"],
+    seriousErrors: ["SQ", "S8", "S4"],
+    ruleTag: "Top of Doubleton (Avoid Tenaces)",
+    ruleOf11: false,
+    why: "Every side suit with honours is dangerous to break: never underlead {S}A against a suit contract, and leading away from {D}K-J-7-2 often costs a trick. Lead {C}8 (top of a doubleton) — completely passive and creates third-round ruffing potential."
+  },
+
+  // ==================== 3. PARTNER'S SUIT & COMPETITIVE (6) ====================
+  {
+    id: "part01",
+    cat: "partner",
+    title: "High from a Doubleton in Partner's Suit",
+    vul: "None",
+    contract: "4S",
+    auction: ["1S", "2H", "2S", "Pass", "4S", "Pass", "Pass", "Pass"],
+    notes: "Partner (North) overcalled 2{H} at the two-level.",
+    hand: { S: ["7", "5", "2"], H: ["9", "4"], D: ["Q", "8", "6", "3"], C: ["J", "7", "4", "2"] },
+    bestCard: "H9",
+    acceptFull: ["H9"],
+    acceptHalf: ["H4"],
+    seriousErrors: [],
+    ruleTag: "Lead Partner's Suit (Top of Doubleton)",
+    ruleOf11: false,
+    why: "When Partner overcalls, lead Partner's suit unless you have an overwhelming reason not to. With a doubleton ({H}9-4), always lead top of doubleton ({H}9) so Partner can read your length and plan a possible third-round ruff."
+  },
+  {
+    id: "part02",
+    cat: "partner",
+    title: "Low from Three to an Honour in Partner's Suit",
+    vul: "NS Vul",
+    contract: "4H",
+    auction: ["1H", "1S", "3H", "Pass", "4H", "Pass", "Pass", "Pass"],
+    notes: "Partner (North) overcalled 1{S}; East made a limit raise to 3{H}.",
+    hand: { S: ["Q", "7", "3"], H: ["8", "5", "2"], D: ["9", "6", "4", "2"], C: ["J", "8", "5"] },
+    bestCard: "S3",
+    acceptFull: ["S3"],
+    acceptHalf: ["S7", "SQ"],
+    seriousErrors: [],
+    ruleTag: "Partner's Suit: Low from H-x-x",
+    ruleOf11: false,
+    why: "In SAYC, holding 3 cards headed by an honour ({S}Q-7-3) in Partner's suit, lead LOW ({S}3). Leading {S}3 promises an honour without crashing Partner's {S}A or {S}K, and keeps your {S}Q ready to capture a second-round trick."
+  },
+  {
+    id: "part03",
+    cat: "partner",
+    title: "Top of Three Small in Partner's Unraised Suit",
+    vul: "EW Vul",
+    contract: "3NT",
+    auction: ["1D", "1S", "2D", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "Partner (North) overcalled 1{S}; you passed.",
+    hand: { S: ["8", "6", "2"], H: ["K", "7", "4"], D: ["9", "5", "3"], C: ["Q", "8", "6", "2"] },
+    bestCard: "S8",
+    acceptFull: ["S8"],
+    acceptHalf: ["S6", "S2"],
+    seriousErrors: [],
+    ruleTag: "Partner's Suit: Top of 3 Small (Unraised)",
+    ruleOf11: false,
+    why: "When you hold 3 small cards ({S}8-6-2) in Partner's suit and did NOT raise, SAYC leads high ({S}8). This tells Partner immediately that you hold no Spade honour, preventing Partner from misreading the suit against 3NT."
+  },
+  {
+    id: "part04",
+    cat: "partner",
+    title: "Never Underlead an Ace — Even in Partner's Suit!",
+    vul: "Both Vul",
+    contract: "4H",
+    auction: ["1H", "1S", "2H", "2S", "4H", "Pass", "Pass", "Pass"],
+    notes: "Partner overcalled 1{S} and you competed to 2{S}.",
+    hand: { S: ["A", "8", "4"], H: ["7", "5"], D: ["K", "9", "6", "3"], C: ["9", "6", "5", "2"] },
+    bestCard: "SA",
+    acceptFull: ["SA"],
+    acceptHalf: [],
+    seriousErrors: ["S8", "S4"],
+    ruleTag: "Partner's Suit: Never Underlead Ace vs. Suit",
+    ruleOf11: false,
+    why: "Even when leading Partner's suit that you raised, NEVER underlead an Ace against a suit contract! If Declarer holds a singleton {S}K (or {S}K-x), leading {S}4 lets Declarer steal a trick and later ruff your {S}A. Cash {S}A first, then continue Spades."
+  },
+  {
+    id: "part05",
+    cat: "partner",
+    title: "Unblock Touching Honours in Partner's Suit vs. 3NT",
+    vul: "NS Vul",
+    contract: "3NT",
+    auction: ["1C", "1D", "1H", "Pass", "1NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "Partner (North) overcalled 1{D}.",
+    hand: { S: ["8", "6", "4", "2"], H: ["9", "5", "3"], D: ["K", "Q", "4"], C: ["8", "5", "2"] },
+    bestCard: "DK",
+    acceptFull: ["DK"],
+    acceptHalf: ["DQ", "D4"],
+    seriousErrors: [],
+    ruleTag: "Partner's Suit: Top of Touching Honours",
+    ruleOf11: false,
+    why: "Holding touching honours ({D}K-Q-4) in Partner's overcalled suit against 3NT, lead the top honour ({D}K). This immediately knocks out Declarer's {D}A and prevents blocking Partner's long Diamonds (such as {D}A-J-10-x-x or {D}J-10-9-x-x)."
+  },
+  {
+    id: "part06",
+    cat: "partner",
+    title: "Obey Partner's Lead-Directing Double",
+    vul: "None",
+    contract: "3NT",
+    auction: ["2C*", "Dbl", "2D*", "Pass", "2NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+    notes: "2{C}* = Strong artificial (22+ HCP); North's Dbl = Lead-directing for Clubs; 2{D}* = Waiting.",
+    hand: { S: ["Q", "J", "9", "5", "2"], H: ["8", "6", "4"], D: ["7", "5", "3"], C: ["9", "4"] },
+    bestCard: "C9",
+    acceptFull: ["C9"],
+    acceptHalf: ["C4"],
+    seriousErrors: [],
+    ruleTag: "Obey Partner's Lead-Directing Double",
+    ruleOf11: false,
+    why: "Your {S}Q-J-9-5-2 is tempting, but Partner specifically doubled West's artificial 2{C}* opening to demand a Club lead! Opposite a 22+ HCP opener, Partner has a strong Club suit and needs you to lead {C}9 (top of doubleton) immediately."
+  },
+
+  // ==================== 4. VS. SLAMS (6) ====================
+  {
+    id: "slam01",
+    cat: "slam",
+    title: "Passive Lead Against 6NT",
+    vul: "None",
+    contract: "6NT",
+    auction: ["2NT", "Pass", "6NT", "Pass", "Pass", "Pass"],
+    notes: "",
+    hand: { S: ["K", "7", "4"], H: ["Q", "8", "5"], D: ["J", "9", "6", "2"], C: ["8", "6", "4"] },
+    bestCard: "C8",
+    acceptFull: ["C8"],
+    acceptHalf: ["C6", "C4"],
+    seriousErrors: [],
+    ruleTag: "Passive Lead vs. 6NT (Protect Honours)",
+    ruleOf11: false,
+    why: "Against 6NT (where the opponents hold 33+ HCP), do NOT attack away from isolated honours ({S}K, {H}Q, or {D}J) — doing so frequently hands Declarer the 12th trick! Make a dead-passive lead of {C}8 (top of nothing from {C}8-6-4) and force Declarer to work."
+  },
+  {
+    id: "slam02",
+    cat: "slam",
+    title: "Aggressive K-Q Lead vs. Suit Small Slam",
+    vul: "EW Vul",
+    contract: "6S",
+    auction: ["1S", "Pass", "2C", "Pass", "3S", "Pass", "4NT*", "Pass", "5H*", "Pass", "6S", "Pass", "Pass", "Pass"],
+    notes: "4NT* = Blackwood; 5{H}* = 2 Aces. Dummy has a strong Club suit for discards.",
+    hand: { S: ["7", "4"], H: ["K", "Q", "8", "5"], D: ["9", "6", "3", "2"], C: ["9", "5", "2"] },
+    bestCard: "HK",
+    acceptFull: ["HK"],
+    acceptHalf: ["HQ"],
+    seriousErrors: [],
+    ruleTag: "Aggressive Lead vs. Suit Slam (K-Q)",
+    ruleOf11: false,
+    why: "Against a suit slam when Dummy has bid a strong side suit (2{C}), you are in a race before Declarer discards losers on Dummy's Clubs! Attack aggressively with {H}K from {H}K-Q-8-5, hoping Partner holds {H}A or your {H}Q sets up immediately."
+  },
+  {
+    id: "slam03",
+    cat: "slam",
+    title: "Safe Trump Lead Against a Grand Slam",
+    vul: "Both Vul",
+    contract: "7H",
+    auction: ["1H", "Pass", "2D", "Pass", "3H", "Pass", "4NT*", "Pass", "5S*", "Pass", "7H", "Pass", "Pass", "Pass"],
+    notes: "4NT* = Blackwood; 5{S}* = 3 Aces. Opponents hold all four Aces.",
+    hand: { S: ["Q", "8", "5", "2"], H: ["9", "6"], D: ["J", "7", "4", "3"], C: ["J", "8", "4"] },
+    bestCard: "H9",
+    acceptFull: ["H9"],
+    acceptHalf: ["H6"],
+    seriousErrors: [],
+    ruleTag: "Safe Trump Lead vs. Grand Slam",
+    ruleOf11: false,
+    why: "Against a Grand Slam when you do not hold a cashing Ace, your #1 rule is: DO NOT GIVE AWAY A TRICK! Leading away from {S}Q, {D}J, or {C}J could hand Declarer a free finesse for Trick 13. Lead a safe trump ({H}9, top of doubleton)."
+  },
+  {
+    id: "slam04",
+    cat: "slam",
+    title: "Cash Your Ace When Holding a Trump Trick",
+    vul: "NS Vul",
+    contract: "6S",
+    auction: ["1S", "Pass", "2H", "Pass", "3S", "Pass", "4NT*", "Pass", "5H*", "Pass", "6S", "Pass", "Pass", "Pass"],
+    notes: "4NT* = Blackwood; 5{H}* = 2 Aces. Dummy bid 2{H}, promising a strong Heart suit.",
+    hand: { S: ["Q", "J", "9", "4"], H: ["7", "5", "2"], D: ["8", "6", "4"], C: ["A", "8", "5"] },
+    bestCard: "CA",
+    acceptFull: ["CA"],
+    acceptHalf: [],
+    seriousErrors: ["C8", "C5"],
+    ruleTag: "Cash Ace When Holding a Trump Trick",
+    ruleOf11: false,
+    why: "You hold {S}Q-J-9-4 behind Declarer — virtually guaranteeing a natural trump trick! That means you only need ONE more trick to defeat 6{S}. Cash {C}A immediately at Trick 1 before Declarer can pitch Club losers on Dummy's Hearts!"
+  },
+  {
+    id: "slam05",
+    cat: "slam",
+    title: "Attack Unbid Suit Sequence Before Discards",
+    vul: "None",
+    contract: "6H",
+    auction: ["1H", "Pass", "2D", "Pass", "3H", "Pass", "4NT*", "Pass", "5H*", "Pass", "6H", "Pass", "Pass", "Pass"],
+    notes: "4NT* = Blackwood; 5{H}* = 2 Aces. Opponents stopped in 6{H} missing one Ace.",
+    hand: { S: ["9", "6", "4"], H: ["7", "3"], D: ["8", "5", "4", "2"], C: ["Q", "J", "T", "6"] },
+    bestCard: "CQ",
+    acceptFull: ["CQ"],
+    acceptHalf: ["CJ", "CT", "C6"],
+    seriousErrors: [],
+    ruleTag: "Attack Unbid Suit Before Discards (Q-J-10)",
+    ruleOf11: false,
+    why: "Opponents are missing one Ace and Dummy has a strong Diamond suit (2{D}) ready for discards. A passive lead gives Declarer time to pitch losers on Diamonds. Lead {C}Q (top of {C}Q-J-10) immediately to establish a Club trick while Partner holds {C}A or {C}K."
+  },
+  {
+    id: "slam06",
+    cat: "slam",
+    title: "Obey Partner's Lightner Slam Double",
+    vul: "EW Vul",
+    contract: "6S X",
+    auction: ["1S", "Pass", "2D", "Pass", "3S", "Pass", "4S", "Pass", "4NT*", "Pass", "5D*", "Pass", "6S", "Dbl", "Pass", "Pass", "Pass"],
+    notes: "4NT* = Blackwood; 5{D}* = 1 Ace; North's Dbl of 6{S} = Lightner Double (demands an unusual lead, typically Dummy's first bid suit).",
+    hand: { S: ["8", "4"], H: ["K", "Q", "J", "5"], D: ["9", "6", "3", "2"], C: ["8", "5", "4"] },
+    bestCard: "D9",
+    acceptFull: ["D9"],
+    acceptHalf: ["D6", "D3", "D2"],
+    seriousErrors: [],
+    ruleTag: "Lightner Double: Lead Dummy's Suit",
+    ruleOf11: false,
+    why: "Without Partner's Double, {H}K would be automatic. Partner's Lightner Double of 6{S} explicitly says: DO NOT lead a trump or an obvious sequence — lead Dummy's first bid suit ({D}) because I have a Diamond void! Lead {D}9 (high card = suit-preference asking Partner to return a Heart after ruffing)."
+  }
+];
+
+// ==================== STATE & PERSISTENCE ====================
+let savedData = loadSaved();
+let currentMode = "study";      // "study" | "quiz"
+let currentCategory = "all";    // "all" | "nt" | "suit" | "partner" | "slam" | "missed"
+let sessionDeals = [];
+let curIdx = 0;
+let answers = {};               // { [dealId]: { card, score, graded } }
+let quizGraded = false;
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        bestPct: typeof parsed.bestPct === "number" ? parsed.bestPct : null,
+        missedIds: Array.isArray(parsed.missedIds) ? parsed.missedIds.filter(id => DEALS.some(d => d.id === id)) : []
+      };
+    }
+  } catch (e) {}
+  return { bestPct: null, missedIds: [] };
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+  } catch (e) {}
+}
+
+// ==================== FORMAT HELPERS (ZERO RAW SUIT GLYPHS) ====================
+function displayRank(r) {
+  return r === "T" ? "10" : r;
+}
+
+function fmtSuitIcon(suit) {
+  return SVGS[suit] || "";
+}
+
+function fmtCardInline(cardCode) {
+  const suit = cardCode[0];
+  const rank = displayRank(cardCode.slice(1));
+  const meta = SUIT_META[suit];
+  return `<span class="suit-inline ${meta.cls}">${SVGS[suit]}${rank}</span>`;
+}
+
+function fmtText(str) {
+  return str
+    .replace(/\{S\}/g, `<span class="suit-inline suit-s">${SVGS.S}</span>`)
+    .replace(/\{H\}/g, `<span class="suit-inline suit-h">${SVGS.H}</span>`)
+    .replace(/\{D\}/g, `<span class="suit-inline suit-d">${SVGS.D}</span>`)
+    .replace(/\{C\}/g, `<span class="suit-inline suit-c">${SVGS.C}</span>`);
+}
+
+function fmtBid(call) {
+  if (call === "Pass") return `<span class="call-pass">Pass</span>`;
+  if (call === "Dbl") return `<span class="call-dbl">Dbl</span>`;
+  if (call === "Rdbl") return `<span class="call-rdbl">Rdbl</span>`;
+  const hasAlert = call.endsWith("*");
+  const base = hasAlert ? call.slice(0, -1) : call;
+  const alertHtml = hasAlert ? `<span class="call-alert" title="Alertable / Conventional Bid">*</span>` : "";
+  const m = base.match(/^([1-7])(NT|S|H|D|C)$/);
+  if (!m) return base + alertHtml;
+  const lvl = m[1];
+  const strain = m[2];
+  if (strain === "NT") return `<span>${lvl}NT</span>${alertHtml}`;
+  const meta = SUIT_META[strain];
+  return `<span class="suit-inline ${meta.cls}">${lvl}${SVGS[strain]}</span>${alertHtml}`;
+}
+
+function fmtContract(contractStr) {
+  const parts = contractStr.split(" ");
+  const bidHtml = fmtBid(parts[0]);
+  const modHtml = parts[1] === "X" ? ` <span class="call-dbl">X</span>` : (parts[1] === "XX" ? ` <span class="call-rdbl">XX</span>` : "");
+  return `${bidHtml}${modHtml} by West`;
+}
+
+function calcHandInfo(hand) {
+  let hcp = 0;
+  const lengths = [];
+  for (const s of ["S", "H", "D", "C"]) {
+    lengths.push(hand[s].length);
+    for (const r of hand[s]) hcp += HCP_MAP[r] || 0;
+  }
+  return { hcp, shape: lengths.join("-") };
+}
+
+// ==================== GRADING ENGINE ====================
+function gradeLead(deal, cardCode) {
+  if (cardCode === deal.bestCard || (deal.acceptFull && deal.acceptFull.includes(cardCode))) {
+    return 1.0;
+  }
+  if (deal.seriousErrors && deal.seriousErrors.includes(cardCode)) {
+    return 0.0;
+  }
+  if (deal.acceptHalf && deal.acceptHalf.includes(cardCode)) {
+    return 0.5;
+  }
+  // Right suit, suboptimal spot card (unless flagged as a serious error above)
+  if (cardCode[0] === deal.bestCard[0]) {
+    return 0.5;
+  }
+  return 0.0;
+}
+
+function updateMissedStore(dealId, score) {
+  const idx = savedData.missedIds.indexOf(dealId);
+  if (score < 1.0) {
+    if (idx === -1) savedData.missedIds.push(dealId);
+  } else {
+    if (idx !== -1) savedData.missedIds.splice(idx, 1);
+  }
+  saveData();
+}
+
+function getAllMissedIds() {
+  const set = new Set(savedData.missedIds);
+  for (const [id, ans] of Object.entries(answers)) {
+    if (ans.graded && ans.score < 1.0) set.add(id);
+  }
+  return Array.from(set);
+}
+
+// ==================== SESSION MANAGEMENT ====================
+function startSession(categoryOverride) {
+  if (categoryOverride) currentCategory = categoryOverride;
+  let pool;
+  if (currentCategory === "missed") {
+    const mIds = getAllMissedIds();
+    pool = DEALS.filter(d => mIds.includes(d.id));
+    if (pool.length === 0) {
+      currentCategory = "all";
+      document.getElementById("selCategory").value = "all";
+      pool = [...DEALS];
+    }
+  } else if (currentCategory === "all") {
+    pool = [...DEALS];
+  } else {
+    pool = DEALS.filter(d => d.cat === currentCategory);
+  }
+
+  sessionDeals = pool;
+  curIdx = 0;
+  answers = {};
+  quizGraded = false;
+
+  document.getElementById("studioView").style.display = "block";
+  document.getElementById("reportCard").classList.remove("show");
+  renderAll();
+}
+
+// ==================== RENDERING ====================
+function updateHeaderStats() {
+  document.getElementById("statBest").textContent = savedData.bestPct !== null ? `${savedData.bestPct}%` : "—";
+
+  let earned = 0;
+  let gradedCount = 0;
+  for (const d of sessionDeals) {
+    const a = answers[d.id];
+    if (a && a.graded) {
+      earned += a.score;
+      gradedCount += 1;
+    }
+  }
+  document.getElementById("statLive").textContent = `${earned.toFixed(1)} / ${gradedCount}`;
+
+  const missedCount = getAllMissedIds().length;
+  document.getElementById("statMissed").textContent = missedCount;
+  const pill = document.getElementById("statMissedPill");
+  pill.classList.toggle("has-missed", missedCount > 0);
+  document.getElementById("btnDrillMissed").disabled = missedCount === 0;
+}
+
+function renderProgress() {
+  const total = sessionDeals.length;
+  const deal = sessionDeals[curIdx];
+  const modeLabel = currentCategory === "missed" ? "Missed Drill" : CATEGORY_NAMES[deal.cat];
+  document.getElementById("dealProgress").textContent = `Deal ${curIdx + 1} of ${total}`;
+  document.getElementById("catBadge").textContent = modeLabel;
+
+  const answeredCount = sessionDeals.filter(d => answers[d.id] && answers[d.id].card).length;
+  document.getElementById("progressFill").style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+  const btnGrade = document.getElementById("btnGradeQuiz");
+  btnGrade.style.display = (currentMode === "quiz" && !quizGraded) ? "inline-block" : "none";
+
+  const dotsEl = document.getElementById("dealNavDots");
+  dotsEl.innerHTML = sessionDeals.map((d, i) => {
+    const a = answers[d.id];
+    let cls = "q-dot";
+    if (i === curIdx) cls += " dot-cur";
+    if (a && a.graded) {
+      if (a.score === 1.0) cls += " dot-ok";
+      else if (a.score === 0.5) cls += " dot-part";
+      else cls += " dot-err";
+    } else if (a && a.card) {
+      cls += " dot-ans";
+    }
+    return `<button class="${cls}" data-idx="${i}" title="Deal ${i + 1}">${i + 1}</button>`;
+  }).join("");
+
+  dotsEl.querySelectorAll(".q-dot").forEach(btn => {
+    btn.addEventListener("click", () => {
+      curIdx = Number(btn.dataset.idx);
+      renderAll();
+    });
+  });
+}
+
+function renderAuction(deal) {
+  const tbody = document.getElementById("auctionBody");
+  const rows = [];
+  for (let i = 0; i < deal.auction.length; i += 4) {
+    const slice = [
+      deal.auction[i] || "",
+      deal.auction[i + 1] || "",
+      deal.auction[i + 2] || "",
+      deal.auction[i + 3] || ""
+    ];
+    rows.push(`<tr>
+      <td class="col-declarer">${slice[0] ? fmtBid(slice[0]) : ""}</td>
+      <td>${slice[1] ? fmtBid(slice[1]) : ""}</td>
+      <td>${slice[2] ? fmtBid(slice[2]) : ""}</td>
+      <td class="col-you">${slice[3] ? fmtBid(slice[3]) : ""}</td>
+    </tr>`);
+  }
+  tbody.innerHTML = rows.join("");
+
+  const notesEl = document.getElementById("auctionNotes");
+  if (deal.notes) {
+    notesEl.style.display = "block";
+    notesEl.innerHTML = `<strong>Convention Note:</strong> ${fmtText(deal.notes)}`;
+  } else {
+    notesEl.style.display = "none";
+  }
+}
+
+function renderFelt(deal, ans) {
+  document.getElementById("feltDeclarerRole").innerHTML = `Declarer &middot; ${fmtBid(deal.contract.split(" ")[0])}${deal.contract.includes("X") ? ' <span class="call-dbl">X</span>' : ""}`;
+
+  const slot = document.getElementById("leadSlot");
+  const caption = document.getElementById("leadSlotCaption");
+  slot.className = "lead-slot";
+
+  if (ans && ans.card) {
+    const suit = ans.card[0];
+    const rank = displayRank(ans.card.slice(1));
+    const meta = SUIT_META[suit];
+    slot.classList.add("filled");
+    if (ans.graded) {
+      if (ans.score === 1.0) slot.classList.add("slot-ok");
+      else if (ans.score === 0.5) slot.classList.add("slot-part");
+      else slot.classList.add("slot-err");
+    }
+    slot.innerHTML = `<div class="felt-card-inner ${meta.cls}">
+      <div class="felt-card-rank">${rank}</div>
+      <div class="felt-card-pip">${SVGS[suit]}</div>
+    </div>`;
+    caption.textContent = ans.graded
+      ? (ans.score === 1.0 ? "Textbook Lead!" : (ans.score === 0.5 ? "Half Credit" : "Missed Lead"))
+      : "Selected Lead (Click another to change)";
+  } else {
+    slot.innerHTML = `<span>Click a card below to lead</span>`;
+    caption.textContent = "Opening Lead Slot";
+  }
+}
+
+function renderHand(deal, ans) {
+  const info = calcHandInfo(deal.hand);
+  document.getElementById("handSummaryBadge").textContent = `${info.hcp} HCP  |  Shape ${info.shape}`;
+
+  const locked = Boolean(ans && ans.graded);
+  const container = document.getElementById("handContainer");
+  container.innerHTML = ["S", "H", "D", "C"].map(suit => {
+    const cards = deal.hand[suit];
+    const meta = SUIT_META[suit];
+    const cardsHtml = cards.map(rank => {
+      const code = suit + rank;
+      let cls = `play-card ${meta.cls}`;
+      let tagHtml = "";
+
+      if (locked) {
+        const isBest = code === deal.bestCard;
+        const isPicked = ans.card === code;
+        if (isBest) {
+          cls += " card-best";
+          tagHtml = `<span class="card-tag tag-best-pill">${isPicked ? "Best" : "Best"}</span>`;
+        } else if (isPicked) {
+          if (ans.score === 0.5) {
+            cls += " card-part";
+            tagHtml = `<span class="card-tag tag-part-pill">0.5</span>`;
+          } else {
+            cls += " card-miss";
+            tagHtml = `<span class="card-tag tag-miss-pill">You</span>`;
+          }
+        }
+      } else if (ans && ans.card === code) {
+        cls += " card-selected";
+        tagHtml = `<span class="card-tag tag-you-pill">Lead</span>`;
+      }
+
+      return `<button class="${cls}" data-card="${code}" ${locked ? "disabled" : ""} aria-label="Lead ${displayRank(rank)} of ${meta.name}">
+        ${tagHtml}
+        <span class="c-rank">${displayRank(rank)}</span>
+        <span class="c-pip">${SVGS[suit]}</span>
+      </button>`;
+    }).join("");
+
+    return `<div class="suit-group">
+      <div class="suit-group-head">${SVGS[suit]} <span>${meta.name} (${cards.length})</span></div>
+      <div class="cards-row">${cardsHtml}</div>
+    </div>`;
+  }).join("");
+
+  if (!locked) {
+    container.querySelectorAll(".play-card").forEach(btn => {
+      btn.addEventListener("click", () => handleCardClick(btn.dataset.card));
+    });
+  }
+}
+
+function renderFeedback(deal, ans) {
+  const fb = document.getElementById("feedbackBox");
+  if (!ans || !ans.graded) {
+    fb.className = "feedback";
+    fb.innerHTML = "";
+    return;
+  }
+
+  let boxCls = "err";
+  let headline = "0.0 — Missed Lead";
+  if (ans.score === 1.0) {
+    boxCls = "ok";
+    headline = "+1.0 — Full Credit (Textbook Lead)";
+  } else if (ans.score === 0.5) {
+    boxCls = "partial";
+    headline = "+0.5 — Half Credit (Right Suit / Secondary Choice)";
+  }
+
+  let rule11Html = "";
+  if (deal.ruleOf11) {
+    const spotVal = Number(deal.bestCard.slice(1));
+    const higherCount = 11 - spotVal;
+    rule11Html = `<div class="rule11-box">
+      <strong>Rule of 11 Bonus (4th-Best vs. NT):</strong>
+      <code>11 &minus; ${spotVal} = ${higherCount}</code> cards higher than ${fmtCardInline(deal.bestCard)} in the other 3 hands (North, East, and West combined). When Dummy hits the table, Partner subtracts the higher cards visible in Dummy and Partner's own hand to count Declarer's exact higher cards!
+    </div>`;
+  }
+
+  const seriousWarn = (deal.seriousErrors && deal.seriousErrors.includes(ans.card))
+    ? `<div style="margin-bottom:6px; font-weight:700; color:#fca5a5;">Critical Warning: That card violates a core SAYC opening-lead taboo (such as underleading an Ace against a suit contract or leading into Dummy's bid suit).</div>`
+    : "";
+
+  fb.className = `feedback show ${boxCls}`;
+  fb.innerHTML = `
+    <div class="fb-top">
+      <div class="fb-title">${headline}</div>
+      <span class="rule-tag-pill">${deal.ruleTag}</span>
+    </div>
+    <div class="fb-compare">
+      <span>Your Lead: <span class="card-chip">${fmtCardInline(ans.card)}</span></span>
+      <span>Textbook Lead: <span class="card-chip">${fmtCardInline(deal.bestCard)}</span></span>
+    </div>
+    ${seriousWarn}
+    <div>${fmtText(deal.why)}</div>
+    ${rule11Html}
+  `;
+}
+
+function renderFooter() {
+  document.getElementById("btnPrev").disabled = curIdx === 0;
+  const btnNext = document.getElementById("btnNext");
+  const isLast = curIdx === sessionDeals.length - 1;
+  if (isLast) {
+    btnNext.textContent = (currentMode === "quiz" && !quizGraded) ? "Grade Quiz & Report Card →" : "View Report Card →";
+  } else {
+    btnNext.textContent = "Next Deal →";
+  }
+}
+
+function renderAll() {
+  const deal = sessionDeals[curIdx];
+  const ans = answers[deal.id];
+
+  const vulEl = document.getElementById("vulBadge");
+  vulEl.textContent = `Vul: ${deal.vul}`;
+  vulEl.className = "badge " + (
+    deal.vul === "None" ? "badge-vul-none" :
+    deal.vul === "NS Vul" ? "badge-vul-ns" :
+    deal.vul === "EW Vul" ? "badge-vul-ew" : "badge-vul-both"
+  );
+
+  document.getElementById("contractBadge").innerHTML = fmtContract(deal.contract);
+  document.getElementById("dealTitle").textContent = deal.title;
+
+  renderProgress();
+  renderAuction(deal);
+  renderFelt(deal, ans);
+  renderHand(deal, ans);
+  renderFeedback(deal, ans);
+  renderFooter();
+  updateHeaderStats();
+}
+
+// ==================== INTERACTION ====================
+function handleCardClick(cardCode) {
+  const deal = sessionDeals[curIdx];
+  if (currentMode === "study") {
+    const score = gradeLead(deal, cardCode);
+    answers[deal.id] = { card: cardCode, score, graded: true };
+    updateMissedStore(deal.id, score);
+    renderAll();
+  } else {
+    if (quizGraded) return;
+    answers[deal.id] = { card: cardCode, score: 0, graded: false };
+    renderAll();
+  }
+}
+
+function finishAndShowReport() {
+  // Grade any ungraded quiz deals
+  let totalScore = 0;
+  const sessionMissed = [];
+  const catStats = {};
+
+  for (const deal of sessionDeals) {
+    let ans = answers[deal.id];
+    if (!ans || !ans.card) {
+      ans = { card: null, score: 0.0, graded: true };
+      answers[deal.id] = ans;
+    } else if (!ans.graded) {
+      ans.score = gradeLead(deal, ans.card);
+      ans.graded = true;
+    }
+    updateMissedStore(deal.id, ans.score);
+    totalScore += ans.score;
+    if (ans.score < 1.0) sessionMissed.push(deal.id);
+
+    if (!catStats[deal.cat]) catStats[deal.cat] = { earned: 0, total: 0 };
+    catStats[deal.cat].earned += ans.score;
+    catStats[deal.cat].total += 1;
+  }
+
+  quizGraded = true;
+  const maxScore = sessionDeals.length;
+  const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+
+  if (maxScore >= 6 || savedData.bestPct === null) {
+    if (savedData.bestPct === null || pct > savedData.bestPct) {
+      savedData.bestPct = pct;
+      saveData();
+    }
+  }
+
+  updateHeaderStats();
+
+  const gradeEl = document.getElementById("gradeCircle");
+  let letter = "F";
+  let gCls = "grade-low";
+  if (pct >= 93) { letter = "A+"; gCls = "grade-pass"; }
+  else if (pct >= 85) { letter = "A"; gCls = "grade-pass"; }
+  else if (pct >= 75) { letter = "B"; gCls = "grade-mid"; }
+  else if (pct >= 65) { letter = "C"; gCls = "grade-mid"; }
+  else if (pct >= 50) { letter = "D"; gCls = "grade-low"; }
+
+  gradeEl.textContent = letter;
+  gradeEl.className = `grade-circle ${gCls}`;
+  document.getElementById("reportHeadline").textContent = `Session Complete — ${totalScore.toFixed(1)} / ${maxScore} (${pct}%)`;
+  document.getElementById("reportSub").textContent = sessionMissed.length === 0
+    ? "Flawless SAYC opening-lead mastery across every deal!"
+    : `${sessionMissed.length} deal${sessionMissed.length === 1 ? "" : "s"} scored below full credit and ${sessionMissed.length === 1 ? "is" : "are"} queued for Missed Drill.`;
+
+  const btnDrill = document.getElementById("btnReportDrillMissed");
+  btnDrill.style.display = sessionMissed.length > 0 ? "inline-block" : "none";
+  btnDrill.textContent = `Drill Missed Deals (${sessionMissed.length})`;
+
+  const barsEl = document.getElementById("topicBars");
+  barsEl.innerHTML = Object.entries(catStats).map(([cat, st]) => {
+    const cpct = Math.round((st.earned / st.total) * 100);
+    const barColor = cpct >= 80 ? "#22c55e" : (cpct >= 60 ? "#f59e0b" : "#ef4444");
+    return `<div class="tbar-card">
+      <div style="display:flex; justify-content:space-between; font-weight:700;">
+        <span>${CATEGORY_NAMES[cat]}</span>
+        <span>${st.earned.toFixed(1)} / ${st.total} (${cpct}%)</span>
+      </div>
+      <div class="tbar-track"><div class="tbar-fill" style="width:${cpct}%; background:${barColor};"></div></div>
+    </div>`;
+  }).join("");
+
+  const tableEl = document.getElementById("reviewTable");
+  tableEl.innerHTML = `<thead>
+    <tr>
+      <th>#</th>
+      <th>Category</th>
+      <th>Contract</th>
+      <th>Your Lead</th>
+      <th>Textbook</th>
+      <th>SAYC Rule</th>
+      <th>Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${sessionDeals.map((d, i) => {
+      const a = answers[d.id];
+      const yourHtml = a.card ? fmtCardInline(a.card) : `<span style="color:#6b7280;">No lead</span>`;
+      const scoreCls = a.score === 1.0 ? "tag-ok" : (a.score === 0.5 ? "tag-part" : "tag-err");
+      const scoreLbl = a.score === 1.0 ? "1.0" : (a.score === 0.5 ? "0.5" : "0.0");
+      return `<tr>
+        <td>${i + 1}</td>
+        <td>${CATEGORY_NAMES[d.cat]}</td>
+        <td>${fmtContract(d.contract)}</td>
+        <td>${yourHtml}</td>
+        <td>${fmtCardInline(d.bestCard)}</td>
+        <td>${d.ruleTag}</td>
+        <td class="${scoreCls}">${scoreLbl}</td>
+      </tr>`;
+    }).join("")}
+  </tbody>`;
+
+  document.getElementById("studioView").style.display = "none";
+  document.getElementById("reportCard").classList.add("show");
+}
+
+// ==================== EVENT WIRING ====================
+document.querySelectorAll("#modeGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMode = btn.dataset.mode;
+    startSession();
+  });
+});
+
+document.getElementById("selCategory").addEventListener("change", e => {
+  currentCategory = e.target.value;
+  startSession();
+});
+
+document.getElementById("btnNewSession").addEventListener("click", () => {
+  if (currentCategory === "missed") {
+    currentCategory = document.getElementById("selCategory").value;
+  }
+  startSession();
+});
+
+document.getElementById("btnDrillMissed").addEventListener("click", () => {
+  startSession("missed");
+});
+
+document.getElementById("btnReportDrillMissed").addEventListener("click", () => {
+  startSession("missed");
+});
+
+document.getElementById("btnReportFresh").addEventListener("click", () => {
+  currentCategory = document.getElementById("selCategory").value;
+  startSession();
+});
+
+document.getElementById("btnGradeQuiz").addEventListener("click", () => {
+  finishAndShowReport();
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  if (curIdx > 0) {
+    curIdx -= 1;
+    renderAll();
+  }
+});
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (curIdx < sessionDeals.length - 1) {
+    curIdx += 1;
+    renderAll();
+  } else {
+    finishAndShowReport();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("reportCard").classList.contains("show")) return;
+  if (e.key === "ArrowLeft" && curIdx > 0) {
+    curIdx -= 1;
+    renderAll();
+  } else if (e.key === "ArrowRight") {
+    if (curIdx < sessionDeals.length - 1) {
+      curIdx += 1;
+      renderAll();
+    } else {
+      finishAndShowReport();
+    }
+  }
+});
+
+// Boot
+startSession("all");
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trick-1 Declarer Play Lab (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 44px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1040px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.14em; display: inline-block; flex-shrink: 0; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.42rem; display: flex; align-items: center; gap: 6px; color: #ffffff; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px; background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+  .stat-pill.missed-active { border-color: #ef4444; background: #2a0e12; color: #fca5a5; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn.danger { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+  button.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+  button.btn.amber { background: #92400e; color: #fef3c7; border-color: #f59e0b; }
+  button.btn.amber:hover:not(:disabled) { background: #b45309; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 6px 9px; font-size: 0.84rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  /* Progress strip */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #e5e7eb;
+  }
+  .progress-track { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3b82f6; width: 0%; transition: width 0.2s; }
+  .badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+  }
+  .badge-topic { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-tech { background: #1e1b4b; border-color: #818cf8; color: #c7d2fe; }
+  .badge-timer { font-family: "JetBrains Mono", ui-monospace, monospace; background: #11161f; color: #e5e7eb; }
+  .badge-vul-none { background: #161b22; border-color: #4b5563; color: #d1d5db; }
+  .badge-vul-red  { background: #2a0e12; border-color: #ef4444; color: #fca5a5; }
+
+  .q-nav-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #374151; background: #11161f;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; color: #d1d5db;
+  }
+  .q-dot.dot-cur { border: 2px solid #60a5fa; color: #60a5fa; font-weight: 900; }
+  .q-dot.dot-ans { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .q-dot.dot-ok  { background: #072414; border-color: #22c55e; color: #4ade80; }
+  .q-dot.dot-part { background: #261a07; border-color: #f59e0b; color: #fcd34d; }
+  .q-dot.dot-err { background: #2a0e12; border-color: #ef4444; color: #f87171; }
+
+  /* Main Deal Card */
+  .exam-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 18px 20px; background: #0d1117;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  /* Contract & Auction Strip */
+  .deal-meta-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 14px; border: 1.5px solid #2d333b; border-radius: 8px; background: #161b22;
+    margin-bottom: 14px;
+  }
+  .contract-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .contract-pill {
+    font-size: 1.15rem; font-weight: 900; color: #ffffff;
+    background: #0d1117; border: 1.5px solid #3b82f6; border-radius: 7px; padding: 4px 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .auction-inline {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 0.84rem; color: #d1d5db;
+  }
+  .auc-chip {
+    background: #0d1117; border: 1px solid #374151; border-radius: 5px; padding: 2px 7px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .auc-chip.auc-opp { border-style: dashed; border-color: #6b7280; color: #cbd5e1; }
+  .auc-seat { color: #9ca3af; font-size: 0.72rem; font-weight: 800; }
+  .auc-arrow { color: #6b7280; font-weight: 800; }
+
+  /* Pause Banner + Hint */
+  .pause-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 13px; border: 1px solid #374151; border-radius: 8px; background: #11161f;
+    margin-bottom: 14px;
+  }
+  .pause-title { font-size: 0.92rem; font-weight: 700; color: #e5e7eb; }
+  .pause-sub { font-size: 0.8rem; color: #9ca3af; margin-top: 1px; }
+  .hint-box {
+    margin-bottom: 14px; padding: 10px 14px; border-radius: 8px;
+    border: 1.5px solid #f59e0b; background: #1f1606; color: #fef3c7; font-size: 0.88rem;
+    display: none;
+  }
+  .hint-box.show { display: block; }
+
+  /* Visual Bridge Table */
+  .bridge-table {
+    border: 1.5px solid #2d333b; border-radius: 10px; background: #070a0f;
+    padding: 14px; margin-bottom: 16px;
+  }
+  .hand-panel {
+    border: 1px solid #2d333b; border-radius: 8px; background: #0d1117; padding: 11px 14px;
+  }
+  .hand-panel.dummy-panel { border-color: #3b82f6; background: #0b111d; }
+  .hand-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid #21262d;
+  }
+  .seat-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #ffffff; }
+  .seat-label.dummy-lbl { color: #93c5fd; }
+  .seat-label.decl-lbl { color: #86efac; }
+  .hcp-tag {
+    font-size: 0.74rem; font-weight: 700; color: #9ca3af; background: #161b22;
+    border: 1px solid #2d333b; border-radius: 999px; padding: 1px 8px;
+  }
+  .step1-prompt {
+    font-size: 0.78rem; font-weight: 700; color: #fcd34d;
+  }
+
+  /* Hand 4-Suit Rows */
+  .suits-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 760px) { .suits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .suit-col {
+    background: #161b22; border: 1px solid #2d333b; border-radius: 7px; padding: 7px 9px;
+    min-height: 54px;
+  }
+  .suit-col.led-suit-col {
+    border-color: #f59e0b; background: #17140b; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+  }
+  .suit-col-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+    font-size: 0.74rem; font-weight: 800; color: #9ca3af;
+  }
+  .led-tag {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #fcd34d; background: #261a07; border: 1px solid #f59e0b; border-radius: 4px; padding: 0 5px;
+  }
+  .cards-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .void-dash { font-size: 0.82rem; color: #6b7280; font-style: italic; }
+
+  /* Card Tiles (Crisp White Playing Card Faces) */
+  .card-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    min-width: 34px; height: 36px; padding: 0 6px; border-radius: 6px;
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #111827; font-size: 0.92rem; font-weight: 800;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    user-select: none;
+  }
+  .card-chip.dummy-locked { opacity: 0.72; cursor: not-allowed; }
+
+  button.play-card {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 42px; height: 54px; padding: 3px 5px; border-radius: 7px;
+    border: 2px solid #94a3b8; background: #ffffff; color: #111827;
+    font-size: 0.98rem; font-weight: 900; cursor: pointer; transition: all 0.12s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  button.play-card:hover:not(:disabled) {
+    transform: translateY(-3px); border-color: #2563eb; background: #f8fafc;
+    box-shadow: 0 5px 12px rgba(59, 130, 246, 0.45);
+  }
+  button.play-card:disabled { cursor: default; }
+  button.play-card .pc-rank { line-height: 1; margin-bottom: 2px; }
+  button.play-card .suit-icon { width: 1.05em; height: 1.05em; }
+
+  button.play-card.selected {
+    border-color: #2563eb; background: #eff6ff; transform: translateY(-3px);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+  }
+  button.play-card.grade-ok {
+    border-color: #16a34a !important; background: #dcfce7 !important;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45) !important;
+  }
+  button.play-card.grade-bad {
+    border-color: #dc2626 !important; background: #fee2e2 !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45) !important;
+  }
+  button.play-card.grade-hint {
+    border-color: #16a34a !important; border-style: dashed !important; background: #f0fdf4 !important;
+  }
+
+  /* Dark-on-White 4-Colour Poker Pips for All Card Faces */
+  .card-chip.suit-s, .card-chip .suit-s,
+  button.play-card.suit-s, button.play-card .suit-s,
+  .table-card.suit-s, .table-card .suit-s { color: #000000; }
+  .card-chip.suit-h, .card-chip .suit-h,
+  button.play-card.suit-h, button.play-card .suit-h,
+  .table-card.suit-h, .table-card .suit-h { color: #dc2626; }
+  .card-chip.suit-d, .card-chip .suit-d,
+  button.play-card.suit-d, button.play-card .suit-d,
+  .table-card.suit-d, .table-card .suit-d { color: #0b28e2; }
+  .card-chip.suit-c, .card-chip .suit-c,
+  button.play-card.suit-c, button.play-card .suit-c,
+  .table-card.suit-c, .table-card .suit-c { color: #16a34a; }
+  .card-chip svg path[fill="#f8fafc"], button.play-card svg path[fill="#f8fafc"], .table-card svg path[fill="#f8fafc"] { fill: #000000; }
+  .card-chip svg path[fill="#f87171"], button.play-card svg path[fill="#f87171"], .table-card svg path[fill="#f87171"] { fill: #dc2626; }
+  .card-chip svg path[fill="#60a5fa"], button.play-card svg path[fill="#60a5fa"], .table-card svg path[fill="#60a5fa"] { fill: #0b28e2; }
+  .card-chip svg path[fill="#4ade80"], button.play-card svg path[fill="#4ade80"], .table-card svg path[fill="#4ade80"] { fill: #16a34a; }
+
+  /* Center Trick Arena */
+  .center-arena {
+    display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 12px; align-items: center;
+    margin: 12px 0;
+  }
+  @media (max-width: 680px) { .center-arena { grid-template-columns: 1fr; } }
+
+  .seat-side {
+    border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+    padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 126px; text-align: center;
+  }
+  .seat-side.west-box { border-color: #4b5563; }
+  .seat-side-title {
+    font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #9ca3af; margin-bottom: 8px;
+  }
+  .lead-tag-pill {
+    font-size: 0.68rem; font-weight: 700; color: #fcd34d; background: #261a07;
+    border: 1px solid #f59e0b; border-radius: 999px; padding: 1px 8px; margin-top: 7px;
+  }
+
+  /* Big Face-Up Table Playing Card (Crisp White Card Stock) */
+  .table-card {
+    width: 66px; height: 90px; border-radius: 9px; border: 2px solid #cbd5e1;
+    background: #ffffff; color: #111827;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.65); position: relative;
+  }
+  .table-card.lead-card { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.35), 0 4px 12px rgba(0,0,0,0.65); }
+  .table-card.dummy-played { border-color: #2563eb; background: #eff6ff; }
+  .table-card.dummy-played.grade-ok { border-color: #16a34a; background: #dcfce7; }
+  .table-card.dummy-played.grade-bad { border-color: #dc2626; background: #fee2e2; }
+  .table-card .tc-corner {
+    position: absolute; top: 5px; left: 7px; font-size: 0.78rem; font-weight: 900; line-height: 1;
+  }
+  .table-card .tc-rank { font-size: 1.45rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .table-card .tc-suit .suit-icon { width: 1.55rem; height: 1.55rem; }
+
+  .trick-felt {
+    border: 1.5px solid #2d333b; border-radius: 10px;
+    background: radial-gradient(circle at center, #111c26 0%, #090e14 100%);
+    padding: 12px 14px; min-height: 126px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+  }
+  .compass-lbl {
+    position: absolute; font-size: 0.66rem; font-weight: 800; color: #4b5563; letter-spacing: 0.06em;
+  }
+  .compass-n { top: 5px; left: 50%; transform: translateX(-50%); }
+  .compass-s { bottom: 5px; left: 50%; transform: translateX(-50%); }
+  .compass-w { left: 8px; top: 50%; transform: translateY(-50%); }
+  .compass-e { right: 8px; top: 50%; transform: translateY(-50%); }
+
+  .dummy-slot-empty {
+    width: 170px; min-height: 76px; border: 2px dashed #374151; border-radius: 9px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 10px; text-align: center; color: #9ca3af; font-size: 0.78rem; font-weight: 600;
+  }
+  .east-cardback {
+    width: 54px; height: 74px; border-radius: 8px; border: 1.5px solid #374151;
+    background: repeating-linear-gradient(45deg, #161b22, #161b22 5px, #11161f 5px, #11161f 10px);
+    display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 0.75rem; font-weight: 800;
+  }
+
+  /* Step 2 Plans */
+  .step-label {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; margin: 0 0 8px 0;
+  }
+  .choices-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .choice-btn {
+    border: 1.5px solid #374151; border-radius: 8px; padding: 10px 13px; background: #11161f;
+    cursor: pointer; text-align: left; font-size: 0.92rem; color: #f3f4f6;
+    display: flex; align-items: flex-start; gap: 10px; transition: all 0.12s; line-height: 1.4;
+  }
+  .choice-btn:hover:not(:disabled) { background: #18202c; border-color: #60a5fa; }
+  .choice-btn:disabled { cursor: default; }
+  .choice-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 6px; background: #1f2937; border: 1px solid #4b5563;
+    font-weight: 800; font-size: 0.82rem; flex-shrink: 0; color: #e5e7eb; margin-top: 1px;
+  }
+  .choice-btn.selected { border-color: #60a5fa; background: #0f1d36; }
+  .choice-btn.selected .choice-key { background: #2563eb; color: #ffffff; border-color: #60a5fa; }
+  .choice-btn.grade-ok { border-color: #22c55e !important; background: #072414 !important; }
+  .choice-btn.grade-ok .choice-key { background: #16a34a !important; color: #ffffff !important; border-color: #22c55e !important; }
+  .choice-btn.grade-bad { border-color: #ef4444 !important; background: #2a0e12 !important; }
+  .choice-btn.grade-bad .choice-key { background: #dc2626 !important; color: #ffffff !important; border-color: #ef4444 !important; }
+
+  /* Feedback Box */
+  .feedback {
+    margin-top: 12px; border-radius: 8px; padding: 14px 16px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.partial { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .feedback h3 { margin: 0; font-size: 1rem; }
+  .fb-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;
+    margin: 8px 0 10px;
+  }
+  .fb-pill {
+    background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px; padding: 7px 10px; font-size: 0.85rem;
+  }
+  .fb-steps { margin: 6px 0 0 0; padding-left: 18px; }
+  .fb-steps li { margin-bottom: 4px; }
+
+  .action-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #2d333b;
+  }
+
+  /* Report Card */
+  .report-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 20px; background: #0d1117; color: #f3f4f6;
+    display: none;
+  }
+  .report-card.show { display: block; }
+  .score-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    padding-bottom: 14px; border-bottom: 2px solid #2d333b; margin-bottom: 14px;
+  }
+  .grade-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: 4px solid #4b5563;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.55rem; line-height: 1;
+  }
+  .grade-pass { border-color: #22c55e; color: #4ade80; background: #072414; }
+  .grade-mid  { border-color: #f59e0b; color: #fcd34d; background: #261a07; }
+  .grade-low  { border-color: #ef4444; color: #f87171; background: #2a0e12; }
+
+  .topic-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tbar-card {
+    border: 1px solid #2d333b; border-radius: 7px; padding: 9px 11px; background: #11161f; color: #e5e7eb; font-size: 0.84rem;
+  }
+  .tbar-track { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .tbar-fill { height: 100%; background: #22c55e; }
+
+  table.review-table {
+    width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 10px; color: #e5e7eb;
+  }
+  table.review-table th, table.review-table td {
+    border: 1px solid #2d333b; padding: 7px 8px; text-align: left; vertical-align: top;
+  }
+  table.review-table th { background: #161b22; font-weight: 700; color: #ffffff; }
+  .tag-ok { color: #4ade80; font-weight: 800; }
+  .tag-part { color: #fcd34d; font-weight: 800; }
+  .tag-err { color: #f87171; font-weight: 800; }
+  .inline-card-pill {
+    display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px;
+    border-radius: 4px; border: 1px solid #374151; background: #161b22; font-weight: 800;
+  }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+
+  @media (max-width: 540px) {
+    .review-table { min-width: 480px; font-size: 0.78rem !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Trick-1 Declarer Play Lab
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Best Score: <strong id="statBest">&mdash;</strong></span>
+      <span class="stat-pill">Live Score: <strong id="statLive">0 / 0</strong></span>
+      <span class="stat-pill" id="statMissedPill">Missed: <strong id="statMissed">0</strong></span>
+      <button class="btn danger" id="btnDrillMissed" disabled>Drill Missed Only</button>
+      <button class="btn" id="btnNewSession">New Session</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="study">Study Mode (Instant Feedback)</button>
+      <button class="btn" data-mode="quiz">Quiz Mode (Score at End)</button>
+    </div>
+    <div class="group">
+      <select id="selCategory" class="mode-select" title="Filter by tactic category">
+        <option value="all">All Tactics (20)</option>
+        <option value="nt_holdup">NT Winners &amp; Hold-Up (5)</option>
+        <option value="trumps">Trump Management (5)</option>
+        <option value="finesses">Finesses &amp; Suit Combos (5)</option>
+        <option value="entries">Entries &amp; Unblocking (5)</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="trainerView">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div>
+          <span id="dealProgress">Deal 1 of 20</span>
+          <span id="catBadge" class="badge badge-topic" style="margin-left:6px;"></span>
+          <span id="drillBadge" class="badge badge-vul-red" style="margin-left:6px; display:none;">Missed Drill</span>
+        </div>
+        <div class="group">
+          <span id="timerBadge" class="badge badge-timer">00:00</span>
+          <button class="btn primary" id="btnFinishQuiz" style="display:none; padding:4px 10px;">Grade Quiz Now</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="dealNavDots" class="q-nav-dots"></div>
+    </div>
+
+    <div class="exam-card">
+      <div class="deal-meta-strip">
+        <div class="contract-box">
+          <span id="contractPill" class="contract-pill"></span>
+          <span id="vulBadge" class="badge"></span>
+        </div>
+        <div id="auctionInline" class="auction-inline"></div>
+      </div>
+
+      <div class="pause-bar">
+        <div>
+          <div class="pause-title">Pause at Trick 1 before touching Dummy!</div>
+          <div class="pause-sub">Step 1: Click Dummy's Trick-1 card below (0.5 pts). &nbsp;Step 2: Choose your winning declarer plan (0.5 pts).</div>
+        </div>
+        <button class="btn amber" id="btnHint">Count Winners / Losers Hint</button>
+      </div>
+
+      <div id="hintBox" class="hint-box"></div>
+
+      <div class="bridge-table">
+        <!-- NORTH (DUMMY) -->
+        <div class="hand-panel dummy-panel">
+          <div class="hand-header">
+            <div class="group">
+              <span class="seat-label dummy-lbl">North (Dummy)</span>
+              <span id="northHcp" class="hcp-tag"></span>
+            </div>
+            <span id="step1Prompt" class="step1-prompt"></span>
+          </div>
+          <div id="northHand" class="suits-grid"></div>
+        </div>
+
+        <!-- CENTER ARENA: WEST (LEFT) - TRICK SLOT (CENTER) - EAST (RIGHT) -->
+        <div class="center-arena">
+          <div class="seat-side west-box">
+            <div class="seat-side-title">West (Leader)</div>
+            <div id="westLeadCard"></div>
+            <span class="lead-tag-pill">Opening Lead</span>
+          </div>
+
+          <div class="trick-felt">
+            <span class="compass-lbl compass-n">N</span>
+            <span class="compass-lbl compass-w">W</span>
+            <span class="compass-lbl compass-e">E</span>
+            <span class="compass-lbl compass-s">S</span>
+            <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:#9ca3af; margin-bottom:7px; letter-spacing:0.05em;">Dummy's Trick-1 Play</div>
+            <div id="dummyTrickSlot"></div>
+          </div>
+
+          <div class="seat-side">
+            <div class="seat-side-title">East</div>
+            <div class="east-cardback">3rd</div>
+            <span style="font-size:0.72rem; color:#6b7280; margin-top:7px;">Plays 3rd to Trick 1</span>
+          </div>
+        </div>
+
+        <!-- SOUTH (DECLARER) -->
+        <div class="hand-panel">
+          <div class="hand-header">
+            <div class="group">
+              <span class="seat-label decl-lbl">South (You &mdash; Declarer)</span>
+              <span id="southHcp" class="hcp-tag"></span>
+            </div>
+            <span style="font-size:0.76rem; color:#9ca3af;">Plays 4th to Trick 1</span>
+          </div>
+          <div id="southHand" class="suits-grid"></div>
+        </div>
+      </div>
+
+      <div class="step-label">Step 2 &mdash; Choose the Winning Declarer Plan</div>
+      <div id="choicesList" class="choices-list"></div>
+
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="action-footer">
+        <button class="btn" id="btnPrev">&larr; Prev Deal</button>
+        <div class="group">
+          <button class="btn primary" id="btnCheckStudy" style="display:none;">Check Answer</button>
+          <button class="btn primary" id="btnNext">Next Deal &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportCard" class="report-card">
+    <div class="score-hero">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="gradeCircle" class="grade-circle">A</div>
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.3rem;" id="reportHeadline">Session Complete!</h2>
+          <div id="reportSub" style="color:#9ca3af; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="btn danger" id="btnReportDrillMissed" style="display:none;">Drill Missed Deals</button>
+        <button class="btn primary" id="btnStartFresh">Start Fresh Session</button>
+      </div>
+    </div>
+
+    <div id="catBars" class="topic-bars"></div>
+
+    <div class="step-label">Full Deal-by-Deal Review</div>
+    <div class="table-scroll"><table class="review-table" id="reviewTable"></table></div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUIT_ORDER = ["S", "H", "D", "C"];
+const SUIT_CLASS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SUIT_NAMES = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+const RANK_ORDER = ["A", "K", "Q", "J", "T", "9", "8", "7", "6", "5", "4", "3", "2"];
+const HCP_VAL = { A: 4, K: 3, Q: 2, J: 1 };
+
+const CAT_NAMES = {
+  nt_holdup: "NT Winners & Hold-Up",
+  trumps: "Trump Management",
+  finesses: "Finesses & Suit Combos",
+  entries: "Entries & Unblocking"
+};
+
+const STORAGE_KEY = "sayc_declarer_lab_v1";
+
+// 20 mathematically verified SAYC Declarer Play Deals (5 per category)
+// Card tokens use Suit + Rank (e.g., "SA", "HT", "D9", "C4"); "T" renders as "10".
+// Markup tokens {S}, {H}, {D}, {C} always render as canonical 4-colour Wikimedia SVGs.
+const DEALS = [
+  // ==================== 1. NT WINNERS & HOLD-UP (5) ====================
+  {
+    id: "d01",
+    category: "nt_holdup",
+    contract: "3NT",
+    vul: "None",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "S6",
+    north: { S: ["A","4"], H: ["Q","7","3"], D: ["K","Q","J","9","2"], C: ["8","5","3"] },
+    south: { S: ["7","5","2"], H: ["A","K","8","4"], D: ["T","3"], C: ["A","K","J","4"] },
+    acceptDummyCards: ["S4"],
+    bestDummyLabel: "{S}4",
+    technique: "Rule of 7 Hold-Up",
+    hint: "Top Winners: 6 (1{S}, 3{H}, 0{D}, 2{C}) — Need 3 more tricks! Knocking out {D}A establishes 4 Diamond winners, but you hold only 5 combined Spades.",
+    correctPlan: "Duck Trick 1 ({S}4) and duck Trick 2 (Rule of 7: 7 - 5 = 2 hold-ups), win {S}A on Trick 3, then attack Diamonds to knock out {D}A.",
+    distractors: [
+      "Win {S}A at Trick 1 immediately and knock out {D}A before opponents can switch to Clubs.",
+      "Win {S}A at Trick 1 and cash {H}A-K-Q and {C}A-K first, hoping the {C}Q drops.",
+      "Duck Trick 1 ({S}4), win {S}A on Trick 2, then take an immediate Club finesse ({C}J) instead of playing Diamonds."
+    ],
+    steps: [
+      "Count Top Winners: 1{S} (A) + 3{H} (A,K,Q) + 0{D} + 2{C} (A,K) = 6 top winners. You need 3 more tricks, and knocking out {D}A sets up 4 solid Diamond winners (10 tricks total).",
+      "Apply the Rule of 7: You hold 5 combined Spades (2 in North + 3 in South). 7 - 5 = 2 hold-ups! Play {S}4 at Trick 1 and duck Trick 2, winning {S}A on the third round.",
+      "If West led 4th-best from a 5-card Spade suit and East started with 3 Spades, East is now completely out of Spades! When East later wins {D}A, East has no Spade left to lead through to West's winners."
+    ]
+  },
+  {
+    id: "d02",
+    category: "nt_holdup",
+    contract: "3NT",
+    vul: "None",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "2NT"], ["E", "Pass", true], ["S", "3NT"], ["All", "Pass", true]],
+    lead: "H5",
+    north: { S: ["K","J","5","2"], H: ["A","7"], D: ["J","T","3"], C: ["9","8","6","5"] },
+    south: { S: ["A","Q","T"], H: ["J","6","2"], D: ["A","K","Q","8","4"], C: ["7","3"] },
+    acceptDummyCards: ["HA"],
+    bestDummyLabel: "{H}A",
+    technique: "Refuse the Hold-Up (Dangerous Switch)",
+    hint: "Top Winners: 10 (4{S}, 1{H}, 5{D}, 0{C}) — You already have more than 9 cold tricks! Look closely at your Club holding before deciding whether to duck.",
+    correctPlan: "Grab {H}A immediately at Trick 1 (refuse the Rule of 7 hold-up!) and cash all 10 top tricks before East can get in and switch to wide-open Clubs.",
+    distractors: [
+      "Apply the Rule of 7 (7 - 5 = 2): play {H}7 at Trick 1 and duck twice so East runs out of Hearts.",
+      "Play {H}7 at Trick 1 hoping West underled {H}K-Q so your {H}J can win Trick 1 cheaply.",
+      "Grab {H}A at Trick 1, then duck a Club to establish a Club stopper before running Diamonds."
+    ],
+    steps: [
+      "Count Top Winners FIRST: 4{S} (A,K,Q,J) + 1{H} (A) + 5{D} (A,K,Q,J,10) + 0{C} = 10 cold top tricks! You do NOT need to give up the lead at all.",
+      "Clubs are completely wide open ({C}A-K-Q-J-10 are all missing). If you blindly follow the Rule of 7 and duck {H}5, East wins {H}K or {H}Q and shifts to Clubs, where the defense takes 5 immediate Club tricks to defeat 3NT!",
+      "Rule of 7 only applies when you MUST lose the lead later AND a switch cannot hurt you. Here, win {H}A at Trick 1 and run 10 straight tricks."
+    ]
+  },
+  {
+    id: "d03",
+    category: "nt_holdup",
+    contract: "3NT",
+    vul: "N-S",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "S5",
+    north: { S: ["K","4"], H: ["9","7","3"], D: ["K","Q","J","8","2"], C: ["J","6","4"] },
+    south: { S: ["A","J","6"], H: ["A","K","5","2"], D: ["T","3"], C: ["A","9","8","2"] },
+    acceptDummyCards: ["S4"],
+    bestDummyLabel: "{S}4",
+    technique: "Second Hand Low (Extra Trick + Preserve Entry)",
+    hint: "Top Winners: 5 (2{S}, 2{H}, 0{D}, 1{C}) — Need 4 more from Dummy's Diamonds. Notice {S}K is Dummy's ONLY outside entry!",
+    correctPlan: "Play {S}4 (low) from Dummy to preserve {S}K as Dummy's vital entry to Diamonds (and score a bonus 3rd Spade trick if West led from {S}Q!), then knock out {D}A immediately.",
+    distractors: [
+      "Play {S}K from Dummy at Trick 1 to win in Dummy and immediately lead {D}K to knock out {D}A.",
+      "Play {S}K at Trick 1, then cash {H}A-K and {C}A before touching Diamonds.",
+      "Play {S}4 at Trick 1, duck completely in South ({S}6) to hold up, then attack Clubs."
+    ],
+    steps: [
+      "Count Top Winners: 2{S} (A,K) + 2{H} (A,K) + 0{D} + 1{C} (A) = 5 top winners. You need 4 Diamond tricks from Dummy once {D}A is knocked out.",
+      "Playing {S}4 from Dummy is a double win: (1) If East plays low (West led from {S}Q), South wins {S}J cheaply for a bonus 3rd Spade trick! (2) Even if East puts up {S}Q, South wins {S}A and STILL preserves {S}K as Dummy's ONLY outside entry.",
+      "If you grabbed {S}K at Trick 1, opponents can hold up {D}A twice until South has no Diamond left, stranding Dummy's entire Diamond suit dead forever."
+    ]
+  },
+  {
+    id: "d04",
+    category: "nt_holdup",
+    contract: "3NT",
+    vul: "E-W",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "SK",
+    north: { S: ["A","J","4"], H: ["Q","6","2"], D: ["K","J","8","3"], C: ["T","7","3"] },
+    south: { S: ["7","5","2"], H: ["A","K","9","5"], D: ["Q","T"], C: ["A","K","8","4"] },
+    acceptDummyCards: ["S4"],
+    bestDummyLabel: "{S}4",
+    technique: "The Bath Coup",
+    hint: "Top Winners: 6 (1{S}, 3{H}, 0{D}, 2{C}) — Need 3 more tricks by knocking out {D}A. West's {S}K lead promises {S}Q right behind Dummy's {S}A-J!",
+    correctPlan: "Duck {S}K by playing {S}4 (the classic Bath Coup!) so West cannot continue Spades without giving you both {S}J and {S}A; then knock out {D}A for 9+ tricks.",
+    distractors: [
+      "Win {S}A immediately at Trick 1 before West can shift to another suit, then knock out {D}A.",
+      "Play {S}J under {S}K to unblock Spades and keep {S}A-4 in Dummy.",
+      "Win {S}A at Trick 1 and immediately return {S}J to force out West's {S}Q."
+    ],
+    steps: [
+      "Count Top Winners: 1{S} (A) + 3{H} (A,K,Q) + 0{D} + 2{C} (A,K) = 6 top winners. Knocking out {D}A establishes 3 Diamond winners for 9 tricks.",
+      "West's {S}K lead shows {S}K-Q-10-x-x. If you win {S}A at Trick 1, you immediately set up West's {S}Q-10-9 as winners whenever the defense gets in with {D}A.",
+      "By playing {S}4 (the Bath Coup), you trap West! If West continues Spades, your {S}J and {S}A BOTH win (2 stoppers and East is often exhausted). If West shifts, you win and knock out {D}A with {S}A-J still poised over West's {S}Q."
+    ]
+  },
+  {
+    id: "d05",
+    category: "nt_holdup",
+    contract: "3NT",
+    vul: "Both",
+    auction: [["S", "1{D}"], ["W", "Pass", true], ["N", "1{H}"], ["E", "Pass", true], ["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "CJ",
+    north: { S: ["K","8","6"], H: ["K","Q","T","3"], D: ["Q","7","4","2"], C: ["A","5"] },
+    south: { S: ["A","7","4"], H: ["9","5","2"], D: ["A","K","8","5"], C: ["Q","9","4"] },
+    acceptDummyCards: ["C5"],
+    bestDummyLabel: "{C}5",
+    technique: "Second Hand Low Creates Two Stoppers",
+    hint: "Top Winners: 6 (2{S}, 0{H}, 3{D}, 1{C}) — Need 3 more tricks by knocking out {H}A. West's {C}J lead denies {C}K (so East holds {C}K!).",
+    correctPlan: "Play {C}5 (low) from Dummy to guarantee TWO Club stoppers (win {C}Q if East ducks, or keep both {C}A and {C}Q if East rises {C}K!), then knock out {H}A safely.",
+    distractors: [
+      "Win {C}A in Dummy at Trick 1 so you can lead {H}K immediately to knock out {H}A.",
+      "Win {C}A at Trick 1 and run {D}A-K-Q and {S}A-K first, hoping Diamonds break 3-2.",
+      "Play {C}5 at Trick 1, let {C}J hold the trick in West, and hope West switches to Hearts."
+    ],
+    steps: [
+      "Count Top Winners: 2{S} (A,K) + 0{H} (missing {H}A) + 3{D} (A,K,Q) + 1{C} (A) = 6 top winners. Knocking out {H}A yields 3 Heart tricks (9 total), so you MUST keep Clubs stopped!",
+      "In SAYC, a {C}J lead is top of a {C}J-10-x sequence and denies {C}K. If you grab {C}A at Trick 1, East's {C}K will swallow South's {C}Q later when the defense wins {H}A, leaving you with only 1 Club stopper!",
+      "Play {C}5 at Trick 1: if East plays low, South wins {C}Q cheaply while {C}A remains as a 2nd stopper; if East puts up {C}K, South ducks {C}4 and BOTH {C}A and {C}Q become winners!"
+    ]
+  },
+
+  // ==================== 2. TRUMP MANAGEMENT (5) ====================
+  {
+    id: "d06",
+    category: "trumps",
+    contract: "4{S}",
+    vul: "None",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "2{S}"], ["E", "Pass", true], ["S", "4{S}"], ["All", "Pass", true]],
+    lead: "HK",
+    north: { S: ["J","6","4"], H: ["A","8","5","2"], D: ["9","4"], C: ["K","9","7","3"] },
+    south: { S: ["A","K","Q","9","5"], H: ["7","4"], D: ["A","8","5","2"], C: ["A","2"] },
+    acceptDummyCards: ["HA"],
+    bestDummyLabel: "{H}A",
+    technique: "Delay Trumps to Ruff in Short Hand",
+    hint: "Losers from South: 0{S}, 1{H}, 3{D}, 0{C} = 4 losers (allowed 3 in 4{S}). Where can you eliminate at least 1 losing Diamond?",
+    correctPlan: "Win {H}A at Trick 1, DO NOT draw trumps — immediately play {D}A and a Diamond so you can ruff losing Diamonds in Dummy (the short trump hand) before drawing trumps.",
+    distractors: [
+      "Win {H}A at Trick 1, immediately draw 3 rounds of trumps ({S}A-K-Q), then play {D}A and hope Diamonds split 3-3.",
+      "Duck {H}K at Trick 1 ({H}2) to hold up Hearts, then win {H}A on Trick 2 and draw all trumps.",
+      "Win {H}A at Trick 1, cash {C}A-K immediately, then draw trumps and surrender 3 Diamonds."
+    ],
+    steps: [
+      "Count Losers from South (the 5-card master trump hand): 0{S} + 1{H} ({H}7) + 3{D} ({D}8,5,2) + 0{C} (covered by {C}A-K) = 4 losers. You MUST eliminate at least 1 Diamond loser!",
+      "Win {H}A immediately at Trick 1 (ducking risks a trump switch that attacks your Dummy trumps!).",
+      "Delay drawing trumps! Cash {D}A and concede a Diamond right away. Win the defense's return and ruff 1 (or even 2!) losing Diamonds with Dummy's small trumps BEFORE pulling trumps with {S}A-K-Q."
+    ]
+  },
+  {
+    id: "d07",
+    category: "trumps",
+    contract: "4{H}",
+    vul: "N-S",
+    auction: [["S", "1{H}"], ["W", "Pass", true], ["N", "3{H}"], ["E", "Pass", true], ["S", "4{H}"], ["All", "Pass", true]],
+    lead: "D9",
+    north: { S: ["K","Q","3"], H: ["J","T","6","2"], D: ["A","Q","4"], C: ["7","5","2"] },
+    south: { S: ["A","7","4"], H: ["A","K","Q","8","5"], D: ["6","3"], C: ["A","9","6"] },
+    acceptDummyCards: ["DA"],
+    bestDummyLabel: "{D}A",
+    technique: "Refuse Dangerous Trick-1 Finesse & Draw Trumps",
+    hint: "Losers from South: 0{S}, 0{H}, 1{D}, 2{C} = ONLY 3 losers! You are already cold for 4{H} unless the defense scores a ruff.",
+    correctPlan: "Refuse the {D}Q finesse! Rise with {D}A at Trick 1 (guarding against a singleton {D}9 lead), immediately draw all trumps, and claim 10 safe tricks.",
+    distractors: [
+      "Take the free {D}Q finesse at Trick 1; if {D}Q wins, you make an overtrick and only lose 2 Clubs.",
+      "Play {D}4 (low) from Dummy at Trick 1 to duck West's suspicious {D}9 lead.",
+      "Rise with {D}A at Trick 1, then immediately lead a low Club to set up Clubs before drawing trumps."
+    ],
+    steps: [
+      "Count Losers from South: 0{S} (A,K,Q) + 0{H} (9 trumps with A,K,Q,J,10) + 1{D} ({D}6) + 2{C} ({C}9,6) = 3 losers total! Your 4{H} contract is 100% COLD without needing any finesse.",
+      "West's {D}9 lead screams singleton (or doubleton)! If you greedily finesse {D}Q at Trick 1 for an overtrick, East wins {D}K and immediately returns a Diamond for West to ruff — plus 2 Club losers later = DOWN 1!",
+      "Protect your contract first: slam down {D}A at Trick 1, draw trumps immediately ({H}A-K-Q), cash your winners, and happily concede 1 Diamond and 2 Clubs."
+    ]
+  },
+  {
+    id: "d08",
+    category: "trumps",
+    contract: "4{S}",
+    vul: "None",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "2{H}"], ["E", "Pass", true], ["S", "2{S}"], ["W", "Pass", true], ["N", "4{S}"], ["All", "Pass", true]],
+    lead: "DQ",
+    north: { S: ["T","6","2"], H: ["A","K","Q","9","4"], D: ["A","5"], C: ["8","7","4"] },
+    south: { S: ["K","Q","J","9","5"], H: ["J","3"], D: ["8","4","2"], C: ["K","Q","6"] },
+    acceptDummyCards: ["DA"],
+    bestDummyLabel: "{D}A",
+    technique: "Pitch Losers Before Knocking Out Trump Ace",
+    hint: "Losers from South: 1{S} ({S}A), 0{H}, 2{D}, 1{C} ({C}A) = 4 losers! Notice you MUST lose the lead to {S}A if you touch trumps first.",
+    correctPlan: "Win {D}A at Trick 1, DO NOT touch trumps yet — immediately cash {H}A-K-Q to discard a losing Diamond from South BEFORE knocking out {S}A!",
+    distractors: [
+      "Win {D}A at Trick 1, immediately lead {S}K to knock out {S}A before opponents can ruff Hearts.",
+      "Duck {D}Q at Trick 1 ({D}5) to break the defense's Diamond communication, then draw trumps.",
+      "Win {D}A at Trick 1, immediately lead a Club toward {C}K-Q to knock out {C}A first."
+    ],
+    steps: [
+      "Count Losers from South: 1{S} ({S}A) + 0{H} + 2{D} ({D}8,4) + 1{C} ({C}A) = 4 losers (need to eliminate 1 loser!).",
+      "West's {D}Q lead attacks your vulnerable Diamonds right away. If you win {D}A and immediately lead trumps, the defense wins {S}A, cashes TWO immediate Diamond tricks ({D}K, {D}J), and still scores {C}A = DOWN 1!",
+      "Instead, win {D}A at Trick 1 and immediately cash {H}A, {H}K, and {H}Q — pitching {D}4 (a Diamond loser!) on {H}Q! Now you only have 1 Diamond loser left, so you can safely knock out {S}A and {C}A for 10+ tricks."
+    ]
+  },
+  {
+    id: "d09",
+    category: "trumps",
+    contract: "4{S}",
+    vul: "E-W",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "3{S}"], ["E", "Pass", true], ["S", "4{S}"], ["All", "Pass", true]],
+    lead: "CK",
+    north: { S: ["T","9","6","2"], H: ["9","6","4","2"], D: ["A","K","5"], C: ["A","3"] },
+    south: { S: ["A","K","Q","8","4"], H: ["A"], D: ["7","3","2"], C: ["8","6","5","2"] },
+    acceptDummyCards: ["CA"],
+    bestDummyLabel: "{C}A",
+    technique: "Cash Side Winners Before Crossruffing",
+    hint: "Side Winners: 4 ({C}A, {H}A, {D}A, {D}K) + 9 powerful trumps! You can score 6+ trump tricks by crossruffing Hearts and Clubs — what must you cash FIRST?",
+    correctPlan: "Win {C}A at Trick 1, cash your side winners ({H}A, {D}A, {D}K) IMMEDIATELY before opponents can discard Diamonds, then crossruff Clubs in Dummy and Hearts in South (never draw trumps!).",
+    distractors: [
+      "Win {C}A at Trick 1 and start crossruffing Hearts and Clubs immediately, saving {D}A-K for the end.",
+      "Win {C}A at Trick 1, draw 3 rounds of trumps ({S}A-K-Q), and then try to set up a long Club.",
+      "Duck {C}K at Trick 1 ({C}3) to cut defenders' communication, then win {C}A on Trick 2."
+    ],
+    steps: [
+      "Count Tricks on a Crossruff: 4 side-suit tricks ({C}A, {H}A, {D}A, {D}K) + 6 to 7 trump tricks by ruffing Clubs in Dummy and Hearts in South = 10–11 tricks easily! (If you draw trumps, you lose 3 Clubs + 1 Diamond = DOWN 1.)",
+      "Win {C}A at Trick 1 (never duck and invite a trump switch!).",
+      "Golden Crossruff Rule: ALWAYS cash your side-suit Aces and Kings ({H}A, {D}A, {D}K) BEFORE starting the crossruff! Otherwise, opponents will pitch their Diamonds while you ruff Hearts and Clubs, and then ruff your {D}A or {D}K!"
+    ]
+  },
+  {
+    id: "d10",
+    category: "trumps",
+    contract: "4{H}",
+    vul: "Both",
+    auction: [["S", "1{H}"], ["W", "Pass", true], ["N", "3{H}"], ["E", "Pass", true], ["S", "4{H}"], ["All", "Pass", true]],
+    lead: "CK",
+    north: { S: ["A","6","3","2"], H: ["K","9","5","2"], D: ["J","8","6","4","2"], C: [] },
+    south: { S: ["8","5","4"], H: ["A","Q","J","7","4"], D: ["A","K"], C: ["9","6","3"] },
+    acceptDummyCards: ["H2", "H5"],
+    bestDummyLabel: "{H}2 or {H}5",
+    technique: "Ruff Low From Void & Repeat Ruffs Before Trumps",
+    hint: "Losers from South: 2{S}, 0{H}, 0{D}, 3{C} = 5 losers! Dummy is VOID in Clubs — you must ruff at least TWO Clubs in Dummy before drawing trumps.",
+    correctPlan: "Ruff {C}K LOW in Dummy ({H}2 or {H}5) at Trick 1, then cross twice via {D}A and {D}K to ruff BOTH remaining losing Clubs in Dummy before drawing trumps!",
+    distractors: [
+      "Ruff {C}K with {H}K in Dummy at Trick 1, immediately draw all trumps, and surrender 2 Clubs and 2 Spades.",
+      "Discard a small Diamond ({D}2) from Dummy at Trick 1 to save Dummy's trumps for drawing trumps.",
+      "Ruff {C}K low in Dummy, immediately draw 3 rounds of trumps ({H}K-A-Q), then cash {D}A-K."
+    ],
+    steps: [
+      "Count Losers from South: 2{S} ({S}8,5) + 0{H} (9 solid trumps) + 0{D} ({D}A,K) + 3{C} ({C}9,6,3) = 5 losers! You must eliminate at least 2 Club losers to make 4{H}.",
+      "Dummy is VOID in Clubs! Ruff {C}K with a small trump ({H}2 or {H}5 — save {H}K to ruff the 3rd round safely if needed!). That immediately erases your 1st Club loser.",
+      "Do NOT draw trumps after Trick 1! Cross to South with {D}A, ruff your 2nd Club low in Dummy, cross back via {D}K, and ruff your 3rd Club high ({H}K). Now draw trumps with {H}A-Q-J and lose only 2 Spades (11 tricks!)."
+    ]
+  },
+
+  // ==================== 3. FINESSES & SUIT COMBOS (5) ====================
+  {
+    id: "d11",
+    category: "finesses",
+    contract: "4{S}",
+    vul: "None",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "3{S}"], ["E", "Pass", true], ["S", "4{S}"], ["All", "Pass", true]],
+    lead: "DK",
+    north: { S: ["T","7","6","2"], H: ["A","Q","5"], D: ["A","6","3"], C: ["J","8","4"] },
+    south: { S: ["A","K","J","9","4"], H: ["K","4","2"], D: ["8","5","2"], C: ["A","9"] },
+    acceptDummyCards: ["DA"],
+    bestDummyLabel: "{D}A",
+    technique: "Eight Ever, Nine Never (Play for the Drop)",
+    hint: "Losers from South: 0–1{S} ({S}Q), 0{H}, 2{D}, 1{C} = 3 or 4 losers. Count your combined Spades (5 + 4 = 9) missing only the Queen!",
+    correctPlan: "Win {D}A at Trick 1, then follow 'Nine Never': cash {S}A and {S}K playing for the 2-2 drop of {S}Q (higher odds than finessing with 9 cards!), then claim 10 tricks.",
+    distractors: [
+      "Win {D}A at Trick 1 and immediately lead {S}10 from Dummy to run a finesse against East's {S}Q.",
+      "Duck {D}K at Trick 1 ({D}3) to preserve {D}A as an entry for two Spade finesses.",
+      "Win {D}A at Trick 1, cash {S}A, then cross to {H}A and finesse {S}J against East."
+    ],
+    steps: [
+      "Count Losers from South: 0–1{S} ({S}Q) + 0{H} ({H}A,K,Q) + 2{D} ({D}8,5) + 1{C} ({C}9) = 3 losers if you pick up {S}Q, 4 losers if you misguess it!",
+      "Win {D}A immediately at Trick 1 (you have no reason to duck and risk a switch).",
+      "With 9 combined cards missing only the Queen (4 cards out), 'Nine Never' applies: cashing {S}A and {S}K drops {S}Q whenever trumps split 2-2 (40.7%) OR singleton {S}Q in either hand (12.4%) = ~53% vs 50% for a finesse!"
+    ]
+  },
+  {
+    id: "d12",
+    category: "finesses",
+    contract: "3NT",
+    vul: "E-W",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "H5",
+    north: { S: ["K","8","4"], H: ["A","Q","4"], D: ["9","6","3","2"], C: ["Q","7","3"] },
+    south: { S: ["A","Q","7"], H: ["7","6","2"], D: ["A","K","5"], C: ["K","T","8","4"] },
+    acceptDummyCards: ["HQ"],
+    bestDummyLabel: "{H}Q",
+    technique: "Free Finesse at Trick 1",
+    hint: "Top Winners: 6 (3{S}, 1{H}, 2{D}, 0{C}) — Need 3 more tricks (Clubs will give 2–3 once {C}A is knocked out). Can playing {H}Q at Trick 1 EVER cost a Heart trick?",
+    correctPlan: "Take the FREE finesse by playing {H}Q at Trick 1! If West led from {H}K, you score 2 Heart tricks (even if East holds {H}K, {H}A still wins 1 trick), then knock out {C}A.",
+    distractors: [
+      "Rise with {H}A at Trick 1 to ensure winning Trick 1 immediately, then knock out {C}A.",
+      "Play {H}4 (low) from Dummy at Trick 1 to duck Hearts once under the Rule of 7.",
+      "Rise with {H}A at Trick 1, cash {S}A-K-Q and {D}A-K, then hope opponents lead Clubs for you."
+    ],
+    steps: [
+      "Count Top Winners: 3{S} (A,K,Q) + 1{H} (A) + 2{D} (A,K) + 0{C} (missing {C}A) = 6 top winners. You need 3 more tricks from Clubs and Hearts.",
+      "Test {H}Q vs {H}A at Trick 1: If West led 4th-best from {H}K, playing {H}Q WINS Trick 1 and leaves {H}A for a bonus 2nd Heart trick! If East has {H}K, you STILL get 1 Heart trick ({H}A) — the exact same 1 trick you would get by rising {H}A!",
+      "Playing {H}Q is a true zero-downside FREE finesse. Win {H}Q (or win the return with {H}A) and immediately attack Clubs to establish 9–10 tricks."
+    ]
+  },
+  {
+    id: "d13",
+    category: "finesses",
+    contract: "3NT",
+    vul: "None",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "C4",
+    north: { S: ["K","8","5"], H: ["Q","7","4"], D: ["9","6","3","2"], C: ["A","J","T"] },
+    south: { S: ["A","Q","4"], H: ["A","K","8","3"], D: ["A","7","5"], C: ["6","5","2"] },
+    acceptDummyCards: ["CJ", "CT"],
+    bestDummyLabel: "{C}J or {C}10",
+    technique: "75% Double Finesse (A-J-10)",
+    hint: "Top Winners: 8 (3{S}, 3{H}, 1{D}, 1{C}) — You need EXACTLY ONE more trick! Look at Dummy's {C}A-J-10 on West's low Club lead.",
+    correctPlan: "Play {C}J or {C}10 at Trick 1 (75% Double Finesse!): if it wins, you immediately have 9 cold tricks; if East wins {C}K or {C}Q, lead a 2nd Club later toward Dummy's {C}A-J/10!",
+    distractors: [
+      "Win {C}A at Trick 1, cash 3 Spades and 3 Hearts, and hope Diamonds split 3-3 for your 9th trick.",
+      "Win {C}A at Trick 1 and immediately return {C}J to try to drop {C}K-Q doubleton.",
+      "Play {C}A at Trick 1 so East cannot win Trick 1 and switch to Diamonds."
+    ],
+    steps: [
+      "Count Top Winners: 3{S} (A,K,Q) + 3{H} (A,K,Q) + 1{D} (A) + 1{C} (A) = 8 top winners. You need just 1 extra trick to make 3NT!",
+      "West's low {C}4 lead hands you a golden 75% Double Finesse with {C}A-J-10! Play {C}J or {C}10 at Trick 1: if West led from both {C}K and {C}Q, it wins immediately for 9 cold tricks!",
+      "If East wins {C}K (or {C}Q), win the return in South and lead another Club toward Dummy's remaining {C}A-J/10. You score 2 Club tricks whenever West holds {C}K, {C}Q, or BOTH (75%!), whereas rising {C}A at Trick 1 throws that 75% chance away."
+    ]
+  },
+  {
+    id: "d14",
+    category: "finesses",
+    contract: "3NT",
+    vul: "N-S",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "SQ",
+    north: { S: ["A","5","2"], H: ["9","6","3"], D: ["A","J","9","4"], C: ["K","8","4"] },
+    south: { S: ["7","4","3"], H: ["A","K","5"], D: ["K","T","6","2"], C: ["A","Q","5"] },
+    acceptDummyCards: ["S2", "S5"],
+    bestDummyLabel: "{S}2 or {S}5",
+    technique: "Avoidance Play (Two-Way Finesse Into Safe Hand)",
+    hint: "Top Winners: 8 (1{S}, 2{H}, 2{D}, 3{C}) — Need 1 more trick from your two-way Diamond finesse for {D}Q! Identify the Danger Hand (West) vs the Safe Hand (East).",
+    correctPlan: "Hold up {S}A once ({S}2 or {S}5 — Rule of 7: 7 - 6 = 1), win {S}A on Trick 2, then cash {D}K and finesse {D}J INTO EAST (the safe hand, now out of Spades!).",
+    distractors: [
+      "Win {S}A at Trick 1, then cash {D}A and finesse {D}10 into West hoping East holds {D}Q.",
+      "Hold up {S}A once ({S}2 or {S}5), win Trick 2, then cash {D}A and finesse {D}10 against West.",
+      "Win {S}A at Trick 1, cash {C}A-K-Q and {H}A-K, then cash {D}A-K hoping {D}Q drops doubleton."
+    ],
+    steps: [
+      "Count Top Winners: 1{S} (A) + 2{H} (A,K) + 2{D} (A,K) + 3{C} (A,K,Q) = 8 top winners. You need 1 extra trick from your 8-card Diamond suit ({D}A-J-9-4 opposite {D}K-10-6-2).",
+      "West's {S}Q lead marks West with a long Spade sequence ({S}Q-J-10-9-x) — WEST is the Danger Hand! First, apply the Rule of 7 (7 - 6 = 1): duck Trick 1 ({S}2 or {S}5) and win {S}A on Trick 2 to exhaust East of Spades.",
+      "Now take the two-way Diamond finesse INTO EAST (the Safe Hand!): cash {D}K in South, then lead {D}2 toward Dummy's {D}A-J-9 and play {D}J if West plays low. Even if East wins {D}Q, East has no Spades left — West NEVER gets in!"
+    ]
+  },
+  {
+    id: "d15",
+    category: "finesses",
+    contract: "4{H}",
+    vul: "Both",
+    auction: [["E", "2{S}", true], ["S", "3{H}"], ["W", "Pass", true], ["N", "4{H}"], ["All", "Pass", true]],
+    lead: "DK",
+    north: { S: ["A","Q","J","T"], H: ["J","8","2"], D: ["A","7","4"], C: ["8","5","3"] },
+    south: { S: ["4"], H: ["A","K","Q","9","6","3"], D: ["J","5","2"], C: ["A","9","6"] },
+    acceptDummyCards: ["DA"],
+    bestDummyLabel: "{D}A",
+    technique: "Ruffing Finesse Against Marked Honour",
+    hint: "Losers from South: 0{S}, 0{H}, 2{D}, 2{C} = 4 losers! East opened Weak 2{S} (6 Spades, strongly marking East with {S}K!).",
+    correctPlan: "Win {D}A at Trick 1, cash {S}A, draw trumps ending in Dummy ({H}J), then lead {S}Q for a RUFFING FINESSE against East's marked {S}K to discard losing Diamonds/Clubs!",
+    distractors: [
+      "Win {D}A at Trick 1, draw trumps ending in South, and give up 2 Diamonds and 2 Clubs hoping for a squeeze.",
+      "Duck {D}K at Trick 1 ({D}4) to protect {D}J, then win {D}A on Trick 2 and lead Clubs.",
+      "Win {D}A at Trick 1, cash {S}A, and immediately ruff {S}Q in South to try to drop {S}K doubleton."
+    ],
+    steps: [
+      "Count Losers from South: 0{S} ({S}A covers singleton {S}4) + 0{H} (9 solid trumps) + 2{D} ({D}J,5) + 2{C} ({C}9,6) = 4 losers. You need to discard at least 1 loser!",
+      "East opened Weak 2{S} (showing 6 Spades headed by {S}K). Win {D}A at Trick 1, cash {S}A (clearing South's singleton {S}4), and draw trumps ({H}A, {H}K, then {H}3 to Dummy's {H}J).",
+      "Lead {S}Q from Dummy for a classic Ruffing Finesse! If East covers with {S}K, South ruffs and Dummy's {S}J and {S}10 discard TWO losers! If East ducks {S}K, South discards a losing Club/Diamond while {S}Q wins, then repeats with {S}J!"
+    ]
+  },
+
+  // ==================== 4. ENTRIES & UNBLOCKING (5) ====================
+  {
+    id: "d16",
+    category: "entries",
+    contract: "3NT",
+    vul: "None",
+    auction: [["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "H5",
+    north: { S: ["8","6","3"], H: ["A","4"], D: ["A","J","T","9","5"], C: ["J","7","4"] },
+    south: { S: ["A","K","5"], H: ["K","8","6","2"], D: ["K","Q"], C: ["Q","9","5","2"] },
+    acceptDummyCards: ["H4"],
+    bestDummyLabel: "{H}4",
+    technique: "Unblock Short Hand First (Save Dummy Entry)",
+    hint: "Top Winners: 9 COLD (2{S}, 2{H}, 5{D}, 0{C})! Look at the blocked Diamonds ({D}K-Q opposite {D}A-J-10-9-5) and count Dummy's outside entries.",
+    correctPlan: "Play {H}4 (low) from Dummy to win {H}K in South! Immediately UNBLOCK {D}K and {D}Q from South first, THEN cross to Dummy's preserved {H}A to run {D}A-J-10 for 9 cold tricks!",
+    distractors: [
+      "Win {H}A in Dummy at Trick 1, cash {D}A, then play {D}5 to {D}K and {D}Q.",
+      "Win {H}A in Dummy at Trick 1, lead {D}5 to {D}K, cash {D}Q, then try to cross back via Clubs.",
+      "Play {H}4 from Dummy, win {H}K in South, then cash {S}A-K and knock out {C}A before touching Diamonds."
+    ],
+    steps: [
+      "Count Top Winners: 2{S} (A,K) + 2{H} (A,K) + 5{D} (A,K,Q,J,10) + 0{C} = 9 COLD top winners — IF you don't strand Dummy's Diamonds!",
+      "Spot the blockage: South holds doubleton {D}K-Q opposite Dummy's {D}A-J-10-9-5, and {H}A is Dummy's ONLY outside entry! If you win {H}A at Trick 1, you destroy your bridge to Dummy before {D}K-Q are cleared.",
+      "Play {H}4 at Trick 1 and win {H}K in South. Cash {D}K and {D}Q (unblocking the short hand first!), then lead a Heart to Dummy's saved {H}A and cash {D}A, {D}J, {D}10 plus {S}A-K = 9 cold tricks!"
+    ]
+  },
+  {
+    id: "d17",
+    category: "entries",
+    contract: "3NT",
+    vul: "E-W",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "2{C}"], ["E", "Pass", true], ["S", "2{S}"], ["W", "Pass", true], ["N", "2NT"], ["E", "Pass", true], ["S", "3NT"], ["All", "Pass", true]],
+    lead: "H5",
+    north: { S: ["8","4"], H: ["A","3"], D: ["9","7","5","2"], C: ["K","Q","J","T","6"] },
+    south: { S: ["A","K","Q","7","5","2"], H: ["K","6","2"], D: ["A","8","4"], C: ["7"] },
+    acceptDummyCards: ["H3"],
+    bestDummyLabel: "{H}3",
+    technique: "Preserve Dummy's Only Entry to a Long Suit",
+    hint: "Top Winners: 6 (3{S}, 2{H}, 1{D}, 0{C}) — Dummy's Clubs give 4 winners once {C}A is knocked out, but South has singleton {C}7 and Dummy has ONLY ONE outside entry!",
+    correctPlan: "Play {H}3 (low) from Dummy to win {H}K in South — PRESERVING {H}A in Dummy! Immediately lead singleton {C}7 to knock out {C}A, then cross to {H}A later to run 4 Club winners!",
+    distractors: [
+      "Win {H}A in Dummy at Trick 1 and immediately lead {C}K from Dummy to knock out {C}A.",
+      "Win {H}A in Dummy at Trick 1, cross to South with {H}K, and test Spades hoping for a 3-3 split first.",
+      "Play {H}3 from Dummy, win {H}K in South, cash {S}A-K-Q immediately, then lead {C}7."
+    ],
+    steps: [
+      "Count Top Winners: 3{S} (A,K,Q) + 2{H} (A,K) + 1{D} (A) + 0{C} (missing {C}A) = 6 top winners. Knocking out {C}A sets up 4 solid Club tricks (10 total) — no 3-3 Spade break needed!",
+      "Because South holds singleton {C}7, once you play one round of Clubs South is VOID in Clubs. Dummy's {H}A is the ONLY way to reach Dummy's established Clubs!",
+      "Play {H}3 at Trick 1, win {H}K in South, and immediately lead {C}7 to knock out {C}A. Win the return, cross to Dummy's preserved {H}A, and cash {C}K-Q-J-10 for 10 easy tricks! (Winning {H}A at Trick 1 strands all 4 Clubs dead.)"
+    ]
+  },
+  {
+    id: "d18",
+    category: "entries",
+    contract: "3NT",
+    vul: "None",
+    auction: [["S", "1{C}"], ["W", "Pass", true], ["N", "1{D}"], ["E", "Pass", true], ["S", "2NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "SQ",
+    north: { S: ["T","5","2"], H: ["9","6","3"], D: ["A","K","8","5","4"], C: ["J","6"] },
+    south: { S: ["A","K","4"], H: ["A","K","8","2"], D: ["7","3"], C: ["A","9","5","3"] },
+    acceptDummyCards: ["S2", "S5"],
+    bestDummyLabel: "{S}2 or {S}5",
+    technique: "Duck in Your Work Suit to Maintain Communication",
+    hint: "Top Winners: 7 (2{S}, 2{H}, 2{D}, 1{C}) — Need 2 more tricks from Dummy's Diamonds, but Dummy has ZERO side entries! Also protect {S}10 at Trick 1.",
+    correctPlan: "Play low ({S}2 or {S}5 — save {S}10!), win {S}K in South, then DUCK the first round of Diamonds ({D}3 to {D}4!) so {D}7 remains as your entry to cash {D}A-K-8-5 when Diamonds split 3-3!",
+    distractors: [
+      "Play low ({S}2 or {S}5), win {S}K in South, cash {D}A and {D}K immediately, then concede a 3rd Diamond.",
+      "Play {S}10 from Dummy under {S}Q to unblock Spades, win {S}K, and immediately cash {D}A-K.",
+      "Play low ({S}2 or {S}5), win {S}K in South, and immediately duck a Club to set up a 4th Club trick."
+    ],
+    steps: [
+      "Count Top Winners: 2{S} (A,K) + 2{H} (A,K) + 2{D} (A,K) + 1{C} (A) = 7 top winners. You need 2 more tricks from Dummy's 5-card Diamond suit, and Dummy has ZERO outside entries!",
+      "At Trick 1, play {S}2 or {S}5 (never drop {S}10 under {S}Q — {S}10 guards the 3rd round of Spades!) and win {S}K in South.",
+      "At Trick 2, DUCK a Diamond completely (lead {D}3, play {D}4 from Dummy)! Because you saved {D}7 in South, after winning the defense's return you lead {D}7 to {D}A-K — whenever Diamonds split 3-3 (or {D}Q-J doubleton), {D}8 and {D}5 BOTH cash for 9 tricks! (Cashing {D}A-K first strands them forever.)"
+    ]
+  },
+  {
+    id: "d19",
+    category: "entries",
+    contract: "4{S}",
+    vul: "N-S",
+    auction: [["S", "1{S}"], ["W", "Pass", true], ["N", "2{D}"], ["E", "Pass", true], ["S", "3{S}"], ["W", "Pass", true], ["N", "4{S}"], ["All", "Pass", true]],
+    lead: "HQ",
+    north: { S: ["7","4"], H: ["A","5","4"], D: ["K","Q","J","T","6"], C: ["8","6","3"] },
+    south: { S: ["A","K","Q","J","9","5"], H: ["K","6","2"], D: ["3"], C: ["A","9","7"] },
+    acceptDummyCards: ["H4", "H5"],
+    bestDummyLabel: "{H}4 or {H}5",
+    technique: "Preserve Dummy's Only Entry in a Suit Contract",
+    hint: "Losers from South: 0{S}, 1{H}, 1{D} ({D}A), 2{C} = 4 losers (and Dummy has NO ruffs!). Dummy's {H}A is the ONLY entry to reach {D}K-Q-J-10!",
+    correctPlan: "Play low ({H}4 or {H}5) to win {H}K in South — SAVING {H}A in Dummy! Draw trumps, knock out {D}A with singleton {D}3, then cross to {H}A to discard BOTH losing Clubs and {H}2 on {D}K-Q-J!",
+    distractors: [
+      "Win {H}A in Dummy at Trick 1 and immediately lead {D}K to knock out {D}A while you are in Dummy.",
+      "Win {H}A in Dummy at Trick 1, draw all trumps, and try to ruff a Club in Dummy.",
+      "Play low ({H}4 or {H}5), win {H}K, then cash {C}A and give up 2 Clubs before touching Diamonds."
+    ],
+    steps: [
+      "Count Losers from South: 0{S} + 1{H} ({H}2) + 1{D} ({D}A) + 2{C} ({C}9,7) = 4 losers! Because Dummy matches South's length in Hearts (3) and Clubs (3), there are NO ruffs in Dummy — you MUST discard losers on Dummy's Diamonds!",
+      "Look at Dummy's entries: {S}7-4 are too small to win a trump trick, so {H}A is Dummy's SOLE outside entry! If you win {H}A at Trick 1, Dummy's entire {D}K-Q-J-10 suit becomes stranded dead after {D}A wins.",
+      "Play {H}4 or {H}5 at Trick 1 and win {H}K in South. Draw trumps ({S}A-K-Q), lead singleton {D}3 to knock out {D}A, win the return, cross to Dummy's preserved {H}A, and pitch your 2 Club losers and 1 Heart loser on {D}K-Q-J for 11 tricks!"
+    ]
+  },
+  {
+    id: "d20",
+    category: "entries",
+    contract: "3NT",
+    vul: "Both",
+    auction: [["S", "1{C}"], ["W", "Pass", true], ["N", "1{D}"], ["E", "Pass", true], ["S", "1NT"], ["W", "Pass", true], ["N", "3NT"], ["All", "Pass", true]],
+    lead: "S5",
+    north: { S: ["K","6","3"], H: ["A","K","Q","4"], D: ["A","7","6","5","2"], C: ["8"] },
+    south: { S: ["A","4"], H: ["J","5","2"], D: ["J","4","3"], C: ["K","Q","J","T","7"] },
+    acceptDummyCards: ["SK"],
+    bestDummyLabel: "{S}K",
+    technique: "Win in Dummy to Preserve Declarer's Only Entry",
+    hint: "Top Winners: 6 (2{S}, 3{H}, 1{D}, 0{C}) — South's Clubs yield 4 winners once {C}A is knocked out, but Dummy has singleton {C}8 and {S}A is South's ONLY sure entry!",
+    correctPlan: "Win {S}K in Dummy at Trick 1 — PRESERVING {S}A in South! Immediately lead Dummy's singleton {C}8 to knock out {C}A, then use {S}A later to reach South and run 4 Club winners!",
+    distractors: [
+      "Play {S}3 (low) from Dummy at Trick 1, win {S}A in South, and immediately lead {C}K to knock out {C}A.",
+      "Play {S}3 (low) from Dummy at Trick 1, win {S}A in South, then cash {H}A-K-Q hoping {H}J becomes an entry.",
+      "Win {S}K in Dummy at Trick 1, immediately cash {H}A-K-Q and {D}A, then play {D}7 hoping Diamonds break 3-2."
+    ],
+    steps: [
+      "Count Top Winners: 2{S} (A,K) + 3{H} (A,K,Q) + 1{D} (A) + 0{C} (missing {C}A) = 6 top winners. Knocking out {C}A establishes 4 solid Club tricks in South (10 tricks total!).",
+      "Check South's entries: Dummy has singleton {C}8, {H}J is crushed under Dummy's {H}A-K-Q, and {D}K-Q are both missing — so {S}A is South's ONLY guaranteed entry!",
+      "If you play low at Trick 1 and win {S}A in South, you burn your ONLY bridge back to South's Clubs! Instead, win {S}K in Dummy at Trick 1, immediately lead {C}8 to force out {C}A, and later cross to {S}A to cash {C}Q-J-10-7 for 10 tricks!"
+    ]
+  }
+];
+
+// ==================== FORMATTING HELPERS ====================
+function fmtSuits(str) {
+  return String(str)
+    .replace(/\{S\}/g, SVGS.S)
+    .replace(/\{H\}/g, SVGS.H)
+    .replace(/\{D\}/g, SVGS.D)
+    .replace(/\{C\}/g, SVGS.C);
+}
+
+function displayRank(r) {
+  return r === "T" ? "10" : r;
+}
+
+function fmtCardInline(code) {
+  const s = code[0], r = code.slice(1);
+  return `<span class="inline-card-pill ${SUIT_CLASS[s]}">${SVGS[s]}${displayRank(r)}</span>`;
+}
+
+function renderTableCardHTML(code, extraCls = "") {
+  const s = code[0], r = code.slice(1);
+  const rankStr = displayRank(r);
+  return `<div class="table-card ${extraCls}">
+    <span class="tc-corner ${SUIT_CLASS[s]}">${rankStr}</span>
+    <span class="tc-rank ${SUIT_CLASS[s]}">${rankStr}</span>
+    <span class="tc-suit">${SVGS[s]}</span>
+  </div>`;
+}
+
+function calcHCP(hand) {
+  let pts = 0;
+  for (const s of SUIT_ORDER) {
+    for (const r of hand[s]) {
+      pts += HCP_VAL[r] || 0;
+    }
+  }
+  return pts;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ==================== PERSISTENCE ====================
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { bestPct: null, missedIds: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      bestPct: typeof parsed.bestPct === "number" ? parsed.bestPct : null,
+      missedIds: Array.isArray(parsed.missedIds) ? parsed.missedIds : []
+    };
+  } catch (e) {
+    return { bestPct: null, missedIds: [] };
+  }
+}
+
+function saveStore(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function refreshHeaderMeta() {
+  const st = loadStore();
+  document.getElementById("statBest").textContent = st.bestPct !== null ? `${st.bestPct}%` : "\u2014";
+  document.getElementById("statMissed").textContent = String(st.missedIds.length);
+  const pill = document.getElementById("statMissedPill");
+  const btn = document.getElementById("btnDrillMissed");
+  if (st.missedIds.length > 0) {
+    pill.classList.add("missed-active");
+    btn.disabled = false;
+    btn.textContent = `Drill Missed Only (${st.missedIds.length})`;
+  } else {
+    pill.classList.remove("missed-active");
+    btn.disabled = true;
+    btn.textContent = "Drill Missed Only";
+  }
+}
+
+function recordDealOutcome(dealId, isFull) {
+  const st = loadStore();
+  const set = new Set(st.missedIds);
+  if (isFull) set.delete(dealId);
+  else set.add(dealId);
+  st.missedIds = Array.from(set);
+  saveStore(st);
+  refreshHeaderMeta();
+}
+
+function recordBestPct(pct) {
+  const st = loadStore();
+  if (st.bestPct === null || pct > st.bestPct) {
+    st.bestPct = pct;
+    saveStore(st);
+    refreshHeaderMeta();
+  }
+}
+
+// ==================== APP STATE ====================
+const app = {
+  mode: "study", // "study" | "quiz"
+  category: "all",
+  isDrill: false,
+  deck: [],
+  idx: 0,
+  answers: {}, // dealId -> { dummyCard: null|"S4", planIdx: null|0..3, checked: bool, hintOpen: bool }
+  finished: false,
+  startMs: 0,
+  timerHandle: null
+};
+
+function isQuizMode() { return app.mode === "quiz"; }
+
+function getAns(id) {
+  if (!app.answers[id]) {
+    app.answers[id] = { dummyCard: null, planIdx: null, checked: false, hintOpen: false };
+  }
+  return app.answers[id];
+}
+
+function scoreDeal(deal, ans) {
+  const cardOk = ans.dummyCard !== null && deal.acceptDummyCards.includes(ans.dummyCard);
+  const planOk = ans.planIdx !== null && deal.opts[ans.planIdx] && deal.opts[ans.planIdx].isCorrect;
+  const pts = (cardOk ? 0.5 : 0) + (planOk ? 0.5 : 0);
+  return { cardOk, planOk, pts, full: cardOk && planOk };
+}
+
+function startTimer() {
+  clearInterval(app.timerHandle);
+  app.startMs = Date.now();
+  const el = document.getElementById("timerBadge");
+  el.textContent = "00:00";
+  app.timerHandle = setInterval(() => {
+    if (app.finished) return;
+    const s = Math.floor((Date.now() - app.startMs) / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    el.textContent = `${mm}:${ss}`;
+  }, 500);
+}
+
+function prepareDeck(customIds = null) {
+  app.isDrill = Array.isArray(customIds) && customIds.length > 0;
+  let pool = app.isDrill
+    ? DEALS.filter(d => customIds.includes(d.id))
+    : (app.category === "all" ? DEALS.slice() : DEALS.filter(d => d.category === app.category));
+
+  if (pool.length === 0) pool = DEALS.slice();
+  pool = shuffle(pool);
+
+  app.deck = pool.map(d => {
+    const opts = shuffle([
+      { text: d.correctPlan, isCorrect: true },
+      ...d.distractors.map(x => ({ text: x, isCorrect: false }))
+    ]);
+    return Object.assign({}, d, { opts });
+  });
+  app.idx = 0;
+  app.answers = {};
+  app.finished = false;
+
+  document.getElementById("reportCard").classList.remove("show");
+  document.getElementById("trainerView").style.display = "block";
+  document.getElementById("drillBadge").style.display = app.isDrill ? "inline-block" : "none";
+  startTimer();
+  renderDeal();
+  updateLiveScore();
+}
+
+function updateLiveScore() {
+  let graded = 0;
+  let ptsSum = 0;
+  for (const d of app.deck) {
+    const a = getAns(d.id);
+    if (isQuizMode() ? app.finished : a.checked) {
+      graded++;
+      ptsSum += scoreDeal(d, a).pts;
+    }
+  }
+  const fmtPts = ptsSum % 1 === 0 ? String(ptsSum) : ptsSum.toFixed(1);
+  document.getElementById("statLive").textContent = `${fmtPts} / ${graded}`;
+}
+
+// ==================== RENDER DEAL ====================
+function renderHand(containerId, hand, opts = {}) {
+  const { isDummy = false, ledSuit = null, selectedCard = null, locked = false, acceptCards = [] } = opts;
+  const dummyVoidInLed = isDummy && ledSuit && hand[ledSuit].length === 0;
+  let html = "";
+
+  for (const s of SUIT_ORDER) {
+    const cards = hand[s];
+    const isLedSuit = isDummy && s === ledSuit;
+    const suitLegal = isDummy && (dummyVoidInLed || s === ledSuit);
+    const colCls = isLedSuit ? "suit-col led-suit-col" : "suit-col";
+    html += `<div class="${colCls}">`;
+    html += `<div class="suit-col-head">
+      <span class="${SUIT_CLASS[s]}">${SVGS[s]} ${SUIT_NAMES[s]}</span>
+      ${isLedSuit ? `<span class="led-tag">Led</span>` : `<span style="color:#6b7280;">${cards.length}</span>`}
+    </div>`;
+    html += `<div class="cards-row">`;
+    if (cards.length === 0) {
+      html += `<span class="void-dash">Void</span>`;
+    } else {
+      for (const r of cards) {
+        const code = s + r;
+        const rDisp = displayRank(r);
+        if (suitLegal) {
+          let cls = "play-card";
+          if (selectedCard === code) cls += " selected";
+          if (locked) {
+            const isRight = acceptCards.includes(code);
+            if (selectedCard === code) {
+              cls += isRight ? " grade-ok" : " grade-bad";
+            } else if (isRight) {
+              cls += " grade-hint";
+            }
+          }
+          html += `<button type="button" class="${cls}" data-card="${code}" ${locked ? "disabled" : ""} title="Play ${rDisp} of ${SUIT_NAMES[s]} to Trick 1">
+            <span class="pc-rank ${SUIT_CLASS[s]}">${rDisp}</span>
+            ${SVGS[s]}
+          </button>`;
+        } else {
+          const chipCls = isDummy ? "card-chip dummy-locked" : "card-chip";
+          const titleAttr = isDummy ? ` title="Must follow suit (${SUIT_NAMES[ledSuit]})"` : "";
+          html += `<span class="${chipCls} ${SUIT_CLASS[s]}"${titleAttr}>${rDisp}</span>`;
+        }
+      }
+    }
+    html += `</div></div>`;
+  }
+  const el = document.getElementById(containerId);
+  el.innerHTML = html;
+
+  if (isDummy && !locked) {
+    el.querySelectorAll("button.play-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const deal = app.deck[app.idx];
+        const a = getAns(deal.id);
+        a.dummyCard = btn.dataset.card;
+        renderDeal();
+      });
+    });
+  }
+}
+
+function renderDeal() {
+  const deal = app.deck[app.idx];
+  const ans = getAns(deal.id);
+  const locked = !isQuizMode() && ans.checked;
+  const ledSuit = deal.lead[0];
+  const dummyVoidInLed = deal.north[ledSuit].length === 0;
+
+  // Progress bar & header metadata
+  document.getElementById("dealProgress").textContent = `Deal ${app.idx + 1} of ${app.deck.length}`;
+  document.getElementById("catBadge").textContent = CAT_NAMES[deal.category];
+  document.getElementById("progressFill").style.width = `${Math.round(((app.idx + 1) / app.deck.length) * 100)}%`;
+  document.getElementById("btnFinishQuiz").style.display = isQuizMode() ? "inline-block" : "none";
+
+  // Nav dots
+  const dotsHtml = app.deck.map((d, i) => {
+    const a = getAns(d.id);
+    let cls = "q-dot";
+    if (i === app.idx) cls += " dot-cur";
+    if (!isQuizMode() && a.checked) {
+      const sc = scoreDeal(d, a);
+      cls += sc.full ? " dot-ok" : (sc.pts > 0 ? " dot-part" : " dot-err");
+    } else if (a.dummyCard !== null && a.planIdx !== null) {
+      cls += " dot-ans";
+    }
+    return `<button type="button" class="${cls}" data-idx="${i}">${i + 1}</button>`;
+  }).join("");
+  const dotsEl = document.getElementById("dealNavDots");
+  dotsEl.innerHTML = dotsHtml;
+  dotsEl.querySelectorAll(".q-dot").forEach(b => {
+    b.addEventListener("click", () => {
+      app.idx = parseInt(b.dataset.idx, 10);
+      renderDeal();
+    });
+  });
+
+  // Contract, Vul, Auction
+  document.getElementById("contractPill").innerHTML = `${fmtSuits(deal.contract)} <span style="font-size:0.8rem; font-weight:700; color:#9ca3af; margin-left:4px;">by South</span>`;
+  const vulEl = document.getElementById("vulBadge");
+  vulEl.textContent = `Vul: ${deal.vul}`;
+  vulEl.className = "badge " + (deal.vul === "None" ? "badge-vul-none" : "badge-vul-red");
+
+  const aucHtml = deal.auction.map(([seat, call, isOpp], idx) => {
+    const sep = idx > 0 ? `<span class="auc-arrow">&rarr;</span>` : "";
+    return `${sep}<span class="auc-chip ${isOpp ? "auc-opp" : ""}"><span class="auc-seat">${seat}:</span> ${fmtSuits(call)}</span>`;
+  }).join("");
+  document.getElementById("auctionInline").innerHTML = aucHtml;
+
+  // Hint toggle
+  const hintBtn = document.getElementById("btnHint");
+  const hintBox = document.getElementById("hintBox");
+  hintBtn.textContent = ans.hintOpen ? "Hide Winners / Losers Hint" : "Count Winners / Losers Hint";
+  hintBox.innerHTML = `<strong>Trick-1 Count Hint:</strong> ${fmtSuits(deal.hint)}`;
+  hintBox.classList.toggle("show", ans.hintOpen);
+
+  // Hands
+  document.getElementById("northHcp").textContent = `${calcHCP(deal.north)} HCP`;
+  document.getElementById("southHcp").textContent = `${calcHCP(deal.south)} HCP`;
+  const step1El = document.getElementById("step1Prompt");
+  if (dummyVoidInLed) {
+    step1El.innerHTML = `Step 1: Dummy is VOID in ${SVGS[ledSuit]} &mdash; click ANY card to ruff or discard!`;
+  } else {
+    step1El.innerHTML = `Step 1: Click a ${SVGS[ledSuit]} ${SUIT_NAMES[ledSuit].slice(0,-1)} card from Dummy to play to Trick 1`;
+  }
+
+  renderHand("northHand", deal.north, {
+    isDummy: true,
+    ledSuit,
+    selectedCard: ans.dummyCard,
+    locked,
+    acceptCards: deal.acceptDummyCards
+  });
+  renderHand("southHand", deal.south, { isDummy: false });
+
+  // Center Arena: West Lead + Dummy Played Card Slot
+  document.getElementById("westLeadCard").innerHTML = renderTableCardHTML(deal.lead, "lead-card");
+
+  const slotEl = document.getElementById("dummyTrickSlot");
+  if (ans.dummyCard) {
+    let extra = "dummy-played";
+    if (locked) {
+      extra += deal.acceptDummyCards.includes(ans.dummyCard) ? " grade-ok" : " grade-bad";
+    }
+    slotEl.innerHTML = renderTableCardHTML(ans.dummyCard, extra);
+  } else {
+    slotEl.innerHTML = `<div class="dummy-slot-empty">Click a legal card in<br><strong style="color:#93c5fd;">North (Dummy)</strong></div>`;
+  }
+
+  // Step 2: Strategic Plans
+  const keys = ["A", "B", "C", "D"];
+  const choicesEl = document.getElementById("choicesList");
+  choicesEl.innerHTML = deal.opts.map((opt, i) => {
+    let cls = "choice-btn";
+    if (ans.planIdx === i) cls += " selected";
+    if (locked) {
+      if (opt.isCorrect) cls += " grade-ok";
+      else if (ans.planIdx === i) cls += " grade-bad";
+    }
+    return `<button type="button" class="${cls}" data-opt="${i}" ${locked ? "disabled" : ""}>
+      <span class="choice-key">${keys[i]}</span>
+      <span>${fmtSuits(opt.text)}</span>
+    </button>`;
+  }).join("");
+
+  if (!locked) {
+    choicesEl.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ans.planIdx = parseInt(btn.dataset.opt, 10);
+        renderDeal();
+      });
+    });
+  }
+
+  // Coaching Feedback Box (Study Mode only)
+  const fbEl = document.getElementById("feedbackBox");
+  if (!isQuizMode() && ans.checked) {
+    const sc = scoreDeal(deal, ans);
+    fbEl.className = "feedback show " + (sc.full ? "ok" : (sc.pts > 0 ? "partial" : "err"));
+    const headline = sc.full
+      ? "1.0 / 1.0 &mdash; Perfect Trick-1 Plan!"
+      : (sc.pts > 0 ? "0.5 / 1.0 &mdash; Half Credit" : "0.0 / 1.0 &mdash; Missed");
+    const step1Status = sc.cardOk
+      ? `<span class="tag-ok">Correct (+0.5)</span>`
+      : `<span class="tag-err">Played ${fmtCardInline(ans.dummyCard)} &mdash; Best: ${fmtSuits(deal.bestDummyLabel)}</span>`;
+    const step2Status = sc.planOk
+      ? `<span class="tag-ok">Correct (+0.5)</span>`
+      : `<span class="tag-err">Missed Winning Plan</span>`;
+    const stepsHtml = deal.steps.map(st => `<li>${fmtSuits(st)}</li>`).join("");
+
+    fbEl.innerHTML = `
+      <div class="feedback-head">
+        <h3>${headline}</h3>
+        <span class="badge badge-tech">${deal.technique}</span>
+      </div>
+      <div class="fb-grid">
+        <div class="fb-pill"><strong>Step 1 (Dummy Play):</strong> ${step1Status}</div>
+        <div class="fb-pill"><strong>Step 2 (Declarer Plan):</strong> ${step2Status}</div>
+      </div>
+      <div style="margin-bottom:6px;"><strong>Count:</strong> ${fmtSuits(deal.hint)}</div>
+      <div style="margin-bottom:6px;"><strong>Winning Plan:</strong> ${fmtSuits(deal.correctPlan)}</div>
+      <ol class="fb-steps">${stepsHtml}</ol>
+    `;
+  } else {
+    fbEl.className = "feedback";
+    fbEl.innerHTML = "";
+  }
+
+  // Footer controls
+  document.getElementById("btnPrev").disabled = app.idx === 0;
+  const checkBtn = document.getElementById("btnCheckStudy");
+  if (!isQuizMode() && !ans.checked) {
+    checkBtn.style.display = "inline-block";
+    checkBtn.disabled = !(ans.dummyCard !== null && ans.planIdx !== null);
+  } else {
+    checkBtn.style.display = "none";
+  }
+
+  const nextBtn = document.getElementById("btnNext");
+  nextBtn.textContent = app.idx === app.deck.length - 1 ? "Finish & View Report \u2192" : "Next Deal \u2192";
+}
+
+// ==================== END-OF-SESSION REPORT ====================
+function showReport() {
+  app.finished = true;
+  clearInterval(app.timerHandle);
+  document.getElementById("trainerView").style.display = "none";
+  document.getElementById("reportCard").classList.add("show");
+
+  let totalPts = 0;
+  let cardHits = 0;
+  let planHits = 0;
+  const sessionMissed = [];
+  const byCat = {};
+
+  for (const d of app.deck) {
+    const a = getAns(d.id);
+    const sc = scoreDeal(d, a);
+    totalPts += sc.pts;
+    if (sc.cardOk) cardHits++;
+    if (sc.planOk) planHits++;
+    if (!sc.full) sessionMissed.push(d.id);
+
+    // Persist missed / mastered status for every attempted deal (or all deals in quiz mode)
+    if (isQuizMode() || a.checked || a.dummyCard !== null || a.planIdx !== null) {
+      recordDealOutcome(d.id, sc.full);
+    }
+
+    if (!byCat[d.category]) byCat[d.category] = { pts: 0, max: 0 };
+    byCat[d.category].pts += sc.pts;
+    byCat[d.category].max += 1;
+  }
+
+  const pct = Math.round((totalPts / app.deck.length) * 100);
+  if (!app.isDrill && (app.deck.length >= 5)) {
+    recordBestPct(pct);
+  }
+  updateLiveScore();
+
+  let grade = "D", gCls = "grade-low";
+  if (pct >= 93) { grade = "A+"; gCls = "grade-pass"; }
+  else if (pct >= 85) { grade = "A"; gCls = "grade-pass"; }
+  else if (pct >= 75) { grade = "B"; gCls = "grade-pass"; }
+  else if (pct >= 65) { grade = "C"; gCls = "grade-mid"; }
+
+  const gc = document.getElementById("gradeCircle");
+  gc.className = "grade-circle " + gCls;
+  gc.textContent = grade;
+
+  const elapsed = document.getElementById("timerBadge").textContent;
+  const ptsStr = totalPts % 1 === 0 ? String(totalPts) : totalPts.toFixed(1);
+  document.getElementById("reportHeadline").textContent = `Score: ${ptsStr} / ${app.deck.length} (${pct}%)`;
+  document.getElementById("reportSub").textContent = `Trick-1 Dummy Plays: ${cardHits}/${app.deck.length} · Winning Plans: ${planHits}/${app.deck.length} · Time: ${elapsed}`;
+
+  const drillBtn = document.getElementById("btnReportDrillMissed");
+  if (sessionMissed.length > 0) {
+    drillBtn.style.display = "inline-block";
+    drillBtn.textContent = `Drill Missed Deals (${sessionMissed.length})`;
+    drillBtn.onclick = () => prepareDeck(sessionMissed);
+  } else {
+    drillBtn.style.display = "none";
+  }
+
+  // Category accuracy bars
+  document.getElementById("catBars").innerHTML = Object.entries(byCat).map(([cat, stats]) => {
+    const cp = Math.round((stats.pts / stats.max) * 100);
+    const col = cp >= 80 ? "#16a34a" : (cp >= 60 ? "#d97706" : "#dc2626");
+    return `<div class="tbar-card">
+      <div style="display:flex; justify-content:space-between; font-weight:700;">
+        <span>${CAT_NAMES[cat]}</span><span>${cp}%</span>
+      </div>
+      <div class="tbar-track"><div class="tbar-fill" style="width:${cp}%; background:${col};"></div></div>
+    </div>`;
+  }).join("");
+
+  // Review Table
+  let tbl = `<thead><tr>
+    <th style="width:4%;">#</th>
+    <th style="width:12%;">Contract &amp; Lead</th>
+    <th style="width:18%;">Trick-1 Dummy Play</th>
+    <th>Technique &amp; Winning Plan</th>
+    <th style="width:11%;">Score</th>
+  </tr></thead><tbody>`;
+
+  app.deck.forEach((d, i) => {
+    const a = getAns(d.id);
+    const sc = scoreDeal(d, a);
+    const scoreTag = sc.full
+      ? `<span class="tag-ok">1.0 / 1</span>`
+      : (sc.pts > 0 ? `<span class="tag-part">0.5 / 1</span>` : `<span class="tag-err">0.0 / 1</span>`);
+    const yourPlay = a.dummyCard ? fmtCardInline(a.dummyCard) : `<em style="color:#9ca3af;">Blank</em>`;
+    const playCell = sc.cardOk
+      ? `<span class="tag-ok">${fmtCardInline(a.dummyCard)}</span>`
+      : `<div>You: ${yourPlay}</div><div style="margin-top:3px;"><strong>Best: ${fmtSuits(d.bestDummyLabel)}</strong></div>`;
+
+    tbl += `<tr>
+      <td><strong>${i + 1}</strong></td>
+      <td><strong>${fmtSuits(d.contract)}</strong><div style="margin-top:3px; color:#9ca3af;">Lead: ${fmtCardInline(d.lead)}</div></td>
+      <td>${playCell}</td>
+      <td>
+        <span class="badge badge-tech" style="margin-bottom:4px;">${d.technique}</span>
+        <div><strong>${fmtSuits(d.correctPlan)}</strong></div>
+      </td>
+      <td>${scoreTag}</td>
+    </tr>`;
+  });
+  tbl += "</tbody>";
+  document.getElementById("reviewTable").innerHTML = tbl;
+}
+
+// ==================== EVENT WIRING ====================
+document.getElementById("btnHint").addEventListener("click", () => {
+  const deal = app.deck[app.idx];
+  const ans = getAns(deal.id);
+  ans.hintOpen = !ans.hintOpen;
+  renderDeal();
+});
+
+document.getElementById("btnCheckStudy").addEventListener("click", () => {
+  const deal = app.deck[app.idx];
+  const ans = getAns(deal.id);
+  if (ans.dummyCard === null || ans.planIdx === null) return;
+  ans.checked = true;
+  const sc = scoreDeal(deal, ans);
+  recordDealOutcome(deal.id, sc.full);
+  renderDeal();
+  updateLiveScore();
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  if (app.idx > 0) { app.idx--; renderDeal(); }
+});
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  if (app.idx < app.deck.length - 1) {
+    app.idx++;
+    renderDeal();
+  } else {
+    showReport();
+  }
+});
+
+document.getElementById("btnFinishQuiz").addEventListener("click", () => showReport());
+document.getElementById("btnNewSession").addEventListener("click", () => prepareDeck());
+document.getElementById("btnStartFresh").addEventListener("click", () => prepareDeck());
+
+document.getElementById("btnDrillMissed").addEventListener("click", () => {
+  const st = loadStore();
+  if (st.missedIds.length > 0) prepareDeck(st.missedIds);
+});
+
+document.querySelectorAll("#modeGroup .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.mode = btn.dataset.mode;
+    prepareDeck();
+  });
+});
+
+document.getElementById("selCategory").addEventListener("change", e => {
+  app.category = e.target.value;
+  prepareDeck();
+});
+
+// Keyboard shortcuts (A-D / 1-4 for Plan, Enter to check/advance)
+document.addEventListener("keydown", e => {
+  if (app.finished) return;
+  const deal = app.deck[app.idx];
+  const ans = getAns(deal.id);
+  const locked = !isQuizMode() && ans.checked;
+  const k = e.key.toLowerCase();
+  if (!locked) {
+    if (["1","2","3","4"].includes(k)) {
+      ans.planIdx = parseInt(k, 10) - 1;
+      renderDeal();
+    } else if (["a","b","c","d"].includes(k)) {
+      ans.planIdx = k.charCodeAt(0) - 97;
+      renderDeal();
+    }
+  }
+  if (e.key === "Enter" && !["BUTTON", "SELECT"].includes(document.activeElement.tagName)) {
+    if (!isQuizMode() && !ans.checked && ans.dummyCard !== null && ans.planIdx !== null) {
+      ans.checked = true;
+      recordDealOutcome(deal.id, scoreDeal(deal, ans).full);
+      renderDeal();
+      updateLiveScore();
+    } else if (app.idx < app.deck.length - 1 && (isQuizMode() || ans.checked)) {
+      app.idx++;
+      renderDeal();
+    }
+  }
+});
+
+// Boot
+refreshHeaderMeta();
+prepareDeck();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

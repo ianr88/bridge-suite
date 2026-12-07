@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duplicate Bridge Scoring &amp; Bonus Guide (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.1cm 1.3cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 18px 22px 42px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Canonical 4-colour poker suit icons (high-contrast dark mode) */
+  .suit-icon { width: 0.94em; height: 1.02em; vertical-align: -0.14em; display: inline-block; margin-left: 1px; }
+  code .suit-icon { width: 1.02em; height: 1.08em; vertical-align: -0.17em; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  .suit-nt { color: #e5e7eb; font-weight: 800; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 10px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 16px;
+  }
+  header h1 { margin: 0; font-size: 1.48rem; color: #ffffff; display: flex; align-items: center; gap: 7px; }
+  header .sub { font-size: 0.86rem; color: #9ca3af; font-weight: 600; }
+
+  .golden-rule {
+    border: 1.5px solid #3b82f6;
+    border-left: 6px solid #3b82f6;
+    border-radius: 8px;
+    background: #0c192e;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    color: #dbeafe;
+  }
+  .golden-rule h2 { margin: 0 0 6px 0; font-size: 1.05rem; color: #ffffff; }
+  .golden-rule p { margin: 4px 0; font-size: 0.92rem; }
+  .golden-rule .proof-pill {
+    display: inline-block; margin-top: 6px; padding: 5px 10px; border-radius: 6px;
+    background: #172554; border: 1px solid #3b82f6; font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.86rem; color: #ffffff;
+  }
+
+  h2.sec-title {
+    font-size: 1.08rem; color: #ffffff; margin: 22px 0 8px 0;
+    border-bottom: 1px solid #2d333b; padding-bottom: 5px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .sec-note { font-size: 0.8rem; color: #9ca3af; font-weight: 500; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.88rem;
+    background: #0d1117; border: 1px solid #2d333b; border-radius: 8px; overflow: hidden;
+  }
+  th, td {
+    border: 1px solid #262c36; padding: 8px 10px; text-align: left; vertical-align: middle;
+  }
+  th {
+    background: #161b22; color: #ffffff; font-weight: 700; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  td.num, th.num { text-align: right; font-family: "JetBrains Mono", ui-monospace, monospace; }
+  td.ctr, th.ctr { text-align: center; }
+
+  /* Row highlights */
+  tr.row-game { background: #072414; }
+  tr.row-game td { border-color: #14532d; }
+  tr.row-slam { background: #141c33; }
+  tr.row-slam td { border-color: #1e3a8a; }
+  tr.row-dead { background: #0d1117; }
+  tr.row-trap { background: #261608; }
+  tr.row-trap td { border-color: #78350f; }
+
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    white-space: nowrap;
+  }
+  .pill-part { background: #1f2937; color: #d1d5db; border: 1px solid #4b5563; }
+  .pill-dead { background: #3b1d08; color: #fcd34d; border: 1px solid #d97706; }
+  .pill-game { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
+  .pill-slam { background: #1e3a8a; color: #93c5fd; border: 1px solid #60a5fa; }
+  .pill-zero { background: #3f1116; color: #fca5a5; border: 1px solid #ef4444; }
+
+  .score-big { font-weight: 900; color: #4ade80; font-size: 0.96rem; }
+  .score-slam { font-weight: 900; color: #93c5fd; font-size: 0.96rem; }
+  .score-bad { font-weight: 800; color: #f87171; }
+  .muted { color: #9ca3af; font-size: 0.82rem; }
+
+  .two-col {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+  .summary-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px;
+  }
+  .s-card {
+    border: 1px solid #2d333b; border-left: 4px solid #3b82f6; border-radius: 7px;
+    padding: 10px 12px; background: #0d1117; font-size: 0.85rem;
+  }
+  .s-card.c-green { border-left-color: #22c55e; }
+  .s-card.c-amber { border-left-color: #f59e0b; }
+  .s-card.c-red   { border-left-color: #ef4444; }
+  .s-card strong { color: #ffffff; }
+
+  code {
+    background: #1f2937; color: #f3f4f6; padding: 1px 5px; border-radius: 4px;
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.84em;
+  }
+
+  /* Automatic ink-saving white theme if printed */
+  @media print {
+    body { background: #ffffff; color: #111827; padding: 0; font-size: 11px; }
+    header h1, h2.sec-title, .golden-rule h2, .s-card strong, th { color: #111827; }
+    .suit-s { color: #000000; }
+    .suit-h { color: #dc2626; }
+    .suit-d { color: #0b28e2; }
+    .suit-c { color: #16a34a; }
+    .suit-nt { color: #111827; }
+    table, .s-card, .golden-rule { background: #ffffff !important; border-color: #9ca3af !important; color: #111827 !important; }
+    th { background: #f3f4f6 !important; }
+    tr.row-game { background: #f0fdf4 !important; }
+    tr.row-slam { background: #eff6ff !important; }
+    tr.row-trap { background: #fffbeb !important; }
+    .golden-rule .proof-pill { background: #eff6ff; color: #111827; }
+    .score-big { color: #15803d; }
+    .score-slam { color: #1d4ed8; }
+    .score-bad { color: #b91c1c; }
+    .muted, .sec-note { color: #4b5563; }
+    svg path[fill="#f8fafc"] { fill: #000000; }
+    svg path[fill="#f87171"] { fill: #dc2626; }
+    svg path[fill="#60a5fa"] { fill: #0b28e2; }
+    svg path[fill="#4ade80"] { fill: #16a34a; }
+  }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+
+  @media (max-width: 640px) {
+    table { font-size: 0.78rem !important; min-width: 560px; }
+    th, td { padding: 6px 7px !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Duplicate Bridge Scoring: When Does Bidding Higher Pay?
+    </h1>
+    <div class="sub">Matchpoints &amp; Club Duplicate Reference</div>
+    <a class="hub-back" href="index.html">&larr; Hub</a>
+  </header>
+
+  <div class="golden-rule">
+    <h2>The #1 Rule: Bidding <code>4♣</code> Instead of <code>3♣</code> Earns <strong>ZERO</strong> Extra Points!</h2>
+    <p>In duplicate bridge, every non-game contract (<strong>partscore</strong>) receives the exact same <strong>+50</strong> bonus, and every overtrick pays the exact same trick value as bidding it. You <strong>only</strong> win a bonus for bidding higher when you cross a <strong>Game</strong> (100+ trick pts) or <strong>Slam</strong> (6- or 7-level) threshold — or when competing to stop the opponents playing their suit.</p>
+    <div class="proof-pill">
+      <span class="suit-c">3♣</span> making 10 tricks = 60 + 20 + 50 = <strong>+130</strong> &nbsp;|&nbsp;
+      <span class="suit-c">4♣</span> making 10 tricks = 80 + 50 = <strong>+130</strong> (+0 gain!) &nbsp;|&nbsp;
+      <span class="suit-c">4♣</span> making 9 tricks = <span class="score-bad">-50 / -100</span> (Disaster!)
+    </div>
+  </div>
+
+  <!-- TABLE 1: SIDE-BY-SIDE PROOF -->
+  <h2 class="sec-title">
+    <span>1. Same Tricks, Different Bid — Where Bidding Higher Actually Pays</span>
+    <span class="sec-note">Compare stopping 1 level lower vs. bidding up when you take the exact same number of tricks</span>
+  </h2>
+  <div class="table-scroll"><table>
+    <thead>
+      <tr>
+        <th>Tricks Taken</th>
+        <th>Stop Lower (with Overtrick)</th>
+        <th>Bid Higher (Exact)</th>
+        <th class="num">Bonus Gained (NV / Vul)</th>
+        <th>Risk If 1 Trick Short</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-trap">
+        <td><strong>9 tricks</strong> in <span class="suit-c">♣</span>/<span class="suit-d">♦</span></td>
+        <td><code>2♣ +1</code> = <strong>+110</strong></td>
+        <td><code>3♣ =</code> = <strong>+110</strong></td>
+        <td class="num"><span class="pill pill-zero">+0 / +0</span></td>
+        <td class="score-bad">-50 / -100 instead of +90</td>
+        <td><strong>NO bonus!</strong> Stay in <code>2♣</code> unless competing.</td>
+      </tr>
+      <tr class="row-trap">
+        <td><strong>10 tricks</strong> in <span class="suit-c">♣</span>/<span class="suit-d">♦</span></td>
+        <td><code>3♣ +1</code> = <strong>+130</strong></td>
+        <td><code>4♣ =</code> = <strong>+130</strong></td>
+        <td class="num"><span class="pill pill-zero">+0 / +0</span></td>
+        <td class="score-bad">-50 / -100 instead of +110</td>
+        <td><strong>NO bonus!</strong> Only bid <code>4♣</code> to block opponents (e.g. over <code>3♥</code>).</td>
+      </tr>
+      <tr class="row-trap">
+        <td><strong>9 tricks</strong> in <span class="suit-h">♥</span>/<span class="suit-s">♠</span></td>
+        <td><code>2♠ +1</code> = <strong>+140</strong></td>
+        <td><code>3♠ =</code> = <strong>+140</strong></td>
+        <td class="num"><span class="pill pill-zero">+0 / +0</span></td>
+        <td class="score-bad">-50 / -100 instead of +110</td>
+        <td><strong>NO bonus!</strong> Bid <code>3♠</code> ONLY as an invite to <code>4♠</code> or to compete.</td>
+      </tr>
+      <tr class="row-game">
+        <td><strong>9 tricks</strong> in <span class="suit-nt">NT</span></td>
+        <td><code>2NT +1</code> = +150</td>
+        <td><code>3NT =</code> = <span class="score-big">+400 / +600</span></td>
+        <td class="num"><span class="pill pill-game">+250 / +450</span></td>
+        <td class="muted">Worth stretching!</td>
+        <td><strong>HUGE GAME BONUS!</strong> Always bid <code>3NT</code> with 25+ pts.</td>
+      </tr>
+      <tr class="row-game">
+        <td><strong>10 tricks</strong> in <span class="suit-h">♥</span>/<span class="suit-s">♠</span></td>
+        <td><code>3♥ +1</code> = +170</td>
+        <td><code>4♥ =</code> = <span class="score-big">+420 / +620</span></td>
+        <td class="num"><span class="pill pill-game">+250 / +450</span></td>
+        <td class="muted">Worth stretching!</td>
+        <td><strong>HUGE GAME BONUS!</strong> Always bid <code>4♥</code>/<code>4♠</code> with 25+ pts &amp; fit.</td>
+      </tr>
+      <tr class="row-game">
+        <td><strong>11 tricks</strong> in <span class="suit-c">♣</span>/<span class="suit-d">♦</span></td>
+        <td><code>4♦ +1</code> = +150</td>
+        <td><code>5♦ =</code> = <span class="score-big">+400 / +600</span></td>
+        <td class="num"><span class="pill pill-game">+250 / +450</span></td>
+        <td class="muted">Need 28–29+ pts (try <code>3NT</code> first!)</td>
+        <td><strong>GAME BONUS!</strong> Prefer <code>3NT</code> (only 9 tricks) when balanced.</td>
+      </tr>
+      <tr class="row-trap">
+        <td><strong>11 tricks</strong> in <span class="suit-h">♥</span>/<span class="suit-s">♠</span></td>
+        <td><code>4♠ +1</code> = <strong>+450 / +650</strong></td>
+        <td><code>5♠ =</code> = <strong>+450 / +650</strong></td>
+        <td class="num"><span class="pill pill-zero">+0 / +0</span></td>
+        <td class="score-bad">-50 / -100 instead of +420/+620!</td>
+        <td><strong>NO bonus!</strong> Never play the 5-level in a major unless forced.</td>
+      </tr>
+      <tr class="row-slam">
+        <td><strong>12 tricks</strong> (Any)</td>
+        <td><code>4♠ +2</code> = +480 / +680</td>
+        <td><code>6♠ =</code> = <span class="score-slam">+980 / +1430</span></td>
+        <td class="num"><span class="pill pill-slam">+500 / +750</span></td>
+        <td class="muted">Need ~33+ pts &amp; Ace check</td>
+        <td><strong>SMALL SLAM BONUS!</strong> Massive reward if ~50%+ chance.</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <!-- TABLE 2: COMPLETE LEVEL-BY-LEVEL SCORING TABLE -->
+  <h2 class="sec-title">
+    <span>2. Complete Duplicate Scoring Table (Every Contract, Levels 1–7)</span>
+    <span class="sec-note">Trick values: Minors 20/trick &bull; Majors 30/trick &bull; NT 40 first, then 30/trick</span>
+  </h2>
+  <div class="table-scroll"><table>
+    <thead>
+      <tr>
+        <th class="ctr">Level (Tricks)</th>
+        <th>Suit / Strain</th>
+        <th class="num">Trick Pts</th>
+        <th class="ctr">Category</th>
+        <th class="num">Making (NV)</th>
+        <th class="num">Making (Vul)</th>
+        <th>Is There a Point Bidding This Level (vs. 1 Level Lower)?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- LEVEL 1 -->
+      <tr>
+        <td class="ctr" rowspan="3"><strong>1</strong><br><span class="muted">(7 tricks)</span></td>
+        <td><span class="suit-c">1♣</span> / <span class="suit-d">1♦</span></td>
+        <td class="num">20</td>
+        <td class="ctr"><span class="pill pill-part">Partscore (+50)</span></td>
+        <td class="num">+70</td>
+        <td class="num">+70</td>
+        <td>Opening level. Safe low landing spot.</td>
+      </tr>
+      <tr>
+        <td><span class="suit-h">1♥</span> / <span class="suit-s">1♠</span></td>
+        <td class="num">30</td>
+        <td class="ctr"><span class="pill pill-part">Partscore (+50)</span></td>
+        <td class="num">+80</td>
+        <td class="num">+80</td>
+        <td>Beats <code>1♣</code>/<code>1♦</code> (+80 vs +70) at Matchpoints.</td>
+      </tr>
+      <tr>
+        <td><span class="suit-nt">1NT</span></td>
+        <td class="num">40</td>
+        <td class="ctr"><span class="pill pill-part">Partscore (+50)</span></td>
+        <td class="num">+90</td>
+        <td class="num">+90</td>
+        <td><strong>Matchpoint king at 1-level:</strong> +90 beats <code>1♥</code>/<code>1♠</code> (+80) and <code>1m</code> (+70).</td>
+      </tr>
+
+      <!-- LEVEL 2 -->
+      <tr>
+        <td class="ctr" rowspan="3"><strong>2</strong><br><span class="muted">(8 tricks)</span></td>
+        <td><span class="suit-c">2♣</span> / <span class="suit-d">2♦</span></td>
+        <td class="num">40</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+90</td>
+        <td class="num">+90</td>
+        <td><strong>+0 over <code>1m +1</code> (+90).</strong> Only bid to find a fit or compete.</td>
+      </tr>
+      <tr>
+        <td><span class="suit-h">2♥</span> / <span class="suit-s">2♠</span></td>
+        <td class="num">60</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+110</td>
+        <td class="num">+110</td>
+        <td><strong>+0 over <code>1M +1</code> (+110).</strong> Standard partscore home with an 8-card major fit.</td>
+      </tr>
+      <tr>
+        <td><span class="suit-nt">2NT</span></td>
+        <td class="num">70</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+120</td>
+        <td class="num">+120</td>
+        <td><strong>+0 over <code>1NT +1</code> (+120).</strong> Almost always an 🟠 <strong>Amber Invite</strong> to <code>3NT</code>.</td>
+      </tr>
+
+      <!-- LEVEL 3 -->
+      <tr>
+        <td class="ctr" rowspan="3"><strong>3</strong><br><span class="muted">(9 tricks)</span></td>
+        <td><span class="suit-c">3♣</span> / <span class="suit-d">3♦</span></td>
+        <td class="num">60</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+110</td>
+        <td class="num">+110</td>
+        <td><strong>+0 over <code>2m +1</code> (+110).</strong> Don't bid freely if opponents are quiet!</td>
+      </tr>
+      <tr>
+        <td><span class="suit-h">3♥</span> / <span class="suit-s">3♠</span></td>
+        <td class="num">90</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+140</td>
+        <td class="num">+140</td>
+        <td><strong>+0 over <code>2M +1</code> (+140).</strong> Bid only to <strong>invite <code>4M</code></strong> or compete.</td>
+      </tr>
+      <tr class="row-game">
+        <td><span class="suit-nt">3NT</span></td>
+        <td class="num"><strong>100</strong></td>
+        <td class="ctr"><span class="pill pill-game">★ GAME (+300 / +500)</span></td>
+        <td class="num score-big">+400</td>
+        <td class="num score-big">+600</td>
+        <td><strong>YES! Cheapest game in bridge</strong> (only 9 tricks needed!).</td>
+      </tr>
+
+      <!-- LEVEL 4 -->
+      <tr class="row-trap">
+        <td class="ctr" rowspan="3"><strong>4</strong><br><span class="muted">(10 tricks)</span></td>
+        <td><span class="suit-c">4♣</span> / <span class="suit-d">4♦</span></td>
+        <td class="num">80</td>
+        <td class="ctr"><span class="pill pill-zero">DEAD ZONE (+0!)</span></td>
+        <td class="num">+130</td>
+        <td class="num">+130</td>
+        <td><strong>NO bonus over <code>3m +1</code> (+130)!</strong> Only bid to compete against <code>3♥</code>/<code>3♠</code> or invite <code>5m</code>.</td>
+      </tr>
+      <tr class="row-game">
+        <td><span class="suit-h">4♥</span> / <span class="suit-s">4♠</span></td>
+        <td class="num"><strong>120</strong></td>
+        <td class="ctr"><span class="pill pill-game">★ GAME (+300 / +500)</span></td>
+        <td class="num score-big">+420</td>
+        <td class="num score-big">+620</td>
+        <td><strong>YES! Major-suit game</strong> — beats <code>3NT =</code> (+420 vs +400 / +620 vs +600).</td>
+      </tr>
+      <tr>
+        <td><span class="suit-nt">4NT</span></td>
+        <td class="num">130</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+430</td>
+        <td class="num">+630</td>
+        <td><strong>+0 over <code>3NT +1</code> (+430 / +630).</strong> Used only as Quantitative Slam Invite or Blackwood.</td>
+      </tr>
+
+      <!-- LEVEL 5 -->
+      <tr class="row-game">
+        <td class="ctr" rowspan="3"><strong>5</strong><br><span class="muted">(11 tricks)</span></td>
+        <td><span class="suit-c">5♣</span> / <span class="suit-d">5♦</span></td>
+        <td class="num"><strong>100</strong></td>
+        <td class="ctr"><span class="pill pill-game">★ GAME (+300 / +500)</span></td>
+        <td class="num score-big">+400</td>
+        <td class="num score-big">+600</td>
+        <td><strong>YES! Minor-suit game</strong> (11 tricks = hard; always check <code>3NT</code> first!).</td>
+      </tr>
+      <tr class="row-trap">
+        <td><span class="suit-h">5♥</span> / <span class="suit-s">5♠</span></td>
+        <td class="num">150</td>
+        <td class="ctr"><span class="pill pill-zero">DANGER ZONE (+0!)</span></td>
+        <td class="num">+450</td>
+        <td class="num">+650</td>
+        <td><strong>+0 over <code>4M +1</code>!</strong> <em>&ldquo;The 5-level belongs to the opponents.&rdquo;</em></td>
+      </tr>
+      <tr>
+        <td><span class="suit-nt">5NT</span></td>
+        <td class="num">160</td>
+        <td class="ctr"><span class="pill pill-dead">No Extra Bonus</span></td>
+        <td class="num">+460</td>
+        <td class="num">+660</td>
+        <td><strong>+0 over <code>3NT +2</code>.</strong> Only used as a forcing bid to invite Grand Slam (<code>7NT</code>).</td>
+      </tr>
+
+      <!-- LEVEL 6 -->
+      <tr class="row-slam">
+        <td class="ctr" rowspan="3"><strong>6</strong><br><span class="muted">(12 tricks)</span></td>
+        <td><span class="suit-c">6♣</span> / <span class="suit-d">6♦</span></td>
+        <td class="num">120</td>
+        <td class="ctr"><span class="pill pill-slam">★★ SMALL SLAM</span></td>
+        <td class="num score-slam">+920</td>
+        <td class="num score-slam">+1370</td>
+        <td><strong>YES! +500 NV / +750 Vul bonus</strong> on top of Game bonus.</td>
+      </tr>
+      <tr class="row-slam">
+        <td><span class="suit-h">6♥</span> / <span class="suit-s">6♠</span></td>
+        <td class="num">180</td>
+        <td class="ctr"><span class="pill pill-slam">★★ SMALL SLAM</span></td>
+        <td class="num score-slam">+980</td>
+        <td class="num score-slam">+1430</td>
+        <td><strong>YES! +500 NV / +750 Vul bonus</strong> (beats <code>6m</code> by +60).</td>
+      </tr>
+      <tr class="row-slam">
+        <td><span class="suit-nt">6NT</span></td>
+        <td class="num">190</td>
+        <td class="ctr"><span class="pill pill-slam">★★ SMALL SLAM</span></td>
+        <td class="num score-slam">+990</td>
+        <td class="num score-slam">+1440</td>
+        <td><strong>YES! Highest Small Slam</strong> (+10 over <code>6♥</code>/<code>6♠</code>).</td>
+      </tr>
+
+      <!-- LEVEL 7 -->
+      <tr class="row-slam">
+        <td class="ctr" rowspan="3"><strong>7</strong><br><span class="muted">(13 tricks)</span></td>
+        <td><span class="suit-c">7♣</span> / <span class="suit-d">7♦</span></td>
+        <td class="num">140</td>
+        <td class="ctr"><span class="pill pill-slam">★★★ GRAND SLAM</span></td>
+        <td class="num score-slam">+1440</td>
+        <td class="num score-slam">+2140</td>
+        <td><strong>+1000 NV / +1500 Vul</strong> — only bid if you can <strong>count 13 cold tricks</strong> (~70%+).</td>
+      </tr>
+      <tr class="row-slam">
+        <td><span class="suit-h">7♥</span> / <span class="suit-s">7♠</span></td>
+        <td class="num">210</td>
+        <td class="ctr"><span class="pill pill-slam">★★★ GRAND SLAM</span></td>
+        <td class="num score-slam">+1510</td>
+        <td class="num score-slam">+2210</td>
+        <td><strong>+1000 NV / +1500 Vul</strong> — missing 1 trick throws away +980/+1430!</td>
+      </tr>
+      <tr class="row-slam">
+        <td><span class="suit-nt">7NT</span></td>
+        <td class="num">220</td>
+        <td class="ctr"><span class="pill pill-slam">★★★ GRAND SLAM</span></td>
+        <td class="num score-slam">+1520</td>
+        <td class="num score-slam">+2220</td>
+        <td><strong>Maximum undoubled score in bridge.</strong></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <!-- TABLE 3: UNDERTRICKS & MATCHPOINT LESSONS -->
+  <div class="two-col">
+    <div>
+      <h2 class="sec-title">
+        <span>3. Undertricks &amp; The &ldquo;Kiss of Death&rdquo; (-200)</span>
+      </h2>
+  <div class="table-scroll"><table>
+        <thead>
+          <tr>
+            <th class="ctr">Down</th>
+            <th class="num">NV Undbl</th>
+            <th class="num">Vul Undbl</th>
+            <th class="num">NV Doubled</th>
+            <th class="num">Vul Doubled</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ctr"><strong>-1</strong></td>
+            <td class="num">-50</td>
+            <td class="num">-100</td>
+            <td class="num">-100</td>
+            <td class="num score-bad">-200 ★</td>
+          </tr>
+          <tr>
+            <td class="ctr"><strong>-2</strong></td>
+            <td class="num">-100</td>
+            <td class="num score-bad">-200 ★</td>
+            <td class="num">-300</td>
+            <td class="num score-bad">-500</td>
+          </tr>
+          <tr>
+            <td class="ctr"><strong>-3</strong></td>
+            <td class="num">-150</td>
+            <td class="num score-bad">-300</td>
+            <td class="num">-500</td>
+            <td class="num score-bad">-800</td>
+          </tr>
+          <tr>
+            <td class="ctr"><strong>-4</strong></td>
+            <td class="num score-bad">-200 ★</td>
+            <td class="num score-bad">-400</td>
+            <td class="num score-bad">-800</td>
+            <td class="num score-bad">-1100</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="muted">★ <strong>-200</strong> loses to <em>every</em> opponent partscore (+110, +140, +170) at Matchpoints — usually a near-0% board!</div>
+    </div>
+
+    <div>
+      <h2 class="sec-title">
+        <span>4. When IS Bidding <code>4♣</code> Worth It?</span>
+      </h2>
+      <div class="summary-cards" style="grid-template-columns:1fr; margin-top:0;">
+        <div class="s-card c-red">
+          <strong>Opponents are quiet (passed):</strong><br>
+          <strong>NEVER</strong> bid <code>4♣</code> over <code>3♣</code> just because you think you'll make 10 tricks — <code>3♣ +1</code> pays the exact same <strong>+130</strong> with zero downside!
+        </div>
+        <div class="s-card c-green">
+          <strong>Opponents bid <code>3♥</code> or <code>3♠</code>:</strong><br>
+          <strong>YES!</strong> Now <code>4♣</code> has a real job: making <code>4♣ =</code> (+130) or even <code>4♣ -1</code> NV (-50) beats letting them make <code>3♥ =</code> (<strong>-140</strong>)!
+        </div>
+        <div class="s-card c-amber">
+          <strong>Matchpoint Priority Ladder (Same Tricks):</strong><br>
+          <strong>NT &gt; Majors (<span class="suit-h">♥</span>/<span class="suit-s">♠</span>) &gt; Minors (<span class="suit-c">♣</span>/<span class="suit-d">♦</span>)</strong><br>
+          Example (9 tricks): <code>3NT</code> (+400) &gt; <code>3♠</code> (+140) &gt; <code>3♣</code> (+110).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function applyFourColourPokerSuits() {
+  const SVGS = {
+    "♠": `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+    "♥": `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+    "♦": `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+    "♣": `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+  };
+  const CLS = { "♠": "suit-s", "♥": "suit-h", "♦": "suit-d", "♣": "suit-c" };
+  const root = document.querySelector(".container");
+  if (!root) return;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !/[♠♥♦♣]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = node.parentNode;
+      if (p && (p.tagName === "SCRIPT" || p.tagName === "STYLE")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+
+  for (const node of nodes) {
+    const parent = node.parentNode;
+    const inSuitSpan = parent && parent.classList && (
+      parent.classList.contains("suit-s") ||
+      parent.classList.contains("suit-h") ||
+      parent.classList.contains("suit-d") ||
+      parent.classList.contains("suit-c")
+    );
+    const safe = node.nodeValue.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = safe.replace(/([1-7]?)([♠♥♦♣])/g, (_, lvl, sym) => {
+      if (inSuitSpan) return `${lvl}${SVGS[sym]}`;
+      return `<span class="${CLS[sym]}">${lvl}${SVGS[sym]}</span>`;
+    });
+    const frag = document.createRange().createContextualFragment(html);
+    parent.replaceChild(frag, node);
+  }
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

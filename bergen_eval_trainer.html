@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marty Bergen Hand Evaluation &amp; Bidding Box (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 16px 20px 44px;
+    line-height: 1.44;
+  }
+  .container { max-width: 1040px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling (high-contrast dark mode) */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; flex-shrink: 0; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 {
+    margin: 0; font-size: 1.36rem; display: flex; align-items: center; gap: 6px;
+    color: #ffffff; flex-wrap: wrap;
+  }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #2d333b; border-radius: 999px; padding: 4px 11px;
+    background: #11161f; color: #e5e7eb; font-weight: 600;
+  }
+  .stat-pill.missed-hot { border-color: #ef4444; background: #2a0e12; color: #fca5a5; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #6b7280; }
+  button.btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.success { background: #16a34a; color: #ffffff; border-color: #22c55e; }
+  button.btn.danger { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+  button.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+  button.btn.amber { background: #b45309; color: #ffffff; border-color: #f59e0b; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  select.mode-select {
+    border: 1px solid #374151; border-radius: 6px; padding: 6px 9px; font-size: 0.84rem;
+    font-weight: 600; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  /* Collapsible Bergen Cheat Sheet Drawer */
+  .cheat-drawer {
+    display: none;
+    margin-bottom: 14px;
+    border: 1.5px solid #2d333b;
+    border-radius: 10px;
+    background: #000000;
+    padding: 14px 16px;
+  }
+  .cheat-drawer.open { display: block; }
+  .cheat-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #2d333b;
+  }
+  .cheat-head h2 { margin: 0; font-size: 1rem; color: #ffffff; }
+  .cheat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
+  }
+  .cheat-card {
+    background: #0d1117; border: 1px solid #2d333b; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;
+  }
+  .cheat-card h3 {
+    margin: 0 0 6px 0; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; color: #93c5fd;
+  }
+  .cheat-card ul { margin: 0; padding-left: 16px; color: #d1d5db; }
+  .cheat-card li { margin-bottom: 3px; }
+  .cheat-card .hl { color: #ffffff; font-weight: 700; }
+  .cheat-card .pos { color: #4ade80; font-weight: 700; }
+  .cheat-card .neg { color: #f87171; font-weight: 700; }
+
+  /* Progress strip */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #e5e7eb;
+  }
+  .progress-track { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3b82f6; width: 0%; transition: width 0.2s; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.73rem; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22; color: #e5e7eb;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .badge-starting { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-dummy    { background: #052e16; border-color: #22c55e; color: #86efac; }
+  .badge-declarer { background: #451a03; border-color: #f59e0b; color: #fcd34d; }
+  .badge-vul-none { background: #161b22; border-color: #374151; color: #9ca3af; }
+  .badge-vul-ns   { background: #2a0e12; border-color: #ef4444; color: #fca5a5; }
+  .badge-vul-ew   { background: #1e1b4b; border-color: #6366f1; color: #c7d2fe; }
+  .badge-vul-both { background: #3b0a0a; border-color: #dc2626; color: #fecaca; }
+
+  .q-nav-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .q-dot {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #374151; background: #11161f;
+    font-size: 0.76rem; font-weight: 700; cursor: pointer; color: #d1d5db;
+  }
+  .q-dot.dot-cur { border: 2px solid #60a5fa; color: #60a5fa; font-weight: 900; }
+  .q-dot.dot-ans { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .q-dot.dot-ok  { background: #072414; border-color: #22c55e; color: #4ade80; }
+  .q-dot.dot-part { background: #261a07; border-color: #f59e0b; color: #fcd34d; }
+  .q-dot.dot-err { background: #2a0e12; border-color: #ef4444; color: #f87171; }
+
+  /* Main Trainer Card */
+  .trainer-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 18px 20px; background: #0d1117;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .step-label {
+    font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #9ca3af; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Context & Auction Strip */
+  .context-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border: 1px solid #2d333b; border-radius: 8px; background: #161b22;
+    margin-bottom: 12px;
+  }
+  .context-badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .auction-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .bid-chip {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 4px 10px; border: 1px solid #374151; border-radius: 6px; background: #0d1117;
+    min-width: 64px; color: #f3f4f6;
+  }
+  .bid-chip.chip-opp { background: #11161f; border-style: dashed; border-color: #4b5563; }
+  .bid-chip.chip-focus { border: 2px solid #3b82f6; background: #0f1d36; }
+  .chip-who { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.03em; }
+  .chip-call {
+    font-size: 1rem; font-weight: 800; margin-top: 1px; color: #ffffff;
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .arrow-sep { color: #6b7280; font-weight: 800; font-size: 0.92rem; }
+  .scenario-prompt {
+    font-size: 0.96rem; font-weight: 600; color: #e5e7eb; margin: 0 0 14px 0;
+  }
+
+  /* 13-Card Visual Hand */
+  .hand-panel {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 14px 16px;
+    background: #05070b; margin-bottom: 16px;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; }
+  .hand-reveal-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reveal-pill {
+    font-size: 0.76rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    background: #161b22; border: 1px solid #374151; color: #9ca3af;
+  }
+  .reveal-pill.shown { background: #172554; border-color: #3b82f6; color: #dbeafe; }
+
+  .suits-rack {
+    display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-start;
+  }
+  .suit-group {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .suit-group-head {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 800;
+    color: #9ca3af; letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .suit-cards-row {
+    display: flex; align-items: center;
+  }
+  .pcard {
+    position: relative;
+    width: 52px; height: 74px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #111827;
+    box-shadow: -3px 2px 8px rgba(0, 0, 0, 0.7);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4px 5px;
+    margin-left: -14px;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .pcard:first-child { margin-left: 0; }
+  .pcard:hover { transform: translateY(-4px); z-index: 5; }
+  .pcard.pcard-S { border-top: 2.5px solid #111827; }
+  .pcard.pcard-H { border-top: 2.5px solid #dc2626; }
+  .pcard.pcard-D { border-top: 2.5px solid #0b28e2; }
+  .pcard.pcard-C { border-top: 2.5px solid #16a34a; }
+  .pcard .suit-s { color: #000000; }
+  .pcard .suit-h { color: #dc2626; }
+  .pcard .suit-d { color: #0b28e2; }
+  .pcard .suit-c { color: #16a34a; }
+  .pcard svg path[fill="#f8fafc"] { fill: #000000; }
+  .pcard svg path[fill="#f87171"] { fill: #dc2626; }
+  .pcard svg path[fill="#60a5fa"] { fill: #0b28e2; }
+  .pcard svg path[fill="#4ade80"] { fill: #16a34a; }
+
+  .pcard-corner {
+    display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px;
+  }
+  .pcard-rank {
+    font-size: 0.96rem; font-weight: 900; letter-spacing: -0.04em;
+  }
+  .pcard-corner .suit-icon { width: 12px; height: 13px; }
+  .pcard-center {
+    align-self: flex-end; margin-top: auto;
+  }
+  .pcard-center .suit-icon { width: 22px; height: 24px; opacity: 0.94; }
+
+  .void-card {
+    width: 56px; height: 74px; border-radius: 7px;
+    border: 1.5px dashed #374151; background: #090c12;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: #6b7280; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em;
+  }
+  .void-card .suit-icon { width: 18px; height: 19px; opacity: 0.35; }
+
+  /* Two-Column Interactive Workspace */
+  .work-grid {
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 14px;
+  }
+  @media (max-width: 780px) { .work-grid { grid-template-columns: 1fr; } }
+
+  .step-box {
+    border: 1px solid #2d333b; border-radius: 9px; padding: 13px 14px; background: #11161f;
+  }
+
+  /* Step 1: Bergen Total Stepper + Quick-Pick Pills */
+  .stepper-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .step-btn {
+    width: 38px; height: 38px; border-radius: 7px; border: 1.5px solid #374151;
+    background: #161b22; color: #ffffff; font-size: 1.2rem; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .step-btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .count-readout {
+    flex: 1; height: 38px; border-radius: 7px; border: 1.5px solid #374151; background: #05070b;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 1.05rem; font-weight: 800; color: #ffffff;
+  }
+  .count-readout.empty { color: #6b7280; font-weight: 600; font-size: 0.88rem; }
+  .count-readout.grade-ok { border-color: #22c55e; background: #072414; color: #4ade80; }
+  .count-readout.grade-part { border-color: #f59e0b; background: #261a07; color: #fcd34d; }
+  .count-readout.grade-bad { border-color: #ef4444; background: #2a0e12; color: #f87171; }
+
+  .num-pills {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  }
+  .num-pill {
+    height: 33px; border-radius: 6px; border: 1px solid #374151; background: #161b22;
+    color: #e5e7eb; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.1s;
+  }
+  .num-pill:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; color: #ffffff; }
+  .num-pill:disabled { cursor: default; }
+  .num-pill.selected { background: #2563eb; border-color: #60a5fa; color: #ffffff; }
+  .num-pill.grade-ok { background: #16a34a !important; border-color: #4ade80 !important; color: #ffffff !important; }
+  .num-pill.grade-part { background: #d97706 !important; border-color: #fcd34d !important; color: #ffffff !important; }
+  .num-pill.grade-bad { background: #dc2626 !important; border-color: #f87171 !important; color: #ffffff !important; }
+
+  /* Step 2: Interactive SAYC Bidding Box */
+  .bbox-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px;
+  }
+  .bbox-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+  }
+  .bid-btn {
+    height: 34px; border-radius: 6px; border: 1px solid #374151; background: #161b22;
+    color: #f3f4f6; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    transition: all 0.1s;
+  }
+  .bid-btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.22; cursor: not-allowed; background: #0a0d12; border-color: #1f2937; }
+  .bid-btn.bid-pass { background: #0b2617; border-color: #166534; color: #86efac; }
+  .bid-btn.bid-pass:hover:not(:disabled) { background: #14532d; border-color: #4ade80; }
+  .bid-btn.bid-dbl { background: #2b1014; border-color: #7f1d1d; color: #fca5a5; }
+  .bid-btn.bid-dbl:hover:not(:disabled) { background: #7f1d1d; border-color: #f87171; }
+  .bid-btn.selected {
+    background: #1d4ed8 !important; border-color: #60a5fa !important; color: #ffffff !important;
+    box-shadow: 0 0 0 1px #60a5fa;
+  }
+  .bid-btn.grade-ok {
+    background: #15803d !important; border-color: #4ade80 !important; color: #ffffff !important;
+    opacity: 1 !important;
+  }
+  .bid-btn.grade-bad {
+    background: #b91c1c !important; border-color: #f87171 !important; color: #ffffff !important;
+    opacity: 1 !important;
+  }
+  .bid-btn .suit-icon { width: 13px; height: 14px; }
+
+  /* Feedback & Receipt Breakdown */
+  .feedback {
+    margin-top: 14px; border-radius: 9px; padding: 14px 16px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #061d11; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.partial { background: #221706; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #250c10; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .feedback-head h3 { margin: 0; font-size: 1rem; color: #ffffff; }
+  .score-delta {
+    font-size: 0.82rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .receipt-table {
+    width: 100%; border-collapse: collapse; margin: 10px 0 12px 0;
+    background: #0d1117; border-radius: 7px; overflow: hidden; font-size: 0.84rem;
+  }
+  .receipt-table th, .receipt-table td {
+    border: 1px solid #2d333b; padding: 6px 10px; text-align: left; color: #e5e7eb;
+  }
+  .receipt-table th { background: #161b22; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .receipt-table td.pts-col { text-align: right; font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 800; width: 78px; }
+  .receipt-table tr.sub-row td { background: #11161f; color: #93c5fd; font-weight: 700; }
+  .receipt-table tr.total-row td { background: #161b22; color: #ffffff; font-weight: 900; font-size: 0.92rem; }
+  .pts-pos { color: #4ade80 !important; }
+  .pts-neg { color: #f87171 !important; }
+  .pts-zero { color: #6b7280 !important; }
+
+  .bid-why {
+    background: #0d1117; border: 1px solid #2d333b; border-left: 3px solid #3b82f6;
+    border-radius: 6px; padding: 10px 12px; color: #e5e7eb; font-size: 0.88rem;
+  }
+
+  .action-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #2d333b;
+  }
+
+  /* Report Card */
+  .report-card {
+    border: 1.5px solid #2d333b; border-radius: 10px; padding: 20px; background: #0d1117; color: #f3f4f6;
+    display: none;
+  }
+  .report-card.show { display: block; }
+  .score-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    padding-bottom: 14px; border-bottom: 2px solid #2d333b; margin-bottom: 14px;
+  }
+  .grade-circle {
+    width: 78px; height: 78px; border-radius: 50%; border: 4px solid #4b5563;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.55rem; line-height: 1;
+  }
+  .grade-pass { border-color: #22c55e; color: #4ade80; background: #072414; }
+  .grade-mid  { border-color: #f59e0b; color: #fcd34d; background: #261a07; }
+  .grade-low  { border-color: #ef4444; color: #f87171; background: #2a0e12; }
+
+  .topic-bars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tbar-card {
+    border: 1px solid #2d333b; border-radius: 7px; padding: 9px 11px; background: #11161f; color: #e5e7eb; font-size: 0.84rem;
+  }
+  .tbar-track { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .tbar-fill { height: 100%; background: #22c55e; }
+
+  table.review-table {
+    width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 10px; color: #e5e7eb;
+  }
+  table.review-table th, table.review-table td {
+    border: 1px solid #2d333b; padding: 7px 8px; text-align: left; vertical-align: top;
+  }
+  table.review-table th { background: #161b22; font-weight: 700; color: #ffffff; }
+  .tag-ok { color: #4ade80; font-weight: 800; }
+  .tag-part { color: #fcd34d; font-weight: 800; }
+  .tag-err { color: #f87171; font-weight: 800; }
+  .mini-hand { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; line-height: 1.5; white-space: nowrap; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  @media (max-width: 540px) {
+    body { padding: 10px 10px 32px !important; }
+    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    header h1 { font-size: 1.15rem !important; }
+    .toolbar { padding: 8px !important; gap: 6px !important; }
+    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
+    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Marty Bergen Hand Evaluation &amp; Bidding Box
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Best: <strong id="statBest">&mdash;</strong></span>
+      <span class="stat-pill">Score: <strong id="statLive">0 / 0</strong></span>
+      <span class="stat-pill" id="statMissedPill">Missed: <strong id="statMissed">0</strong></span>
+      <button class="btn danger" id="btnDrillMissed" disabled>Drill Missed Only</button>
+      <button class="btn" id="btnCheatToggle">Bergen Cheat Sheet</button>
+      <button class="btn" id="btnNewSession">New Session</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="study">Study Mode (Instant Feedback)</button>
+      <button class="btn" data-mode="quiz">Quiz Mode (Score at End)</button>
+    </div>
+    <div class="group">
+      <select id="selCategory" class="mode-select" title="Filter by evaluation category">
+        <option value="all">All Hands (24)</option>
+        <option value="starting">Starting Points &amp; Opening (6)</option>
+        <option value="nt_eval">1NT &amp; Upgrade/Downgrade (6)</option>
+        <option value="dummy">Dummy Points (6)</option>
+        <option value="declarer">Declarer Points (6)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Collapsible Bergen Cheat Sheet Drawer -->
+  <div id="cheatDrawer" class="cheat-drawer">
+    <div class="cheat-head">
+      <h2>Marty Bergen Hand Evaluation Quick Reference</h2>
+      <button class="btn" id="btnCloseCheat" style="padding:3px 9px; font-size:0.78rem;">Close</button>
+    </div>
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <h3>1. Starting Points</h3>
+        <ul>
+          <li><span class="hl">Raw HCP:</span> A=4, K=3, Q=2, J=1</li>
+          <li><span class="hl">Length:</span> <span class="pos">+1</span> per card beyond 4 in any suit (5=+1, 6=+2, 7=+3)</li>
+          <li><span class="hl">Quality Suit:</span> <span class="pos">+1</span> for each 4+ card suit with 3+ of A-K-Q-J-10</li>
+          <li><span class="hl">Dubious Short Honours:</span> <span class="neg">-1</span> for singleton K/Q/J; <span class="neg">-1</span> for doubleton Qx, Jx, or QJ</li>
+          <li><span class="hl">Adjust-3:</span> Compare (A+10) vs (Q+J): diff &ge;+3 <span class="pos">+1</span> (&ge;+6 <span class="pos">+2</span>); diff &le;-3 <span class="neg">-1</span> (&le;-6 <span class="neg">-2</span>)</li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <h3>2. Dummy Points (After Fit)</h3>
+        <ul>
+          <li>Start with HCP + Quality + Dubious + Adjust-3 (<span class="neg">NO Length Points!</span>)</li>
+          <li><span class="hl">With 3 Trumps:</span> Void <span class="pos">+3</span>, Singleton <span class="pos">+2</span>, Doubleton <span class="pos">+1</span></li>
+          <li><span class="hl">With 4+ Trumps:</span> Void = <span class="pos">+# of trumps</span>, Singleton <span class="pos">+3</span>, Doubleton <span class="pos">+1</span></li>
+          <li><span class="hl">SAYC Raises:</span> 6&ndash;9 = 2M; 10&ndash;12 = 3M (Limit); 13+ w/ 4+ trumps = 2NT (Jacoby)</li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <h3>3. Declarer Points (After Fit)</h3>
+        <ul>
+          <li>Keep all <span class="hl">Starting Points</span>, then add:</li>
+          <li><span class="hl">Extra Trumps:</span> <span class="pos">+2</span> for 6th trump, <span class="pos">+1</span> each beyond 6 (7=<span class="pos">+3</span>)</li>
+          <li><span class="hl">Shortness:</span> Void <span class="pos">+4</span>, Singleton <span class="pos">+2</span>, 2 or 3 Doubletons <span class="pos">+1</span> total</li>
+          <li><span class="hl">Side Suit:</span> <span class="pos">+1</span> for each 4+ card side suit</li>
+        </ul>
+      </div>
+      <div class="cheat-card">
+        <h3>4. SAYC Target Ladder</h3>
+        <ul>
+          <li><span class="hl">Opening:</span> 13+ Starting Pts (Pass &le;11); 1NT = 15&ndash;17; 2NT = 20&ndash;21; <span class="suit-c">2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg></span> = 22+</li>
+          <li><span class="hl">Over 2M (6&ndash;9):</span> 13&ndash;16 Pass; 17&ndash;18 Invite (3M); 19+ Bid Game (4M)</li>
+          <li><span class="hl">Over 3M (10&ndash;12):</span> 13&ndash;14 Pass; 15&ndash;20 Bid Game (4M); 22+ Slam Try / 4NT</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Trainer View -->
+  <div id="trainerView">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div>
+          <span id="qProgress">Hand 1 of 24</span>
+          <span id="catBadge" class="badge" style="margin-left:6px;"></span>
+        </div>
+        <div class="group">
+          <button class="btn primary" id="btnFinishQuiz" style="display:none; padding:4px 10px;">Grade Quiz Now</button>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="qNavDots" class="q-nav-dots"></div>
+    </div>
+
+    <div class="trainer-card">
+      <div class="context-strip">
+        <div class="context-badges">
+          <span id="evalBadge" class="badge"></span>
+          <span id="vulBadge" class="badge"></span>
+        </div>
+        <div id="auctionStrip" class="auction-strip"></div>
+      </div>
+
+      <p id="scenarioPrompt" class="scenario-prompt"></p>
+
+      <!-- 13-Card Visual Hand -->
+      <div class="hand-panel">
+        <div class="hand-header">
+          <span class="hand-title">Your Hand &mdash; You (South)</span>
+          <div class="hand-reveal-pills">
+            <span id="pillHcp" class="reveal-pill">Raw HCP: Hidden</span>
+            <span id="pillBergen" class="reveal-pill">Bergen Total: Hidden</span>
+          </div>
+        </div>
+        <div id="suitsRack" class="suits-rack"></div>
+      </div>
+
+      <!-- Two-Step Input Area -->
+      <div class="work-grid">
+        <div class="step-box">
+          <div class="step-label">
+            <span>Step 1 &mdash; Count Bergen Total</span>
+            <span style="color:#60a5fa;">0.5 pts (&plusmn;1 = 0.25)</span>
+          </div>
+          <div class="stepper-row">
+            <button class="step-btn" id="btnMinus" aria-label="Decrease count">&minus;</button>
+            <div class="count-readout empty" id="countReadout">Pick or step your total</div>
+            <button class="step-btn" id="btnPlus" aria-label="Increase count">+</button>
+          </div>
+          <div class="num-pills" id="numPills"></div>
+        </div>
+
+        <div class="step-box">
+          <div class="step-label">
+            <span>Step 2 &mdash; Click Your SAYC Bid</span>
+            <span style="color:#60a5fa;">0.5 pts</span>
+          </div>
+          <div class="bbox-actions" id="bboxActions"></div>
+          <div class="bbox-grid" id="bboxGrid"></div>
+        </div>
+      </div>
+
+      <!-- Instant Feedback & Itemized Receipt -->
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="action-footer">
+        <button class="btn" id="btnPrev">&larr; Prev</button>
+        <div class="group">
+          <button class="btn primary" id="btnCheck" disabled>Check Answer</button>
+          <button class="btn primary" id="btnNext">Next Hand &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-of-Session Report Card -->
+  <div id="reportCard" class="report-card">
+    <div class="score-hero">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="gradeCircle" class="grade-circle">A</div>
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.28rem;" id="reportHeadline">Session Complete!</h2>
+          <div id="reportSub" style="color:#9ca3af; font-size:0.9rem;"></div>
+        </div>
+      </div>
+      <div class="group">
+        <button class="btn danger" id="btnReportDrillMissed" style="display:none;">Drill Missed Hands</button>
+        <button class="btn primary" id="btnReportFresh">Start Fresh Session</button>
+      </div>
+    </div>
+
+    <div id="topicBars" class="topic-bars"></div>
+
+    <div class="step-label">Full Hand-by-Hand Review</div>
+    <div style="overflow-x:auto;">
+      <table class="review-table" id="reviewTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "sayc_bergen_eval_v1";
+
+// Canonical Wikimedia 4-colour suit SVGs (high-contrast dark mode)
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#f8fafc" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#f87171" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#60a5fa" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUIT_ORDER = ["S", "H", "D", "C"];
+const SUIT_CLASS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SUIT_NAME  = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+const STRAINS    = ["C", "D", "H", "S", "NT"];
+
+const CATEGORY_NAMES = {
+  starting: "Starting Points & Opening",
+  nt_eval:  "1NT & Upgrade/Downgrade",
+  dummy:    "Dummy Points",
+  declarer: "Declarer Points"
+};
+
+const EVAL_META = {
+  starting: { label: "STARTING POINTS", cls: "badge-starting" },
+  dummy:    { label: "DUMMY POINTS",    cls: "badge-dummy" },
+  declarer: { label: "DECLARER POINTS", cls: "badge-declarer" }
+};
+
+const VUL_META = {
+  "None": { label: "None Vul", cls: "badge-vul-none" },
+  "NS":   { label: "NS Vul",   cls: "badge-vul-ns" },
+  "EW":   { label: "EW Vul",   cls: "badge-vul-ew" },
+  "Both": { label: "Both Vul", cls: "badge-vul-both" }
+};
+
+// Format a bid token like "1S", "2NT", "Pass", "Dbl" with 4-colour SVGs
+function fmtBid(call) {
+  if (call === "Pass") return `<span style="color:#86efac;">Pass</span>`;
+  if (call === "Dbl")  return `<span style="color:#fca5a5;">Dbl</span>`;
+  if (call === "?")    return `<span style="color:#60a5fa;">?</span>`;
+  const m = /^([1-7])(C|D|H|S|NT)$/.exec(call);
+  if (!m) return call;
+  const lvl = m[1], st = m[2];
+  if (st === "NT") return `<span>${lvl}NT</span>`;
+  return `<span class="${SUIT_CLASS[st]}">${lvl}${SVGS[st]}</span>`;
+}
+
+// Replace bracket tokens like {S}, {H}, {D}, {C} or bid tokens {1S}, {2C} in prose with 4-colour SVGs
+function renderProse(text) {
+  return text
+    .replace(/\{([1-7])(C|D|H|S|NT)\}/g, (_, l, st) => fmtBid(l + st))
+    .replace(/\{(S|H|D|C)\}/g, (_, st) => `<span class="${SUIT_CLASS[st]}">${SVGS[st]}</span>`);
+}
+
+function fmtRank(r) { return r === "T" ? "10" : r; }
+function fmtHolding(str) { return str.split("").map(fmtRank).join(""); }
+function fmtPts(n) {
+  if (Number.isInteger(n)) return String(n);
+  return n.toFixed(2).replace(/0$/, "");
+}
+function fmtSigned(n) { return n > 0 ? `+${n}` : String(n); }
+
+// ==================== DETERMINISTIC BERGEN EVALUATOR ====================
+function evaluateBergen(hand, evalType, trumpSuit) {
+  const hcpMap = { A: 4, K: 3, Q: 2, J: 1 };
+  let hcp = 0;
+  let lengthPts = 0;
+  const lengthNotes = [];
+  let qualityPts = 0;
+  const qualityNotes = [];
+  let dubiousPts = 0;
+  const dubiousNotes = [];
+  let aces = 0, tens = 0, queens = 0, jacks = 0;
+
+  for (const s of SUIT_ORDER) {
+    const cards = hand[s] || "";
+    const len = cards.length;
+    for (const ch of cards) {
+      hcp += hcpMap[ch] || 0;
+      if (ch === "A") aces++;
+      else if (ch === "T") tens++;
+      else if (ch === "Q") queens++;
+      else if (ch === "J") jacks++;
+    }
+
+    // Length points (+1 per card beyond 4) apply to Starting & Declarer, NOT Dummy
+    if (evalType !== "dummy" && len >= 5) {
+      const add = len - 4;
+      lengthPts += add;
+      lengthNotes.push(`${len} ${SVGS[s]} (+${add})`);
+    }
+
+    // Quality Suit (+1 for 4+ card suit with at least 3 of A, K, Q, J, T)
+    if (len >= 4) {
+      let top5 = 0;
+      for (const ch of cards) {
+        if ("AKQJT".includes(ch)) top5++;
+      }
+      if (top5 >= 3) {
+        qualityPts += 1;
+        qualityNotes.push(`${fmtHolding(cards)}${SVGS[s]} (${top5} of top 5)`);
+      }
+    }
+
+    // Dubious Short Honours (-1 singleton K/Q/J; -1 doubleton Qx, Jx, QJ)
+    if (len === 1 && "KQJ".includes(cards[0])) {
+      dubiousPts -= 1;
+      dubiousNotes.push(`Singleton ${cards[0]}${SVGS[s]} (-1)`);
+    } else if (len === 2) {
+      const hasA = cards.includes("A");
+      const hasK = cards.includes("K");
+      const hasQ = cards.includes("Q");
+      const hasJ = cards.includes("J");
+      if (!hasA && !hasK && (hasQ || hasJ)) {
+        dubiousPts -= 1;
+        dubiousNotes.push(`Doubleton ${fmtHolding(cards)}${SVGS[s]} (-1)`);
+      }
+    }
+  }
+
+  // Adjust-3: (Aces + Tens) vs (Queens + Jacks)
+  const at = aces + tens;
+  const qj = queens + jacks;
+  const diff = at - qj;
+  let adjust3Pts = 0;
+  if (diff >= 6) adjust3Pts = 2;
+  else if (diff >= 3) adjust3Pts = 1;
+  else if (diff <= -6) adjust3Pts = -2;
+  else if (diff <= -3) adjust3Pts = -1;
+
+  const startingTotal = hcp + lengthPts + qualityPts + dubiousPts + adjust3Pts;
+
+  // Dummy Shortness (replaces length points)
+  let dummyShortPts = 0;
+  const dummyNotes = [];
+  if (evalType === "dummy") {
+    const trumps = (hand[trumpSuit] || "").length;
+    for (const s of SUIT_ORDER) {
+      if (s === trumpSuit) continue;
+      const len = (hand[s] || "").length;
+      if (len === 0) {
+        const add = trumps >= 4 ? trumps : 3;
+        dummyShortPts += add;
+        dummyNotes.push(`Void ${SVGS[s]} w/ ${trumps} trumps (+${add})`);
+      } else if (len === 1) {
+        const add = trumps >= 4 ? 3 : 2;
+        dummyShortPts += add;
+        dummyNotes.push(`Singleton ${SVGS[s]} w/ ${trumps} trumps (+${add})`);
+      } else if (len === 2) {
+        dummyShortPts += 1;
+        dummyNotes.push(`Doubleton ${SVGS[s]} (+1)`);
+      }
+    }
+  }
+
+  // Declarer Add-ons (added on top of Starting Points)
+  let declarerTrumpPts = 0;
+  const declarerTrumpNotes = [];
+  let declarerShortPts = 0;
+  const declarerShortNotes = [];
+  let declarerSidePts = 0;
+  const declarerSideNotes = [];
+
+  if (evalType === "declarer") {
+    const trumps = (hand[trumpSuit] || "").length;
+    if (trumps === 6) {
+      declarerTrumpPts = 2;
+      declarerTrumpNotes.push(`6th trump ${SVGS[trumpSuit]} (+2)`);
+    } else if (trumps >= 7) {
+      declarerTrumpPts = 2 + (trumps - 6);
+      declarerTrumpNotes.push(`${trumps} trumps ${SVGS[trumpSuit]} (+2 for 6th, +${trumps - 6} extra)`);
+    }
+
+    let dblCount = 0;
+    const dblSuits = [];
+    for (const s of SUIT_ORDER) {
+      if (s === trumpSuit) continue;
+      const len = (hand[s] || "").length;
+      if (len === 0) {
+        declarerShortPts += 4;
+        declarerShortNotes.push(`Void ${SVGS[s]} (+4)`);
+      } else if (len === 1) {
+        declarerShortPts += 2;
+        declarerShortNotes.push(`Singleton ${SVGS[s]} (+2)`);
+      } else if (len === 2) {
+        dblCount++;
+        dblSuits.push(SVGS[s]);
+      }
+      if (len >= 4) {
+        declarerSidePts += 1;
+        declarerSideNotes.push(`${len}-card side ${SVGS[s]} (+1)`);
+      }
+    }
+    if (dblCount >= 2) {
+      declarerShortPts += 1;
+      declarerShortNotes.push(`${dblCount} doubletons ${dblSuits.join(" ")} (+1 total)`);
+    }
+  }
+
+  let total = startingTotal;
+  if (evalType === "dummy") {
+    total = hcp + qualityPts + dubiousPts + adjust3Pts + dummyShortPts;
+  } else if (evalType === "declarer") {
+    total = startingTotal + declarerTrumpPts + declarerShortPts + declarerSidePts;
+  }
+
+  return {
+    hcp, lengthPts, lengthNotes, qualityPts, qualityNotes,
+    dubiousPts, dubiousNotes, aces, tens, queens, jacks, at, qj, diff, adjust3Pts,
+    startingTotal, dummyShortPts, dummyNotes,
+    declarerTrumpPts, declarerTrumpNotes,
+    declarerShortPts, declarerShortNotes,
+    declarerSidePts, declarerSideNotes,
+    total
+  };
+}
+
+// ==================== 24 VERIFIED MARTY BERGEN HANDS ====================
+const HANDS = [
+  // ---------- 1. STARTING POINTS & OPENING (6) ----------
+  {
+    id: "b01", category: "starting", evalType: "starting", trumpSuit: null, vul: "None",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer. Count your Bergen Starting Points and click your opening bid.",
+    hand: { S: "AKT95", H: "AT6", D: "T84", C: "63" },
+    bergenTotal: 14, bestBid: "1S",
+    why: "Only 11 raw HCP, yet 5 Spades (+1), a quality Spade suit (+1), and Ace/Ten richness (+1 Adjust-3) lift this hand to 14 Starting Points — a clear, mandatory {1S} opening."
+  },
+  {
+    id: "b02", category: "starting", evalType: "starting", trumpSuit: null, vul: "Both",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer. Evaluate this 12-HCP flat hand using Bergen Starting Points.",
+    hand: { S: "QJ7", H: "KQ5", D: "QJ84", C: "J63" },
+    bergenTotal: 10, bestBid: "Pass",
+    why: "12 raw HCP looks like an opener at first glance, but 4-3-3-3 shape with zero Aces/Tens and six Queens/Jacks suffers -2 Adjust-3, dropping to 10 Starting Points. Clear Pass."
+  },
+  {
+    id: "b03", category: "starting", evalType: "starting", trumpSuit: null, vul: "NS",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer. Count Starting Points carefully, including short honours.",
+    hand: { S: "K", H: "QJ74", D: "K952", C: "QJ63" },
+    bergenTotal: 10, bestBid: "Pass",
+    why: "12 raw HCP, but the unprotected singleton K{S} (-1 dubious) and zero Aces/Tens against four Q/Js (-1 Adjust-3) drop you to 10 Starting Points. Do not open this trap hand — Pass."
+  },
+  {
+    id: "b04", category: "starting", evalType: "starting", trumpSuit: null, vul: "EW",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer. Count your Bergen Starting Points and choose your opening call.",
+    hand: { S: "73", H: "AKJ85", D: "QJT4", C: "92" },
+    bergenTotal: 14, bestBid: "1H",
+    why: "Only 11 raw HCP, but 5 Hearts (+1 length) plus TWO quality suits ({H} and {D}, +2) push the hand to 14 Starting Points — an easy {1H} opening."
+  },
+  {
+    id: "b05", category: "starting", evalType: "starting", trumpSuit: null, vul: "None",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer. Evaluate these prime spot cards and choose your opening bid.",
+    hand: { S: "84", H: "KT3", D: "AJT95", C: "KT6" },
+    bergenTotal: 14, bestBid: "1D",
+    why: "11 raw HCP upgrades via 5 Diamonds (+1), Quality Diamonds (+1), and three Tens + Ace vs one Jack (+1 Adjust-3) to 14 Starting Points. Open {1D}."
+  },
+  {
+    id: "b06", category: "starting", evalType: "starting", trumpSuit: null, vul: "Both",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with a powerhouse. Count Starting Points and pick your opening bid.",
+    hand: { S: "AKJT74", H: "KQ8", D: "AK5", C: "6" },
+    bergenTotal: 23, bestBid: "2C",
+    why: "20 raw HCP plus 6 Spades (+2 length) and a 4-honour quality Spade suit (+1) equals 23 Starting Points — above the 22+ SAYC threshold for a strong artificial {2C} opening."
+  },
+
+  // ---------- 2. 1NT & UPGRADE / DOWNGRADE (6) ----------
+  {
+    id: "b07", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "None",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with a balanced hand. Should you upgrade into 1NT or open 1 of a suit?",
+    hand: { S: "AT6", H: "KT4", D: "AQJ8", C: "T73" },
+    bergenTotal: 16, bestBid: "1NT",
+    why: "14 raw HCP, balanced, but Quality Diamonds (+1) and Ace/Ten richness (2A+3T=5 vs 1Q+1J=2, +1 Adjust-3) lift it to 16 Starting Points — squarely inside the 15-17 {1NT} range."
+  },
+  {
+    id: "b08", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "EW",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with a 5-3-3-2 hand. Count Bergen Starting Points and choose your opening.",
+    hand: { S: "K94", H: "A83", D: "75", C: "AQJ62" },
+    bergenTotal: 16, bestBid: "1NT",
+    why: "14 raw HCP with a quality 5-card Club suit (+1 length, +1 quality) evaluates to 16 Starting Points. Upgrade and open {1NT} rather than {1C}."
+  },
+  {
+    id: "b09", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "NS",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with 15 HCP balanced. Count Starting Points before touching the 1NT card!",
+    hand: { S: "Q7", H: "KQ5", D: "KQ94", C: "QJ83" },
+    bergenTotal: 13, bestBid: "1D",
+    why: "15 raw HCP, yet dubious Q7{S} (-1) and five Queens/Jacks with zero Aces/Tens (-1 Adjust-3) drop it to 13 Starting Points — far too weak for 1NT. Open {1D} (higher of 4-4 minors)."
+  },
+  {
+    id: "b10", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "Both",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with 17 HCP and a 5-card minor. Is this 1NT or too strong?",
+    hand: { S: "AT4", H: "A83", D: "K7", C: "KQJ95" },
+    bergenTotal: 19, bestBid: "1C",
+    why: "17 raw HCP plus 5 Clubs (+1 length) and Quality Clubs (+1) equals 19 Starting Points — too strong for a 15-17 1NT! Open {1C} planning to jump rebid {2NT}."
+  },
+  {
+    id: "b11", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "None",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with a prime 19-HCP balanced hand. Count Starting Points and open.",
+    hand: { S: "AT6", H: "AT4", D: "AKJ9", C: "K83" },
+    bergenTotal: 21, bestBid: "2NT",
+    why: "19 raw HCP with three Aces, two Tens (+1 Adjust-3), and Quality Diamonds (+1) upgrades to 21 Starting Points — right in the 20-21 {2NT} range!"
+  },
+  {
+    id: "b12", category: "nt_eval", evalType: "starting", trumpSuit: null, vul: "Both",
+    auction: [{ who: "Dealer: You", call: "?", focus: true }],
+    prompt: "You (South) are Dealer with 20 raw HCP balanced. Check Bergen Starting Points before bidding 2NT!",
+    hand: { S: "QJ", H: "AK8", D: "KQ94", C: "KQ73" },
+    bergenTotal: 18, bestBid: "1D",
+    why: "20 raw HCP, but dubious QJ{S} (-1) and Queen-heavy honours (1A vs 3Q+1J, -1 Adjust-3) drop this hand to 18 Starting Points — NOT a 2NT opener. Open {1D} and jump to {2NT} next."
+  },
+
+  // ---------- 3. DUMMY POINTS (6) ----------
+  {
+    id: "b13", category: "dummy", evalType: "dummy", trumpSuit: "S", vul: "None",
+    auction: [
+      { who: "Partner", call: "1S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1S} and RHO passes. Count your Bergen Dummy Points and respond.",
+    hand: { S: "K974", H: "6", D: "A852", C: "J963" },
+    bergenTotal: 11, bestBid: "3S",
+    why: "Only 8 raw HCP, but 4-card trump support makes your Heart singleton worth +3, lifting you to 11 Dummy Points — a textbook SAYC Limit Raise to {3S} (10-12)."
+  },
+  {
+    id: "b14", category: "dummy", evalType: "dummy", trumpSuit: "H", vul: "NS",
+    auction: [
+      { who: "Partner", call: "1H" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1H} and RHO passes. Count Bergen Dummy Points with 5 trumps and a void!",
+    hand: { S: "A962", H: "K8753", D: "", C: "K964" },
+    bergenTotal: 15, bestBid: "2NT",
+    why: "Only 10 raw HCP, yet with 4+ trumps a void equals the number of trumps (+5 for 5 trumps!). At 15 Dummy Points with 4+ trumps, bid game-forcing Jacoby {2NT} (13+)."
+  },
+  {
+    id: "b15", category: "dummy", evalType: "dummy", trumpSuit: "S", vul: "EW",
+    auction: [
+      { who: "Partner", call: "1S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1S} and RHO passes. Evaluate this 10-HCP flat support hand.",
+    hand: { S: "Q84", H: "QJ6", D: "Q952", C: "QJ7" },
+    bergenTotal: 8, bestBid: "2S",
+    why: "10 raw HCP looks like a Limit Raise, but 4-3-3-3 has zero ruffing value and six Queens/Jacks with no Aces/Tens cost -2 Adjust-3. At 8 Dummy Points, make a simple raise to {2S} (6-9)."
+  },
+  {
+    id: "b16", category: "dummy", evalType: "dummy", trumpSuit: "H", vul: "Both",
+    auction: [
+      { who: "Partner", call: "1H" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1H} and RHO passes. Count Dummy Points with 3-card support.",
+    hand: { S: "85", H: "K94", D: "QJT6", C: "K732" },
+    bergenTotal: 11, bestBid: "3H",
+    why: "9 raw HCP plus Quality Diamonds (+1) and a Spade doubleton (+1) equals 11 Dummy Points — right in the 10-12 Limit Raise zone. Bid {3H}."
+  },
+  {
+    id: "b17", category: "dummy", evalType: "dummy", trumpSuit: "H", vul: "None",
+    auction: [
+      { who: "Partner", call: "1H" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1H} and RHO passes. You only hold 5 raw HCP — should you Pass or raise?",
+    hand: { S: "7", H: "J864", D: "A953", C: "9862" },
+    bergenTotal: 8, bestBid: "2H",
+    why: "Never Pass with 4 trumps and a singleton! 5 raw HCP plus +3 for the Spade singleton with 4 trumps gives 8 Dummy Points — a solid single raise to {2H} (6-9)."
+  },
+  {
+    id: "b18", category: "dummy", evalType: "dummy", trumpSuit: "S", vul: "NS",
+    auction: [
+      { who: "Partner", call: "1S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "Partner (North) opens {1S} and RHO passes. Does this 6-HCP hand earn a raise?",
+    hand: { S: "J64", H: "Q8", D: "J953", C: "Q742" },
+    bergenTotal: 5, bestBid: "Pass",
+    why: "6 raw HCP +1 for the Heart doubleton is immediately offset by -1 for dubious Q8{H} and -1 Adjust-3 (zero Aces/Tens vs four Q/Js), leaving only 5 Dummy Points. Pass!"
+  },
+
+  // ---------- 4. DECLARER POINTS (6) ----------
+  {
+    id: "b19", category: "declarer", evalType: "declarer", trumpSuit: "S", vul: "None",
+    auction: [
+      { who: "You", call: "1S" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "2S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1S} and Partner raised to {2S} (6-9). Re-evaluate using Declarer Points!",
+    hand: { S: "AQ9864", H: "", D: "K953", C: "K72" },
+    bergenTotal: 21, bestBid: "4S",
+    why: "14 Starting Points explode once a fit is found: +2 (6th trump), +4 (Heart void), +1 (4-card {D} side suit) = 21 Declarer Points! Combined 27-30 opposite 6-9 — jump straight to {4S}."
+  },
+  {
+    id: "b20", category: "declarer", evalType: "declarer", trumpSuit: "H", vul: "Both",
+    auction: [
+      { who: "You", call: "1H" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "2H" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1H} and Partner raised to {2H} (6-9). Re-evaluate this 15-HCP hand as Declarer.",
+    hand: { S: "K94", H: "KQJ73", D: "QJ6", C: "K8" },
+    bergenTotal: 16, bestBid: "Pass",
+    why: "15 raw HCP +1 length +1 quality -1 Adjust-3 = 16 Starting Points, and 5-3-3-2 shape earns ZERO Declarer Add-ons. At 16 Declarer Points (22-25 combined), Pass {2H}."
+  },
+  {
+    id: "b21", category: "declarer", evalType: "declarer", trumpSuit: "S", vul: "NS",
+    auction: [
+      { who: "You", call: "1S" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "2S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1S} and Partner raised to {2S} (6-9). Count Declarer Points and make your rebid.",
+    hand: { S: "AQ863", H: "KJ74", D: "A9", C: "85" },
+    bergenTotal: 17, bestBid: "3S",
+    why: "15 Starting Points +1 for two doubletons ({D} and {C}) +1 for your 4-card {H} side suit = 17 Declarer Points. Right in the 17-18 invitational zone — bid {3S}."
+  },
+  {
+    id: "b22", category: "declarer", evalType: "declarer", trumpSuit: "S", vul: "EW",
+    auction: [
+      { who: "You", call: "1S" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "3S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1S} and Partner jumped to {3S} (Limit Raise, 10-12). Re-evaluate as Declarer.",
+    hand: { S: "KQ963", H: "A84", D: "QJ5", C: "73" },
+    bergenTotal: 13, bestBid: "Pass",
+    why: "12 raw HCP +1 length = 13 Starting Points, with ZERO Declarer Add-ons (5 trumps, only one doubleton, no 4-card side suit). Opposite 10-12 (23-25 combined), decline by bidding Pass."
+  },
+  {
+    id: "b23", category: "declarer", evalType: "declarer", trumpSuit: "H", vul: "None",
+    auction: [
+      { who: "You", call: "1H" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "3H" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1H} and Partner jumped to {3H} (Limit Raise, 10-12). Count Declarer Points!",
+    hand: { S: "8", H: "AK964", D: "Q853", C: "K92" },
+    bergenTotal: 16, bestBid: "4H",
+    why: "Only 12 raw HCP (13 Starting Points), but once Partner fits Hearts your Spade singleton (+2) and 4-card Diamond side suit (+1) lift you to 16 Declarer Points (26-28 combined) — bid {4H}!"
+  },
+  {
+    id: "b24", category: "declarer", evalType: "declarer", trumpSuit: "S", vul: "Both",
+    auction: [
+      { who: "You", call: "1S" },
+      { who: "LHO", call: "Pass", opp: true },
+      { who: "Partner", call: "3S" },
+      { who: "RHO", call: "Pass", opp: true },
+      { who: "You", call: "?", focus: true }
+    ],
+    prompt: "You opened {1S} and Partner jumped to {3S} (Limit Raise, 10-12). Count Declarer Points for slam!",
+    hand: { S: "AKJ8764", H: "A93", D: "A6", C: "5" },
+    bergenTotal: 25, bestBid: "4NT",
+    why: "20 Starting Points +3 (6th and 7th trump) +2 (Club singleton) = 25 Declarer Points! With 35-37 combined points and controls in every side suit, ask for Aces with {4NT}!"
+  }
+];
+
+// ==================== BID LEGALITY ENGINE ====================
+function bidRank(call) {
+  const m = /^([1-7])(C|D|H|S|NT)$/.exec(call);
+  if (!m) return -1;
+  return (parseInt(m[1], 10) - 1) * 5 + STRAINS.indexOf(m[2]);
+}
+
+function getAuctionLegality(auction) {
+  let highestRank = -1;
+  let lastNonPassOpp = false;
+  for (const step of auction) {
+    if (step.focus || step.call === "?") continue;
+    const r = bidRank(step.call);
+    if (r >= 0) {
+      highestRank = r;
+      lastNonPassOpp = !!step.opp;
+    } else if (step.call === "Dbl" || step.call === "Rdbl") {
+      lastNonPassOpp = false;
+    }
+  }
+  return { highestRank, canDouble: lastNonPassOpp };
+}
+
+// ==================== PERSISTENCE & APP STATE ====================
+function loadPersist() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { bestPct: null, missedIds: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      bestPct: typeof parsed.bestPct === "number" ? parsed.bestPct : null,
+      missedIds: Array.isArray(parsed.missedIds) ? parsed.missedIds : []
+    };
+  } catch (_) {
+    return { bestPct: null, missedIds: [] };
+  }
+}
+
+function savePersist(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+}
+
+let persist = loadPersist();
+let mode = "study";      // "study" | "quiz"
+let category = "all";    // "all" | "starting" | "nt_eval" | "dummy" | "declarer"
+let drillMissedActive = false;
+
+let sessionHands = [];
+let curIdx = 0;
+let responses = {};      // { [id]: { count: number|null, bid: string|null, checked: boolean, ptsCount: number, ptsBid: number, totalPts: number } }
+let quizFinished = false;
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function gradeResponse(hand, resp) {
+  const ev = evaluateBergen(hand.hand, hand.evalType, hand.trumpSuit);
+  const target = ev.total;
+  const diff = Math.abs((resp.count ?? -99) - target);
+  const ptsCount = diff === 0 ? 0.5 : (diff === 1 ? 0.25 : 0);
+  const ptsBid = resp.bid === hand.bestBid ? 0.5 : 0;
+  const totalPts = ptsCount + ptsBid;
+  return { ptsCount, ptsBid, totalPts, target, ev };
+}
+
+function updateMissedRegistry(handId, isPerfect) {
+  const set = new Set(persist.missedIds);
+  if (isPerfect) set.delete(handId);
+  else set.add(handId);
+  persist.missedIds = Array.from(set);
+  savePersist(persist);
+  updateHeaderStats();
+}
+
+function updateHeaderStats() {
+  document.getElementById("statBest").textContent = persist.bestPct !== null ? `${persist.bestPct}%` : "\u2014";
+  document.getElementById("statMissed").textContent = String(persist.missedIds.length);
+  const pill = document.getElementById("statMissedPill");
+  pill.classList.toggle("missed-hot", persist.missedIds.length > 0);
+  document.getElementById("btnDrillMissed").disabled = persist.missedIds.length === 0;
+
+  // Live score
+  let earned = 0, graded = 0;
+  for (const h of sessionHands) {
+    const r = responses[h.id];
+    if (r && r.checked) {
+      earned += r.totalPts;
+      graded += 1;
+    }
+  }
+  document.getElementById("statLive").textContent = `${fmtPts(earned)} / ${graded}`;
+}
+
+function startSession(useMissedOnly = false) {
+  drillMissedActive = useMissedOnly;
+  quizFinished = false;
+  responses = {};
+  curIdx = 0;
+
+  let pool;
+  if (useMissedOnly) {
+    const missedSet = new Set(persist.missedIds);
+    pool = HANDS.filter(h => missedSet.has(h.id));
+    if (pool.length === 0) {
+      drillMissedActive = false;
+      pool = HANDS.slice();
+    }
+  } else if (category === "all") {
+    pool = HANDS.slice();
+  } else {
+    pool = HANDS.filter(h => h.category === category);
+  }
+
+  sessionHands = shuffle(pool);
+  for (const h of sessionHands) {
+    responses[h.id] = { count: null, bid: null, checked: false, ptsCount: 0, ptsBid: 0, totalPts: 0 };
+  }
+
+  document.getElementById("reportCard").classList.remove("show");
+  document.getElementById("trainerView").style.display = "block";
+  updateHeaderStats();
+  renderCurrent();
+}
+
+// ==================== RENDERING ====================
+function renderCurrent() {
+  const hand = sessionHands[curIdx];
+  const resp = responses[hand.id];
+  const ev = evaluateBergen(hand.hand, hand.evalType, hand.trumpSuit);
+
+  // Progress bar & badges
+  const labelPrefix = drillMissedActive ? "Missed Drill — " : "";
+  document.getElementById("qProgress").textContent = `${labelPrefix}Hand ${curIdx + 1} of ${sessionHands.length}`;
+  const catBadge = document.getElementById("catBadge");
+  catBadge.textContent = CATEGORY_NAMES[hand.category];
+  catBadge.className = "badge " + EVAL_META[hand.evalType].cls;
+
+  const answeredCount = sessionHands.filter(h => {
+    const r = responses[h.id];
+    return mode === "study" ? r.checked : (r.count !== null && r.bid !== null);
+  }).length;
+  document.getElementById("progressFill").style.width = `${Math.round((answeredCount / sessionHands.length) * 100)}%`;
+
+  // Quiz finish button
+  const btnFinish = document.getElementById("btnFinishQuiz");
+  btnFinish.style.display = mode === "quiz" ? "inline-flex" : "none";
+
+  // Navigator pills
+  const dotsWrap = document.getElementById("qNavDots");
+  dotsWrap.innerHTML = sessionHands.map((h, i) => {
+    const r = responses[h.id];
+    let cls = "q-dot";
+    if (i === curIdx) cls += " dot-cur";
+    if (r.checked) {
+      if (r.totalPts === 1) cls += " dot-ok";
+      else if (r.totalPts > 0) cls += " dot-part";
+      else cls += " dot-err";
+    } else if (r.count !== null && r.bid !== null) {
+      cls += " dot-ans";
+    }
+    return `<button class="${cls}" data-idx="${i}">${i + 1}</button>`;
+  }).join("");
+  dotsWrap.querySelectorAll(".q-dot").forEach(btn => {
+    btn.onclick = () => { curIdx = parseInt(btn.dataset.idx, 10); renderCurrent(); };
+  });
+
+  // Context Strip
+  const evalBadge = document.getElementById("evalBadge");
+  evalBadge.textContent = EVAL_META[hand.evalType].label;
+  evalBadge.className = "badge " + EVAL_META[hand.evalType].cls;
+
+  const vulBadge = document.getElementById("vulBadge");
+  vulBadge.textContent = VUL_META[hand.vul].label;
+  vulBadge.className = "badge " + VUL_META[hand.vul].cls;
+
+  const auctionStrip = document.getElementById("auctionStrip");
+  auctionStrip.innerHTML = hand.auction.map((step, idx) => {
+    const arrow = idx > 0 ? `<span class="arrow-sep">&rarr;</span>` : "";
+    const chipCls = "bid-chip" + (step.opp ? " chip-opp" : "") + (step.focus ? " chip-focus" : "");
+    return `${arrow}<div class="${chipCls}"><span class="chip-who">${step.who}</span><span class="chip-call">${fmtBid(step.call)}</span></div>`;
+  }).join("");
+
+  document.getElementById("scenarioPrompt").innerHTML = renderProse(hand.prompt);
+
+  // Reveal pills (hidden until graded)
+  const pillHcp = document.getElementById("pillHcp");
+  const pillBergen = document.getElementById("pillBergen");
+  if (resp.checked) {
+    pillHcp.textContent = `Raw HCP: ${ev.hcp}`;
+    pillHcp.classList.add("shown");
+    pillBergen.textContent = `${EVAL_META[hand.evalType].label}: ${ev.total}`;
+    pillBergen.classList.add("shown");
+  } else {
+    pillHcp.textContent = "Raw HCP: Hidden";
+    pillHcp.classList.remove("shown");
+    pillBergen.textContent = "Bergen Total: Hidden";
+    pillBergen.classList.remove("shown");
+  }
+
+  // 13-Card Visual Hand
+  const rack = document.getElementById("suitsRack");
+  rack.innerHTML = SUIT_ORDER.map(s => {
+    const cards = hand.hand[s] || "";
+    const head = `<div class="suit-group-head">${SVGS[s]}<span>${SUIT_NAME[s]} (${cards.length})</span></div>`;
+    let rowHtml = "";
+    if (cards.length === 0) {
+      rowHtml = `<div class="void-card">${SVGS[s]}<span>VOID</span></div>`;
+    } else {
+      rowHtml = `<div class="suit-cards-row">` + cards.split("").map(r => `
+        <div class="pcard pcard-${s}">
+          <div class="pcard-corner">
+            <span class="pcard-rank ${SUIT_CLASS[s]}">${fmtRank(r)}</span>
+            ${SVGS[s]}
+          </div>
+          <div class="pcard-center">${SVGS[s]}</div>
+        </div>
+      `).join("") + `</div>`;
+    }
+    return `<div class="suit-group">${head}${rowHtml}</div>`;
+  }).join("");
+
+  // Step 1: Stepper + Quick-Pick Pills (5..25)
+  const locked = resp.checked;
+  const readout = document.getElementById("countReadout");
+  readout.className = "count-readout";
+  if (resp.count === null) {
+    readout.classList.add("empty");
+    readout.textContent = "Pick or step your total";
+  } else {
+    readout.textContent = `${resp.count} Bergen pts`;
+    if (locked) {
+      if (resp.ptsCount === 0.5) readout.classList.add("grade-ok");
+      else if (resp.ptsCount === 0.25) readout.classList.add("grade-part");
+      else readout.classList.add("grade-bad");
+    }
+  }
+  document.getElementById("btnMinus").disabled = locked || (resp.count !== null && resp.count <= 0);
+  document.getElementById("btnPlus").disabled = locked || (resp.count !== null && resp.count >= 35);
+
+  const pillsEl = document.getElementById("numPills");
+  let pillsHtml = "";
+  for (let n = 5; n <= 25; n++) {
+    let cls = "num-pill";
+    if (!locked && resp.count === n) cls += " selected";
+    if (locked) {
+      if (n === ev.total) cls += " grade-ok";
+      else if (resp.count === n && resp.ptsCount === 0.25) cls += " grade-part";
+      else if (resp.count === n && resp.ptsCount === 0) cls += " grade-bad";
+    }
+    pillsHtml += `<button class="${cls}" data-val="${n}" ${locked ? "disabled" : ""}>${n}</button>`;
+  }
+  pillsEl.innerHTML = pillsHtml;
+  pillsEl.querySelectorAll(".num-pill").forEach(btn => {
+    btn.onclick = () => {
+      if (locked) return;
+      resp.count = parseInt(btn.dataset.val, 10);
+      renderCurrent();
+    };
+  });
+
+  // Step 2: Interactive SAYC Bidding Box
+  const legality = getAuctionLegality(hand.auction);
+  const actionsEl = document.getElementById("bboxActions");
+  const actionCalls = [
+    { call: "Pass", cls: "bid-pass", legal: true },
+    { call: "Dbl",  cls: "bid-dbl",  legal: legality.canDouble }
+  ];
+  actionsEl.innerHTML = actionCalls.map(item => {
+    let cls = `bid-btn ${item.cls}`;
+    if (!locked && resp.bid === item.call) cls += " selected";
+    if (locked) {
+      if (item.call === hand.bestBid) cls += " grade-ok";
+      else if (resp.bid === item.call && resp.bid !== hand.bestBid) cls += " grade-bad";
+    }
+    const dis = locked || !item.legal;
+    return `<button class="${cls}" data-bid="${item.call}" ${dis ? "disabled" : ""}>${item.call}</button>`;
+  }).join("");
+
+  const gridEl = document.getElementById("bboxGrid");
+  let gridHtml = "";
+  for (let lvl = 1; lvl <= 5; lvl++) {
+    for (const st of STRAINS) {
+      const call = `${lvl}${st}`;
+      const legal = bidRank(call) > legality.highestRank;
+      let cls = "bid-btn";
+      if (!locked && resp.bid === call) cls += " selected";
+      if (locked) {
+        if (call === hand.bestBid) cls += " grade-ok";
+        else if (resp.bid === call && resp.bid !== hand.bestBid) cls += " grade-bad";
+      }
+      const dis = locked || !legal;
+      gridHtml += `<button class="${cls}" data-bid="${call}" ${dis ? "disabled" : ""}>${fmtBid(call)}</button>`;
+    }
+  }
+  gridEl.innerHTML = gridHtml;
+
+  document.querySelectorAll("#bboxActions .bid-btn, #bboxGrid .bid-btn").forEach(btn => {
+    btn.onclick = () => {
+      if (locked) return;
+      resp.bid = btn.dataset.bid;
+      renderCurrent();
+    };
+  });
+
+  // Action footer buttons
+  document.getElementById("btnPrev").disabled = curIdx === 0;
+  const btnCheck = document.getElementById("btnCheck");
+  const btnNext = document.getElementById("btnNext");
+
+  if (mode === "study") {
+    btnCheck.style.display = resp.checked ? "none" : "inline-flex";
+    btnCheck.disabled = (resp.count === null || resp.bid === null);
+    btnNext.textContent = curIdx === sessionHands.length - 1 ? "View Report Card \u2192" : "Next Hand \u2192";
+  } else {
+    btnCheck.style.display = "none";
+    btnNext.textContent = curIdx === sessionHands.length - 1 ? "Grade Quiz Now \u2192" : "Next Hand \u2192";
+  }
+
+  // Feedback Box (Study Mode once checked)
+  const fb = document.getElementById("feedbackBox");
+  if (mode === "study" && resp.checked) {
+    renderFeedback(fb, hand, resp, ev);
+  } else {
+    fb.className = "feedback";
+    fb.innerHTML = "";
+  }
+}
+
+function renderReceiptRows(hand, ev) {
+  const rows = [];
+  const pCls = (v) => v > 0 ? "pts-pos" : (v < 0 ? "pts-neg" : "pts-zero");
+
+  rows.push(`<tr><td><strong>Raw HCP</strong></td><td>A=4, K=3, Q=2, J=1</td><td class="pts-col">${ev.hcp}</td></tr>`);
+
+  if (hand.evalType !== "dummy") {
+    const note = ev.lengthNotes.length ? ev.lengthNotes.join(", ") : "No 5+ card suit";
+    rows.push(`<tr><td><strong>Length Points</strong></td><td>${note}</td><td class="pts-col ${pCls(ev.lengthPts)}">${fmtSigned(ev.lengthPts)}</td></tr>`);
+  } else {
+    rows.push(`<tr><td><strong>Length Points</strong></td><td><em>Not counted for Dummy (use Shortness below)</em></td><td class="pts-col pts-zero">0</td></tr>`);
+  }
+
+  const qNote = ev.qualityNotes.length ? ev.qualityNotes.join(", ") : "No 4+ suit with 3 of top 5";
+  rows.push(`<tr><td><strong>Quality Suits</strong></td><td>${qNote}</td><td class="pts-col ${pCls(ev.qualityPts)}">${fmtSigned(ev.qualityPts)}</td></tr>`);
+
+  const dNote = ev.dubiousNotes.length ? ev.dubiousNotes.join(", ") : "None";
+  rows.push(`<tr><td><strong>Dubious Short Honours</strong></td><td>${dNote}</td><td class="pts-col ${pCls(ev.dubiousPts)}">${fmtSigned(ev.dubiousPts)}</td></tr>`);
+
+  const adjNote = `(${ev.aces}A + ${ev.tens}T = ${ev.at}) vs (${ev.queens}Q + ${ev.jacks}J = ${ev.qj}) &rarr; diff ${fmtSigned(ev.diff)}`;
+  rows.push(`<tr><td><strong>Adjust-3</strong></td><td>${adjNote}</td><td class="pts-col ${pCls(ev.adjust3Pts)}">${fmtSigned(ev.adjust3Pts)}</td></tr>`);
+
+  if (hand.evalType === "dummy") {
+    const dsNote = ev.dummyNotes.length ? ev.dummyNotes.join(", ") : "No voids, singletons, or doubletons";
+    rows.push(`<tr><td><strong>Dummy Shortness</strong></td><td>${dsNote}</td><td class="pts-col ${pCls(ev.dummyShortPts)}">${fmtSigned(ev.dummyShortPts)}</td></tr>`);
+  }
+
+  if (hand.evalType === "declarer") {
+    rows.push(`<tr class="sub-row"><td colspan="2">Starting Points Subtotal</td><td class="pts-col">${ev.startingTotal}</td></tr>`);
+    const dtNote = ev.declarerTrumpNotes.length ? ev.declarerTrumpNotes.join(", ") : "5 trumps (extra starts at 6th)";
+    rows.push(`<tr><td><strong>Declarer Extra Trumps</strong></td><td>${dtNote}</td><td class="pts-col ${pCls(ev.declarerTrumpPts)}">${fmtSigned(ev.declarerTrumpPts)}</td></tr>`);
+
+    const dshNote = ev.declarerShortNotes.length ? ev.declarerShortNotes.join(", ") : "No void, singleton, or 2+ doubletons";
+    rows.push(`<tr><td><strong>Declarer Shortness</strong></td><td>${dshNote}</td><td class="pts-col ${pCls(ev.declarerShortPts)}">${fmtSigned(ev.declarerShortPts)}</td></tr>`);
+
+    const dsiNote = ev.declarerSideNotes.length ? ev.declarerSideNotes.join(", ") : "No 4+ card side suit";
+    rows.push(`<tr><td><strong>4+ Card Side Suit</strong></td><td>${dsiNote}</td><td class="pts-col ${pCls(ev.declarerSidePts)}">${fmtSigned(ev.declarerSidePts)}</td></tr>`);
+  }
+
+  rows.push(`<tr class="total-row"><td colspan="2">Final ${EVAL_META[hand.evalType].label}</td><td class="pts-col">${ev.total}</td></tr>`);
+  return rows.join("");
+}
+
+function renderFeedback(fb, hand, resp, ev) {
+  let cls = "feedback show ";
+  let headline = "";
+  if (resp.totalPts === 1) {
+    cls += "ok";
+    headline = "Spot On! Exact Bergen Count &amp; Exact SAYC Bid";
+  } else if (resp.totalPts > 0) {
+    cls += "partial";
+    headline = "Partial Credit &mdash; Check the Bergen Breakdown Below";
+  } else {
+    cls += "err";
+    headline = "Missed &mdash; Review the Exact Bergen Breakdown";
+  }
+
+  const countVerdict = resp.ptsCount === 0.5
+    ? `<span class="tag-ok">Exact (${resp.count}) +0.5</span>`
+    : (resp.ptsCount === 0.25
+      ? `<span class="tag-part">Close! You said ${resp.count}, actual is ${ev.total} (&plusmn;1) +0.25</span>`
+      : `<span class="tag-err">You said ${resp.count}, actual is ${ev.total} (+0)</span>`);
+
+  const bidVerdict = resp.ptsBid === 0.5
+    ? `<span class="tag-ok">Correct (${fmtBid(resp.bid)}) +0.5</span>`
+    : `<span class="tag-err">You bid ${fmtBid(resp.bid)}, best SAYC bid is ${fmtBid(hand.bestBid)} (+0)</span>`;
+
+  fb.className = cls;
+  fb.innerHTML = `
+    <div class="feedback-head">
+      <h3>${headline}</h3>
+      <span class="score-delta">+${fmtPts(resp.totalPts)} / 1.0 pt</span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.86rem; margin-bottom:8px;">
+      <div><strong>Bergen Count:</strong> ${countVerdict}</div>
+      <div><strong>SAYC Bid:</strong> ${bidVerdict}</div>
+    </div>
+    <table class="receipt-table">
+      <thead><tr><th>Bergen Component</th><th>Hand Detail</th><th style="text-align:right;">Pts</th></tr></thead>
+      <tbody>${renderReceiptRows(hand, ev)}</tbody>
+    </table>
+    <div class="bid-why">
+      <strong>Why ${fmtBid(hand.bestBid)}?</strong> ${renderProse(hand.why)}
+    </div>
+  `;
+}
+
+// ==================== GRADING & REPORT CARD ====================
+function finishAndShowReport() {
+  let totalEarned = 0;
+  const totalPossible = sessionHands.length;
+  const catStats = {};
+  const sessionMissed = [];
+
+  for (const h of sessionHands) {
+    const r = responses[h.id];
+    if (!r.checked) {
+      const g = gradeResponse(h, r);
+      r.ptsCount = g.ptsCount;
+      r.ptsBid = g.ptsBid;
+      r.totalPts = g.totalPts;
+      r.checked = true;
+      updateMissedRegistry(h.id, r.totalPts === 1);
+    }
+    totalEarned += r.totalPts;
+    if (r.totalPts < 1) sessionMissed.push(h.id);
+
+    if (!catStats[h.category]) catStats[h.category] = { earned: 0, total: 0 };
+    catStats[h.category].earned += r.totalPts;
+    catStats[h.category].total += 1;
+  }
+
+  const pct = totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 0;
+  if (!drillMissedActive && category === "all" && (persist.bestPct === null || pct > persist.bestPct)) {
+    persist.bestPct = pct;
+    savePersist(persist);
+  }
+  updateHeaderStats();
+
+  // Grade letter
+  let letter = "F", gCls = "grade-low";
+  if (pct >= 90) { letter = "A"; gCls = "grade-pass"; }
+  else if (pct >= 80) { letter = "B"; gCls = "grade-pass"; }
+  else if (pct >= 70) { letter = "C"; gCls = "grade-mid"; }
+  else if (pct >= 60) { letter = "D"; gCls = "grade-mid"; }
+
+  const circle = document.getElementById("gradeCircle");
+  circle.textContent = letter;
+  circle.className = `grade-circle ${gCls}`;
+
+  document.getElementById("reportHeadline").textContent = `Session Complete — ${fmtPts(totalEarned)} / ${totalPossible} (${pct}%)`;
+  document.getElementById("reportSub").textContent =
+    `${sessionMissed.length === 0 ? "Flawless evaluation and bidding!" : `${sessionMissed.length} hand(s) missed and saved to your Missed Drill queue.`}`;
+
+  const btnDrill = document.getElementById("btnReportDrillMissed");
+  btnDrill.style.display = persist.missedIds.length > 0 ? "inline-flex" : "none";
+
+  // Category accuracy bars
+  const barsEl = document.getElementById("topicBars");
+  barsEl.innerHTML = Object.keys(catStats).map(cat => {
+    const st = catStats[cat];
+    const cpct = Math.round((st.earned / st.total) * 100);
+    const barColor = cpct >= 80 ? "#22c55e" : (cpct >= 60 ? "#f59e0b" : "#ef4444");
+    return `
+      <div class="tbar-card">
+        <div style="display:flex; justify-content:space-between; font-weight:700;">
+          <span>${CATEGORY_NAMES[cat]}</span>
+          <span>${fmtPts(st.earned)}/${st.total} (${cpct}%)</span>
+        </div>
+        <div class="tbar-track"><div class="tbar-fill" style="width:${cpct}%; background:${barColor};"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  // Review Table
+  const tableEl = document.getElementById("reviewTable");
+  const headerHtml = `<thead><tr>
+    <th>#</th><th>Hand</th><th>Type</th><th>Your Count / Actual</th><th>Your Bid / Best</th><th>Score</th><th>Takeaway</th>
+  </tr></thead>`;
+
+  const bodyHtml = sessionHands.map((h, i) => {
+    const r = responses[h.id];
+    const ev = evaluateBergen(h.hand, h.evalType, h.trumpSuit);
+    const handMini = SUIT_ORDER.map(s => `${SVGS[s]} ${h.hand[s] ? fmtHolding(h.hand[s]) : "&mdash;"}`).join("<br>");
+    const cntStr = r.count === null ? "&mdash;" : String(r.count);
+    const bidStr = r.bid ? fmtBid(r.bid) : "&mdash;";
+    const scCls = r.totalPts === 1 ? "tag-ok" : (r.totalPts > 0 ? "tag-part" : "tag-err");
+    return `<tr>
+      <td>${i + 1}</td>
+      <td class="mini-hand">${handMini}</td>
+      <td><span class="badge ${EVAL_META[h.evalType].cls}">${EVAL_META[h.evalType].label}</span></td>
+      <td>${cntStr} / <strong>${ev.total}</strong> <span style="color:#9ca3af;">(${ev.hcp} HCP)</span></td>
+      <td>${bidStr} / <strong>${fmtBid(h.bestBid)}</strong></td>
+      <td class="${scCls}">${fmtPts(r.totalPts)}</td>
+      <td>${renderProse(h.why)}</td>
+    </tr>`;
+  }).join("");
+
+  tableEl.innerHTML = headerHtml + `<tbody>${bodyHtml}</tbody>`;
+
+  document.getElementById("trainerView").style.display = "none";
+  document.getElementById("reportCard").classList.add("show");
+  quizFinished = true;
+}
+
+// ==================== EVENT WIRING ====================
+document.getElementById("btnMinus").onclick = () => {
+  const h = sessionHands[curIdx];
+  const r = responses[h.id];
+  if (r.checked) return;
+  r.count = r.count === null ? 12 : Math.max(0, r.count - 1);
+  renderCurrent();
+};
+
+document.getElementById("btnPlus").onclick = () => {
+  const h = sessionHands[curIdx];
+  const r = responses[h.id];
+  if (r.checked) return;
+  r.count = r.count === null ? 13 : Math.min(35, r.count + 1);
+  renderCurrent();
+};
+
+document.getElementById("btnCheck").onclick = () => {
+  const h = sessionHands[curIdx];
+  const r = responses[h.id];
+  if (r.checked || r.count === null || r.bid === null) return;
+  const g = gradeResponse(h, r);
+  r.ptsCount = g.ptsCount;
+  r.ptsBid = g.ptsBid;
+  r.totalPts = g.totalPts;
+  r.checked = true;
+  updateMissedRegistry(h.id, r.totalPts === 1);
+  renderCurrent();
+};
+
+document.getElementById("btnPrev").onclick = () => {
+  if (curIdx > 0) { curIdx--; renderCurrent(); }
+};
+
+document.getElementById("btnNext").onclick = () => {
+  if (curIdx < sessionHands.length - 1) {
+    curIdx++;
+    renderCurrent();
+  } else {
+    finishAndShowReport();
+  }
+};
+
+document.getElementById("btnFinishQuiz").onclick = () => finishAndShowReport();
+
+document.querySelectorAll("#modeGroup .btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#modeGroup .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    startSession(drillMissedActive);
+  };
+});
+
+document.getElementById("selCategory").onchange = (e) => {
+  category = e.target.value;
+  startSession(false);
+};
+
+document.getElementById("btnNewSession").onclick = () => startSession(false);
+document.getElementById("btnDrillMissed").onclick = () => startSession(true);
+document.getElementById("btnReportDrillMissed").onclick = () => startSession(true);
+document.getElementById("btnReportFresh").onclick = () => startSession(false);
+
+const cheatDrawer = document.getElementById("cheatDrawer");
+const btnCheat = document.getElementById("btnCheatToggle");
+btnCheat.onclick = () => {
+  const open = cheatDrawer.classList.toggle("open");
+  btnCheat.classList.toggle("active", open);
+};
+document.getElementById("btnCloseCheat").onclick = () => {
+  cheatDrawer.classList.remove("open");
+  btnCheat.classList.remove("active");
+};
+
+// Boot
+startSession(false);
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
