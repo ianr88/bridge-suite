@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The SAYC Balanced No-Trump Ladder</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 1.0cm 1.3cm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    background: #ffffff;
+    line-height: 1.38;
+    font-size: 12px;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  header {
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  h1 {
+    font-size: 20px;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+  }
+  h2 {
+    font-size: 13.5px;
+    color: #1e293b;
+    border-bottom: 1px solid #d1d5db;
+    padding-bottom: 3px;
+    margin: 12px 0 7px 0;
+    letter-spacing: 0.1px;
+  }
+  h3 {
+    font-size: 12.5px;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+  }
+  p {
+    margin: 4px 0;
+  }
+  code {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 6px 0;
+    font-size: 11.5px;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .rung-col {
+    text-align: center;
+    font-weight: 700;
+    color: #1e293b;
+    width: 6%;
+  }
+  .seq-col {
+    width: 31%;
+  }
+  .hcp-col {
+    width: 16%;
+    text-align: center;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .resp-col {
+    width: 47%;
+  }
+  .note-inline {
+    display: block;
+    font-size: 10.5px;
+    color: #475569;
+    font-style: italic;
+    margin-top: 2px;
+  }
+  .shape-note {
+    font-size: 11px;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 5px 9px;
+    margin: 6px 0 10px 0;
+    page-break-inside: avoid;
+  }
+
+  /* Traffic Light Pills & Dots (Zero heavy ink, zero Unicode emojis) */
+  .tl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 10.8px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .pill-red {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+  }
+  .pill-amber {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+  .pill-green {
+    background-color: #d1fae5;
+    color: #047857;
+    border: 1px solid #6ee7b7;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .dot-red { background-color: #dc2626; }
+  .dot-amber { background-color: #d97706; }
+  .dot-green { background-color: #059669; }
+
+  /* Two-Column Response Cards */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 6px 0 10px 0;
+    page-break-inside: avoid;
+  }
+  .card-box {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 9px 11px;
+    page-break-inside: avoid;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .card-header h3 {
+    margin: 0;
+    font-size: 12.5px;
+    color: #0f172a;
+  }
+  .hcp-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .card-list {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .card-list li {
+    margin-bottom: 6px;
+    padding-left: 0;
+    font-size: 11.4px;
+  }
+  .card-list li:last-child {
+    margin-bottom: 0;
+  }
+  .sub-note {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px dashed #d1d5db;
+    font-size: 10.8px;
+    color: #334155;
+  }
+
+  /* Disambiguation Box */
+  .disambig-box {
+    border: 1px solid #d1d5db;
+    border-left: 4px solid #d97706;
+    background: #ffffff;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 11px;
+    margin: 8px 0 10px 0;
+    page-break-inside: avoid;
+  }
+  .disambig-box h3 {
+    margin: 0 0 6px 0;
+    font-size: 12.5px;
+    color: #92400e;
+  }
+  .disambig-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 11.3px;
+  }
+  .disambig-grid td {
+    border: 1px solid #e2e8f0;
+    padding: 5px 7px;
+  }
+  .disambig-grid td:first-child {
+    width: 24%;
+    font-weight: 700;
+    background: #fafafa;
+  }
+  .disambig-grid td:nth-child(2) {
+    width: 28%;
+    color: #334155;
+  }
+  .disambig-grid td:last-child {
+    width: 48%;
+  }
+
+  /* 3-Second Rule Callout */
+  .rule-callout {
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    background-color: #f8fafc;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    margin-top: 8px;
+    page-break-inside: avoid;
+  }
+  .rule-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #1d4ed8;
+    margin-bottom: 2px;
+  }
+  .rule-quote {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .rule-math {
+    font-size: 10.8px;
+    color: #475569;
+    margin: 0;
+  }
+
+  /* Canonical Wikimedia 4-Colour Suit SVGs */
+  .suit-icon {
+    width: 0.95em;
+    height: 1.02em;
+    vertical-align: -0.12em;
+    display: inline-block;
+  }
+  .suit-s { color: #000000; font-weight: bold; }
+  .suit-h { color: #dc2626; font-weight: bold; }
+  .suit-d { color: #0b28e2; font-weight: bold; }
+  .suit-c { color: #16a34a; font-weight: bold; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hub-back-bar { margin-bottom: 10px; display: flex; align-items: center; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    h1 { font-size: 1.2rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+    table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
+  }
+  @media print { .hub-back, .hub-back-bar { display: none !important; } }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="hub-back-bar"><a class="hub-back" href="index.html">&larr; Back to Study Hub</a></div>
+
+<header>
+  <h1>The SAYC Balanced No-Trump Ladder</h1>
+  <div class="subtitle">Standard American (SAYC) &bull; Traffic Light Quick-Reference</div>
+</header>
+
+<h2>1. The Full SAYC Balanced No-Trump Ladder (5 Rungs)</h2>
+<div class="table-scroll"><table>
+  <thead>
+    <tr>
+      <th class="rung-col">#</th>
+      <th class="seq-col">Opener's Sequence</th>
+      <th class="hcp-col">Opener's HCP</th>
+      <th class="resp-col">Responder's Action (Traffic Light Thresholds)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="rung-col">1</td>
+      <td class="seq-col"><strong>Open 1-of-a-suit &rarr; rebid <code>1NT</code></strong></td>
+      <td class="hcp-col">12&ndash;14 HCP<br><span style="font-weight:400;font-size:10.5px;color:#475569;">Balanced</span></td>
+      <td class="resp-col">
+        <div class="tl-row">
+          <span class="pill pill-red"><span class="dot dot-red"></span>Pass: 6&ndash;10</span>
+          <span class="pill pill-amber"><span class="dot dot-amber"></span>Invite 2NT: 11&ndash;12</span>
+          <span class="pill pill-green"><span class="dot dot-green"></span>Game 3NT: 13+</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="rung-col">2</td>
+      <td class="seq-col"><strong>Open <code>1NT</code></strong></td>
+      <td class="hcp-col">15&ndash;17 HCP<br><span style="font-weight:400;font-size:10.5px;color:#475569;">Balanced</span></td>
+      <td class="resp-col">
+        <div class="tl-row">
+          <span class="pill pill-red"><span class="dot dot-red"></span>Pass: 0&ndash;7</span>
+          <span class="pill pill-amber"><span class="dot dot-amber"></span>Invite 2NT: 8&ndash;9</span>
+          <span class="pill pill-green"><span class="dot dot-green"></span>Game 3NT: 10&ndash;15</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="rung-col">3</td>
+      <td class="seq-col">
+        <strong>Open 1-of-a-suit &rarr; jump rebid <code>2NT</code></strong>
+        <span class="note-inline">Don't confuse with 12&ndash;14!</span>
+      </td>
+      <td class="hcp-col">18&ndash;19 HCP<br><span style="font-weight:400;font-size:10.5px;color:#475569;">Balanced</span></td>
+      <td class="resp-col">
+        <div class="tl-row">
+          <span class="pill pill-red"><span class="dot dot-red"></span>Pass: 6</span>
+          <span class="pill pill-green"><span class="dot dot-green"></span>Game 3NT: 7&ndash;8+</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="rung-col">4</td>
+      <td class="seq-col"><strong>Open <code>2NT</code></strong></td>
+      <td class="hcp-col">20&ndash;21 HCP<br><span style="font-weight:400;font-size:10.5px;color:#475569;">Balanced</span></td>
+      <td class="resp-col">
+        <div class="tl-row">
+          <span class="pill pill-red"><span class="dot dot-red"></span>Pass: 0&ndash;4</span>
+          <span class="pill pill-green"><span class="dot dot-green"></span>Game 3NT: 5+</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td class="rung-col">5</td>
+      <td class="seq-col"><strong>Open <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg></code> (strong) &rarr; rebid <code>2NT</code></strong></td>
+      <td class="hcp-col">22&ndash;24 HCP<br><span style="font-weight:400;font-size:10.5px;color:#475569;">Balanced</span></td>
+      <td class="resp-col">
+        <div class="tl-row">
+          <span class="pill pill-red"><span class="dot dot-red"></span>Pass: 0&ndash;2</span>
+          <span class="pill pill-green"><span class="dot dot-green"></span>Game 3NT: 3+</span>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table></div>
+
+<div class="shape-note" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+  <span><strong>Balanced Shapes:</strong> <code>4-3-3-3</code>, <code>4-4-3-2</code>, <code>5-3-3-2</code> (no voids, no singletons, at most one doubleton).</span>
+  <span><strong>Signals:</strong> <span class="dot dot-red"></span> Pass &nbsp;<span class="dot dot-amber"></span> Invite &nbsp;<span class="dot dot-green"></span> Game / Force</span>
+</div>
+
+<h2>2. Responding to Partner's No-Trump Openings (Stayman &amp; Transfers)</h2>
+<div class="two-col">
+  <!-- Left Card: Over 1NT -->
+  <div class="card-box">
+    <div class="card-header">
+      <h3>Over Partner's <code>1NT</code></h3>
+      <span class="hcp-tag">15&ndash;17 HCP</span>
+    </div>
+    <ul class="card-list">
+      <li>
+        <span class="pill pill-amber"><span class="dot dot-amber"></span>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> Stayman</span>
+        <strong>8+ HCP, at least one 4-card Major.</strong><br>
+        Opener replies <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg></code> (4+ hearts), <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></code> (4+ spades), or <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg></code> (none).
+      </li>
+      <li>
+        <span class="pill pill-green"><span class="dot dot-green"></span>Jacoby Transfers</span>
+        <strong>5+ card Major (any HCP):</strong><br>
+        &bull; <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>*</code> &rarr; <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> &nbsp;|&nbsp;
+        <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>*</code> &rarr; <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg><br>
+        <strong>Opener MUST complete!</strong> Responder then Passes (0&ndash;7), invites (8&ndash;9), or bids Game (10+).
+      </li>
+    </ul>
+    <div class="sub-note">
+      <span class="pill pill-red"><span class="dot dot-red"></span>Garbage Stayman</span>
+      With <strong>0&ndash;7 HCP</strong> and <code>4-4-4-1</code> (short <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>), bid <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg></code> and <strong>Pass</strong> any reply (<code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg></code> / <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg></code> / <code>2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></code>).
+    </div>
+  </div>
+
+  <!-- Right Card: Over 2NT -->
+  <div class="card-box">
+    <div class="card-header">
+      <h3>Over Partner's <code>2NT</code></h3>
+      <span class="hcp-tag">20&ndash;21 HCP</span>
+    </div>
+    <ul class="card-list">
+      <li>
+        <span class="pill pill-green"><span class="dot dot-green"></span>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> Stayman</span>
+        <strong>5+ HCP, at least one 4-card Major.</strong><br>
+        Game-forcing ask for a 4-4 Major fit (<code>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg></code> / <code>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></code> / <code>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg></code>).
+      </li>
+      <li>
+        <span class="pill pill-green"><span class="dot dot-green"></span>Jacoby Transfers</span>
+        <strong>5+ Major (any strength, even 0&nbsp;HCP!):</strong><br>
+        &bull; <code>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>*</code> &rarr; <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> &nbsp;|&nbsp;
+        <code>3<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>*</code> &rarr; <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg><br>
+        <strong>Opener MUST complete!</strong> Pass with 0&ndash;4&nbsp;HCP; with 5+&nbsp;HCP bid <code>3NT</code> (5&nbsp;cards) or <code>4M</code> (6+&nbsp;cards).
+      </li>
+    </ul>
+    <div class="sub-note">
+      <span class="pill pill-red"><span class="dot dot-red"></span>No Major</span>
+      Pass: <strong>0&ndash;4&nbsp;HCP</strong> &nbsp;|&nbsp; Bid <code>3NT</code>: <strong>5+&nbsp;HCP</strong>.
+    </div>
+  </div>
+</div>
+
+<h2>3. Disambiguation: The Three Different <code>2NT</code> Bids</h2>
+<div class="disambig-box">
+  <h3>Watch Who Bids <code>2NT</code> &amp; When &mdash; Context Changes Everything!</h3>
+<div class="table-scroll"><table class="disambig-grid">
+    <tbody>
+      <tr>
+        <td>Opening <code>2NT</code></td>
+        <td><code>2NT</code> (1st bid)</td>
+        <td><strong>20&ndash;21 HCP</strong> balanced (Rung 4). Responder needs <strong>5+ HCP</strong> for <code>3NT</code>.</td>
+      </tr>
+      <tr>
+        <td>Opener's Jump Rebid <code>2NT</code></td>
+        <td>e.g., <code>1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> &ndash; 1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> &ndash; 2NT</code></td>
+        <td><strong>18&ndash;19 HCP</strong> balanced (Rung 3). Responder bids <code>3NT</code> with <strong>7&ndash;8+ HCP</strong>; Passes only on 6.</td>
+      </tr>
+      <tr>
+        <td>Responder's Rebid <code>2NT</code></td>
+        <td>e.g., <code>1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> &ndash; 1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> &ndash; 1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> &ndash; 2NT</code><br>or <code>1NT &ndash; 2NT</code></td>
+        <td>
+          <span class="pill pill-amber"><span class="dot dot-amber"></span>Amber Light &mdash; Invitational</span>
+          <strong>11&ndash;12 HCP</strong> over 1-of-a-suit; <strong>8&ndash;9 HCP</strong> over <code>1NT</code>. Opener Passes with minimum or bids <code>3NT</code> with maximum.
+        </td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="rule-callout">
+  <div class="rule-title">The 3-Second Table Rule</div>
+  <p class="rule-quote">&ldquo;Identify Opener's Rung + Add Your HCP = Combined Total &rarr; 25+ HCP = Bid <code>3NT</code>!&rdquo;</p>
+  <p class="rule-math">
+    Quick Check: <strong>12&ndash;14</strong> + 13 = 25+ &nbsp;&bull;&nbsp; <strong>15&ndash;17</strong> + 10 = 25+ &nbsp;&bull;&nbsp; <strong>18&ndash;19</strong> + 7 = 25+ &nbsp;&bull;&nbsp; <strong>20&ndash;21</strong> + 5 = 25+ &nbsp;&bull;&nbsp; <strong>22&ndash;24</strong> + 3 = 25+
+  </p>
+</div>
+
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

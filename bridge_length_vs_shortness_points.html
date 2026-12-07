@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bridge Hand Evaluation: Length Points vs. Shortness Points</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 1.2cm 1.5cm;
+  }
+  @media print {
+    body { font-size: 13px; line-height: 1.5; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 15px; margin-top: 16px; }
+    .avoid-break { page-break-inside: avoid; }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    background: #ffffff;
+    line-height: 1.55;
+    font-size: 13.5px;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 22px;
+    color: #0f172a;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: -4px;
+    margin-bottom: 18px;
+  }
+  h2 {
+    font-size: 16px;
+    color: #1e293b;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  .suit-s { color: #0f172a; font-weight: bold; }
+  .suit-h { color: #dc2626; font-weight: bold; }
+  .suit-d { color: #2563eb; font-weight: bold; }
+  .suit-c { color: #16a34a; font-weight: bold; }
+  
+  .badge-blue {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .badge-purple {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .callout-rule {
+    border-left: 4px solid #dc2626;
+    background-color: #fef2f2;
+    padding: 10px 14px;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #991b1b;
+  }
+  .card-box {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  ul {
+    margin: 6px 0 12px 20px;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+
+  .suit-icon {
+    width: 0.95em;
+    height: 1.02em;
+    vertical-align: -0.12em;
+    display: inline-block;
+  }
+
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hub-back-bar { margin-bottom: 10px; display: flex; align-items: center; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    h1 { font-size: 1.2rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+    table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
+  }
+  @media print { .hub-back, .hub-back-bar { display: none !important; } }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="hub-back-bar"><a class="hub-back" href="index.html">&larr; Back to Study Hub</a></div>
+
+<h1>Bridge Hand Evaluation: Length Points vs. Shortness Points</h1>
+<div class="subtitle">Standard American (SAYC) Foundational Rules & Valuation</div>
+
+<div class="card-box">
+  <strong>The Common Point of Confusion:</strong><br>
+  Many developing bridge players confuse <em>Length Points</em> with <em>Shortness / Dummy Points</em>. They are completely different valuation tools used at two entirely different stages of the auction.
+</div>
+
+<h2>1. Length Points (Counted on Your VERY FIRST Bid)</h2>
+<p>You add <strong>Length Points</strong> for long suits before you even know if partner has a fit:</p>
+<ul>
+  <li><strong>5-card suit:</strong> <span class="badge-blue">+1 point</span></li>
+  <li><strong>6-card suit:</strong> <span class="badge-blue">+2 points</span></li>
+  <li><strong>7-card suit:</strong> <span class="badge-blue">+3 points</span></li>
+</ul>
+
+<p><strong>Why do you count length on your initial bid?</strong></p>
+<p>Because a 5th card wins a trick through pure exhaustion of the opponents' cards—even in No-Trump! A holding like <code>A-K-x-x-x</code> will produce more tricks over 13 rounds than <code>A-K-x-x</code>.</p>
+<p>That is why modern bridge permits you to open the bidding or make a 1-level overcall with <strong>11 High Card Points + a 5-card suit</strong> (1 + 1 = \mathbf{12	ext{ Total Points}}$).</p>
+
+<h2>2. Shortness / Dummy Points (ONLY Counted When Supporting Partner)</h2>
+<p>You add points for <strong>singletons, doubletons, and voids</strong>:</p>
+<ul>
+  <li><strong>Doubleton (2 cards):</strong> <span class="badge-purple">+1 point</span></li>
+  <li><strong>Singleton (1 card):</strong> <span class="badge-purple">+2 points</span></li>
+  <li><strong>Void (0 cards):</strong> <span class="badge-purple">+3 points</span></li>
+</ul>
+
+<div class="callout-rule">
+  <strong>The Golden Rule:</strong><br>
+  You <strong>NEVER</strong> count shortness points on your opening bid or initial overcall!<br><br>
+  • A singleton is only valuable if partner has enough trumps to ruff the opponents' winners.<br>
+  • If you do not have an established trump fit, a singleton is just a defensive weakness where opponents can run their high honours.<br>
+  • <strong>Therefore:</strong> You only count shortness points <strong>AFTER</strong> an 8-card trump fit is confirmed with partner!
+</div>
+
+<h2>3. Summary Comparison Matrix</h2>
+<div class="table-scroll"><table>
+  <thead>
+    <tr>
+      <th style="width: 22%;">Point Type</th>
+      <th style="width: 38%;">What You Are Counting</th>
+      <th style="width: 40%;">When Do You Count It?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Length Points</strong></td>
+      <td><strong>Long Suits</strong> (5+ cards)<br>• 5 cards: +1 pt<br>• 6 cards: +2 pts<br>• 7 cards: +3 pts</td>
+      <td><span class="badge-blue">From the start!</span><br>Used immediately when deciding whether to <strong>Open</strong> or make an <strong>Overcall</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>Shortness / Dummy Points</strong></td>
+      <td><strong>Short Suits</strong> (ruffing values)<br>• Doubleton: +1 pt<br>• Singleton: +2 pts<br>• Void: +3 pts</td>
+      <td><span class="badge-purple">ONLY after finding a fit!</span><br>Used strictly when raising or supporting partner's suit with 3+ trumps.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2>4. Real Table Example</h2>
+<div class="card-box">
+  <p><strong>Your Hand:</strong> <span class="suit-s"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> A Q J 5 3</span> &nbsp; <span class="suit-h"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> 6 5 4</span> &nbsp; <span class="suit-d"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> A 7 5</span> &nbsp; <span class="suit-c"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> 7 3</span></p>
+  <ul>
+    <li><strong>High Card Points (HCP):</strong>  	ext{ (Spades)} + 4 	ext{ (Diamonds)} = \mathbf{11	ext{ HCP}}$.</li>
+    <li><strong>Length Points:</strong> You hold a 5-card Spade suit = <span class="badge-blue">+1 Length Point</span>.</li>
+    <li><strong>Total Value on Trick 1:</strong> $\mathbf{12	ext{ Total Points}}$.</li>
+  </ul>
+  <p>Opponent on your right opens <code>1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg></code>. Because your 5-card suit gives you 12 Total Points, you have a textbook, full-value <strong><code>1<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></code> Overcall</strong>!</p>
+</div>
+
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

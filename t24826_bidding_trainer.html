@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T24826 SAYC Bidding Mistake Trainer (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #ffffff;
+    color: #111827;
+    margin: 0;
+    padding: 16px 20px 32px;
+    line-height: 1.4;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #000000; font-weight: 700; }
+  .suit-h { color: #dc2626; font-weight: 700; }
+  .suit-d { color: #0b28e2; font-weight: 700; }
+  .suit-c { color: #16a34a; font-weight: 700; }
+
+  /* Header & Controls */
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; }
+  .stat-pill {
+    border: 1px solid #d1d5db; border-radius: 999px; padding: 4px 11px; background: #f9fafb; font-weight: 600;
+  }
+  .stat-pill strong { color: #111827; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;
+  }
+  .filter-group, .toggle-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #d1d5db; background: #ffffff; color: #111827; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
+  button.btn.active { background: #111827; color: #ffffff; border-color: #111827; }
+  button.btn.primary { background: #0b28e2; color: #ffffff; border-color: #0b28e2; }
+  button.btn.primary:hover:not(:disabled) { background: #0920b8; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff;
+  }
+
+  /* Main Layout */
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #d1d5db; background: #f3f4f6; color: #1f2937;
+  }
+  .badge-replay { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .badge-fresh { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .nav-group { display: flex; gap: 6px; align-items: center; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.2fr 0.95fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* Compass Table (Skill Rule 1: N Top, S Bottom, E Left, W Right) */
+  .card-panel {
+    border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .compass-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compass-table td { vertical-align: middle; padding: 5px; width: 33.33%; }
+  .hand-card {
+    border: 1.5px solid #9ca3af; border-radius: 7px; padding: 8px 10px; background: #ffffff;
+    min-height: 118px;
+  }
+  .hand-card.south-card { border-color: #111827; border-width: 2px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .hand-card.hidden-hand {
+    background: #f9fafb; border-style: dashed; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; color: #6b7280; font-size: 0.85rem;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-weight: 700; font-size: 0.8rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .suit-line {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.96rem; margin: 2px 0; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .hcp-meta {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed #e5e7eb;
+    font-size: 0.78rem; color: #374151; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  }
+  .center-compass {
+    border: 1.5px dashed #9ca3af; border-radius: 7px; padding: 10px 6px; text-align: center;
+    background: #f9fafb; font-size: 0.82rem; font-weight: 700;
+  }
+  .vul-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; font-size: 0.76rem; }
+  .vul-none { background: #e5e7eb; color: #374151; }
+  .vul-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+  /* Auction Table */
+  .section-label {
+    font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #4b5563; margin: 0 0 6px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  table.auction-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 0.92rem; }
+  table.auction-table th, table.auction-table td {
+    border: 1px solid #d1d5db; padding: 6px 4px; text-align: center; width: 25%;
+  }
+  table.auction-table th { background: #f3f4f6; font-size: 0.8rem; font-weight: 700; }
+  table.auction-table th.seat-you { background: #111827; color: #ffffff; }
+  td.your-turn {
+    background: #fef3c7; font-weight: 800; color: #92400e; animation: pulse 1.3s infinite;
+  }
+  @keyframes pulse { 0%,100% { background: #fef3c7; } 50% { background: #fde68a; } }
+  .alert-box {
+    font-size: 0.82rem; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #0b28e2;
+    border-radius: 5px; padding: 6px 9px; margin-bottom: 10px; color: #1e3a8a;
+  }
+  .orig-box {
+    margin-top: 10px; border: 1px solid #f59e0b; border-left: 4px solid #d97706;
+    border-radius: 6px; padding: 8px 10px; background: #fffbeb; font-size: 0.83rem;
+  }
+  .orig-box-title { font-weight: 800; color: #92400e; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .orig-box table.auction-table { margin-bottom: 6px; background: #ffffff; font-size: 0.85rem; }
+  .orig-box td.orig-you { background: #fef3c7; font-weight: 800; }
+  .orig-meta { color: #78350f; font-size: 0.81rem; }
+
+  /* Traffic Light & Coach Hint */
+  .coach-bar {
+    border: 1px solid #d1d5db; border-left: 5px solid #111827; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 12px; background: #ffffff; font-size: 0.88rem;
+  }
+  .coach-bar.light-red { border-left-color: #dc2626; background: #fef2f2; }
+  .coach-bar.light-amber { border-left-color: #d97706; background: #fffbeb; }
+  .coach-bar.light-green { border-left-color: #16a34a; background: #f0fdf4; }
+  .coach-light-title { font-weight: 800; margin-bottom: 3px; font-size: 0.86rem; }
+
+  /* StepBridge-style Bidding Box */
+  .bidding-box { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; background: #f9fafb; }
+  .bid-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+  .bid-btn {
+    border: 1px solid #d1d5db; background: #ffffff; border-radius: 5px; padding: 6px 2px;
+    font-size: 0.92rem; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 2px; transition: transform 0.06s, background 0.1s;
+  }
+  .bid-btn:hover:not(:disabled) { background: #eff6ff; border-color: #0b28e2; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.25; cursor: not-allowed; background: #e5e7eb; }
+  .bid-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+  .act-pass { background: #16a34a; color: #ffffff; border-color: #15803d; }
+  .act-pass:hover:not(:disabled) { background: #15803d !important; border-color: #166534 !important; }
+  .act-dbl { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
+  .act-dbl:hover:not(:disabled) { background: #b91c1c !important; border-color: #991b1b !important; }
+  .act-rdbl { background: #0b28e2; color: #ffffff; border-color: #0920b8; }
+  .act-rdbl:hover:not(:disabled) { background: #0920b8 !important; }
+
+  /* Feedback Box */
+  .feedback {
+    margin-top: 12px; border-radius: 7px; padding: 11px 13px; font-size: 0.9rem; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #f0fdf4; border: 1.5px solid #16a34a; color: #14532d; }
+  .feedback.alt { background: #fffbeb; border: 1.5px solid #d97706; color: #78350f; }
+  .feedback.err { background: #fef2f2; border: 1.5px solid #dc2626; color: #7f1d1d; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.98rem; }
+  .feedback-actions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* Reference Strip */
+  .cheat-sheet {
+    margin-top: 16px; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px;
+    background: #ffffff; font-size: 0.83rem;
+  }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 6px; }
+  .cheat-item { border-left: 3px solid #111827; padding-left: 8px; }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hub-back-bar { margin-bottom: 10px; display: flex; align-items: center; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    h1 { font-size: 1.2rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+    table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
+  }
+  @media print { .hub-back, .hub-back-bar { display: none !important; } }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> T24826 SAYC Bidding Mistake Trainer</h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">First-Try Score: <strong id="statScore">0 / 0</strong> (<span id="statPct">—</span>)</span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <button class="btn" id="btnResetStats" title="Reset progress">Reset Stats</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group" id="filterGroup">
+      <button class="btn active" data-filter="all">All (25)</button>
+      <button class="btn" data-filter="t24826">T24826 Replays (10)</button>
+      <button class="btn" data-filter="fresh">Fresh Drills (15)</button>
+      <button class="btn" data-filter="strong2c">Strong 2♣ &amp; Preempts</button>
+      <button class="btn" data-filter="doubles">Takeout Doubles</button>
+      <button class="btn" data-filter="nt">NT Ladder &amp; 2NT</button>
+      <button class="btn" data-filter="comp">5–5, Sacs &amp; 5-Card M</button>
+    </div>
+    <div class="toggle-group">
+      <label class="toggle"><input type="checkbox" id="chkCoach" checked> Coach Assist (Traffic Light)</label>
+      <label class="toggle"><input type="checkbox" id="chkHcp" checked> Show South HCP</label>
+      <button class="btn" id="btnShuffle">Shuffle</button>
+    </div>
+  </div>
+
+  <div class="hand-banner">
+    <div class="hand-title">
+      <span id="handCounter">Hand 1 / 25</span>
+      <span id="handBadge" class="badge"></span>
+      <span id="handTitle"></span>
+    </div>
+    <div class="nav-group">
+      <button class="btn" id="btnPrev">← Prev</button>
+      <button class="btn" id="btnOrig" style="display:none;">Show My Original Auction</button>
+      <button class="btn" id="btnReveal">Reveal All 4 Hands</button>
+      <button class="btn primary" id="btnNext">Next →</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: 4-Hand Compass Table + Auction -->
+    <div class="card-panel">
+      <table class="compass-table">
+        <tr>
+          <td></td>
+          <td id="seatN"></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td id="seatE"></td>
+          <td id="centerCell"></td>
+          <td id="seatW"></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td id="seatS"></td>
+          <td></td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 12px;">
+        <div class="section-label">
+          <span>Auction</span>
+          <span id="parBanner" style="text-transform:none; color:#111827;"></span>
+        </div>
+        <table class="auction-table" id="auctionTable"></table>
+        <div id="alertArea"></div>
+        <div id="origArea"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Coach Bar + StepBridge Bidding Box + Feedback -->
+    <div class="card-panel">
+      <div class="section-label">
+        <span>Your Call (South)</span>
+        <span id="stepIndicator" style="text-transform:none;"></span>
+      </div>
+
+      <div id="coachBar" class="coach-bar"></div>
+
+      <div class="bidding-box">
+        <div class="bid-grid" id="bidGrid"></div>
+        <div class="bid-actions">
+          <button class="bid-btn act-pass" data-bid="P">PASS</button>
+          <button class="bid-btn act-dbl" data-bid="X">DBL</button>
+          <button class="bid-btn act-rdbl" data-bid="XX">RDBL</button>
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="cheat-sheet">
+    <div class="section-label" style="margin-bottom:4px;"><span>T24826 4-Point Pre-Bid Checklist (SAYC)</span></div>
+    <div class="cheat-grid">
+      <div class="cheat-item"><strong>1. Strong 2♣* &amp; Preempts:</strong> Over Partner's <code>2♣*</code>, always bid <code>2♦*</code> Waiting with <code>&lt;8 HCP</code>. Open <code>2♣*</code> with <code>22+ HCP</code>. Opposite a 3-level preempt, count <strong>Aces &amp; Kings</strong> (not soft Jacks/Queens).</div>
+      <div class="cheat-item"><strong>2. Takeout / Negative Doubles:</strong> Always <strong>PULL</strong> Partner's takeout/negative <code>Dbl*</code> unless you hold 4–5 strong trumps sitting over the bidder!</div>
+      <div class="cheat-item"><strong>3. NT Ladder &amp; Voids:</strong> After <code>1♦–1♥–1♠</code>, <code>1NT</code> = 6–10 (🔴), <code>2NT</code> = 11–12 (🟠). Open <code>1NT</code> with 15–17 balanced (even 5-3-3-2 minor). Never jump to <code>2NT</code> with a <strong>void</strong> in Partner's suit!</div>
+      <div class="cheat-item"><strong>4. 5–5 Competing, Sacs &amp; Majors:</strong> SAYC = <strong>5-card Majors</strong> (never open 4-card <code>1♠</code>). Reopen <code>2♦</code> with <code>5-2-5-1</code>. At <strong>Favorable Vul</strong> with a 9–10 card minor fit, sacrifice <code>5♣/5♦</code> vs. their <code>-620</code> game!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const HANDS_DATA = [
+  // ==================== 10 T24826 REPLAYS ====================
+  {
+    id: "t24826-01",
+    deck: "t24826",
+    category: "strong2c",
+    title: "T24826 Board 1 — Strong 2♣* Response (2♦* Waiting!)",
+    badge: "T24826 Replay",
+    dealer: "N",
+    vul: "None",
+    hands: { N: "AKQT92.AQ6.J94.A", E: ".98754.A653.KT92", S: "J763.T2.T872.754", W: "854.KJ3.KQ.QJ863" },
+    par: "4♠ =/+1 by N (+420/+450)",
+    tableNote: "In T24826 you bid 2♠ directly over 2♣* with 1 HCP, causing Partner to slam-try (5♣*) and wrong-siding 5♠ -2 (-100, 0.00%).",
+    steps: [
+      {
+        prefix: ["2C*", "P"],
+        alerts: { "2C*": "Strong Artificial, Game-Forcing (22+ HCP or 9+ tricks)" },
+        partnerClue: "Partner opened strong artificial 2♣* (22+ HCP). You hold only 1 HCP (♠J763)! Never bid a suit at the 2-level without 8+ HCP and a good 5+ suit.",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — Bid 2♦* (Waiting) with < 8 HCP!",
+        best: ["2D"],
+        acceptable: [],
+        traps: {
+          "2S": "TRAP! Responding 2♠ directly over 2♣* promises 8+ HCP and a GOOD 5+ card Spade suit! With 1 HCP, it misleads Partner into slam exploration (5♣*) and makes the weak hand declarer (5♠ -2 = -100, 0%)!",
+          "P": "2♣* is 100% forcing (Green Light) — never Pass! Bid 2♦* (Waiting).",
+          "2NT": "2NT over 2♣* shows a balanced positive hand (8+ HCP). With 1 HCP, always bid 2♦* Waiting!"
+        },
+        explain: "Always respond 2♦* (Waiting / Artificial) over strong 2♣* whenever you have fewer than 8 HCP (or no good 5+ suit). It keeps the auction low and lets the powerhouse hand show its suit!"
+      },
+      {
+        prefix: ["P", "2S", "P"],
+        partnerClue: "Partner bid 2♠ (strong 5+ ♠, forcing). You have 1 HCP and 4-card Spade support (♠J763) — use Fast Arrival to game (4♠) or a simple raise (3♠)!",
+        light: "red",
+        lightLabel: "🔴 Fast Arrival — Support Spades & Stop in Game!",
+        best: ["4S"],
+        acceptable: ["3S"],
+        traps: {
+          "P": "2♣* – 2♦* – 2♠ is still forcing for one round — raise to 4♠ with 4-card Spade support!",
+          "2NT": "You have 4-card Spade support (10-card fit!) — support Spades, don't suggest No-Trump with 1 HCP!"
+        },
+        explain: "Bid 4♠ (Fast Arrival: weak hand with good trump support, warning Partner off slam)! North declares 4♠ =/+1 for +420/+450 (64–100%)."
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "t24826-17",
+    deck: "t24826",
+    category: "doubles",
+    title: "T24826 Board 17 — Never Pass Partner's Takeout Double!",
+    badge: "T24826 Replay",
+    dealer: "N",
+    vul: "None",
+    hands: { N: "92.T653.AT94.QJ2", E: "AJ865.AJ42.62.A8", S: "T7.KQ.KQ87.KT943", W: "KQ43.987.J53.765" },
+    par: "3♣/3♦ by NS (+110) / 4♣-1 (-50)",
+    tableNote: "In T24826 you passed Partner's Sputnik takeout double with doubleton ♠T7, giving EW 2♠X +1 (-570, 0.00%) while 5 tables played 4♣ -1 (-50).",
+    steps: [
+      {
+        prefix: ["P", "1S"],
+        partnerClue: "East opened 1♠. You hold 13 HCP + 1 length pt = 14 pts with a 5-card Club suit (♣KT943).",
+        light: "green",
+        lightLabel: "2-Level Overcall (10+ HCP, 5+ Suit)",
+        best: ["2C"],
+        acceptable: [],
+        traps: {
+          "P": "Too strong (13 HCP + 5 Clubs + 4 Diamonds) to pass quietly over 1♠! Overcall 2♣."
+        },
+        explain: "Overcall 2♣ (good 5-card suit and 13 HCP)."
+      },
+      {
+        prefix: ["2S", "X*", "P"],
+        alerts: { "X*": "Takeout / Responsive Double: 8–12 pts, unbid suits (♥ & ♦)" },
+        partnerClue: "West raised to 2♠ and Partner DOUBLED* (Takeout for ♥ & ♦, NOT Penalty!). You hold only doubleton ♠T7 and 4 Diamonds (♦KQ87) + 5 Clubs!",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — Takeout Double! Pull to a Suit!",
+        best: ["3D", "3C"],
+        acceptable: [],
+        traps: {
+          "P": "COSTLY TRAP! Partner's double is TAKEOUT (showing ♥ & ♦), NOT penalty! Passing with doubleton ♠T7 hands EW 2♠X +1 (-570, 0%)! Always pull to 3♦ or 3♣ unless you hold 4+ strong trumps!",
+          "2NT": "You have NO Spade stopper (♠T7)! Pull to 3♦ (4-card fit with Partner's red suits) or 3♣."
+        },
+        explain: "Pull to 3♦ (matching Partner's red suits) or 3♣! Never leave in a takeout/responsive double without a trump stack. Five tables played 4♣ -1 (-50) instead of -570!"
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "t24826-12",
+    deck: "t24826",
+    category: "nt",
+    title: "T24826 Board 12 — Rebid 2NT/3NT with 12 HCP (Not 1NT!)",
+    badge: "T24826 Replay",
+    dealer: "W",
+    vul: "NS",
+    hands: { W: "J83.AKJ9.J852.Q4", N: "Q642.4.AQT43.AT8", E: "K75.T652.7.J6532", S: "AT9.Q873.K96.K97" },
+    par: "3NT+1 by S (+630)",
+    tableNote: "In T24826 you rebid 1NT (6–10 HCP) holding 12 HCP, stopping in 1NT = (+90, 0.00%) while 4 tables made 3NT +1 (+630).",
+    steps: [
+      {
+        prefix: ["P", "1D", "P"],
+        partnerClue: "Partner opened 1♦ (12+ HCP). You hold 12 HCP (3-4-3-3) with a 4-card Heart suit.",
+        light: "green",
+        lightLabel: "🟢 New Suit Response (12 HCP + 4♥)",
+        best: ["1H"],
+        acceptable: [],
+        traps: {
+          "1NT": "1NT response over 1♦ shows only 6–10 HCP and denies a 4-card major! Bid 1♥ first.",
+          "2NT": "Check for a 4–4 Heart fit with 1♥ first — it's 100% forcing for one round!"
+        },
+        explain: "Bid 1♥ (up the line, checking for a 4–4 major fit first)."
+      },
+      {
+        prefix: ["P", "1S", "P"],
+        partnerClue: "Partner rebid 1♠ (12–17 HCP, 4♠ + 4+♦). You hold 12 HCP (24–29 combined!), ALL suits stopped (♣K97, ♥Q873), and ♦K96 support!",
+        light: "amber",
+        lightLabel: "🟠 AMBER/GREEN — 12 HCP! Never Bid 1NT (6–10)!",
+        best: ["2NT", "3NT"],
+        acceptable: [],
+        traps: {
+          "1NT": "EXACT REPEAT OF T24802 BD 13! Over 1♦ – 1♥ – 1♠, 1NT is a RED LIGHT showing only 6–10 HCP — so Partner passes with 12 HCP! With 12 HCP + all suits stopped, bid 2NT (11–12) or 3NT!",
+          "P": "Never pass a 4–3 Spade fit with 12 HCP and balanced stoppers! Bid 2NT or 3NT."
+        },
+        explain: "Bid 2NT (🟠 11–12 HCP invitational) or 3NT directly (12 HCP + ♦K96 + 10s/9s)! Four tables reached 3NT +1 for +630."
+      }
+    ],
+    trailing: ["P", "3NT", "P", "P", "P"]
+  },
+  {
+    id: "t24826-15",
+    deck: "t24826",
+    category: "comp",
+    title: "T24826 Board 15 — Compete 2♦ with 5–5 Shape & Singleton ♣!",
+    badge: "T24826 Replay",
+    dealer: "S",
+    vul: "NS",
+    hands: { S: "A6543.A9.QJT87.2", W: "KQJ.KT83.2.AQT94", N: "7.42.K9653.KJ875", E: "T982.QJ765.A4.63" },
+    par: "4♥X-1 by EW (+100 NS) / 4♦ by NS (+130)",
+    tableNote: "In T24826 you passed out 2♣ = (-90, 0.00%) holding 5-2-5-1 with singleton ♣2 while every other table competed and scored +100 to +300.",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 11 HCP + 2 length pts = 13 Starting Pts (Rule of 20: 11 + 5 + 5 = 21) and 5–5 in ♠ and ♦.",
+        light: "green",
+        lightLabel: "Opening Bid (13 Starting Pts, 5–5)",
+        best: ["1S"],
+        acceptable: [],
+        traps: {
+          "1D": "With two 5-card suits (♠ and ♦), always open the HIGHER-ranking suit (1♠) first!",
+          "P": "11 HCP + two 5-card suits (13 Starting Pts, Rule of 20 = 21) is a clear SAYC 1♠ opening!"
+        },
+        explain: "Open 1♠ (higher of two 5-card suits)."
+      },
+      {
+        prefix: ["2C", "P", "P"],
+        partnerClue: "West overcalled 2♣ and it passed back to you. You hold a SINGLETON Club (♣2) and a great 5-card Diamond suit (♦QJT87) — never sell out to 2♣ when short in their suit!",
+        light: "amber",
+        lightLabel: "🟠 Compete — Show Your 2nd 5-Card Suit (2♦)!",
+        best: ["2D"],
+        acceptable: ["X"],
+        traps: {
+          "P": "DON'T SELL OUT TO 2♣! With singleton ♣2 and 5 strong Diamonds, Partner very likely has Diamond support (here Partner holds ♦K9653 — a 10-card fit!). Passing gave EW 2♣ = (-90, 0%) while competing tables scored +100 to +300!",
+          "2S": "Don't rebid a 5-card Spade suit (♠A6543) when you have an unbid 5-card Diamond suit (♦QJT87)! Bid 2♦."
+        },
+        explain: "Bid 2♦! You find an instant 10-card Diamond fit with Partner (4♦ makes!), pushing EW into 4♥X -1/-2 (+100 to +300 at the other tables)!"
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "t24826-16",
+    deck: "t24826",
+    category: "comp",
+    title: "T24826 Board 16 — Favorable-Vulnerability 5♣ Sacrifice!",
+    badge: "T24826 Replay",
+    dealer: "W",
+    vul: "EW",
+    hands: { W: "AKQ3.Q732.AT4.74", N: "86.T.QJ532.K8652", E: "T97542.AK6.976.J", S: "J.J9854.K8.AQT93" },
+    par: "5♣X-1 by NS (-100 vs EW 4♠ = -620)",
+    tableNote: "In T24826 you passed 4♠ = (-620, 8.33%) while 5 of 6 other tables sacrificed in 5♣X -1 (-100, saving 520 pts!).",
+    steps: [
+      {
+        prefix: ["1NT", "2NT*", "4S"],
+        alerts: { "2NT*": "Unusual 2NT: 5+ ♦ & 5+ ♣ (two-suited minor overcall)" },
+        partnerClue: "Vulnerability is FAVORABLE (You Non-Vul vs. EW Vul!). Partner's Unusual 2NT* shows 5+ ♦ and 5+ ♣ — giving you a 10-CARD Club fit (♣AQT93) + singleton ♠J!",
+        light: "amber",
+        lightLabel: "🟠 Favorable Vul Sacrifice (10-Card Fit!)",
+        best: ["5C"],
+        acceptable: [],
+        traps: {
+          "P": "LOOK AT VULNERABILITY & FIT! EW are Vulnerable (4♠ = -620) and you are Non-Vul with a 10-card Club fit (♣AQT93 opposite 5+ ♣) and singleton ♠J! Bidding 5♣ only goes down 1 (-100) — saving 520 points!",
+          "5D": "Your 5-card suit is Clubs (♣AQT93), not Diamonds (♦K8) — sacrifice in your 10-card Club fit (5♣)!",
+          "X": "Never double 4♠ with singleton ♠J and a huge offensive minor fit — take the cheap 5♣ sacrifice!"
+        },
+        explain: "Bid 5♣! At Favorable Vulnerability (Non-Vul vs. Vul), a 10-card fit with a singleton in their suit is a textbook sacrifice: 5♣X -1 (-100) crushes 4♠ = (-620)!"
+      }
+    ],
+    trailing: ["X", "P", "P", "P"]
+  },
+  {
+    id: "t24826-06",
+    deck: "t24826",
+    category: "nt",
+    title: "T24826 Board 6 — Open 1NT with 15 Balanced (Not 1♦ → 5♦!)",
+    badge: "T24826 Replay",
+    dealer: "E",
+    vul: "EW",
+    hands: { E: "9752.A65.874.K43", S: "J8.K87.AQ965.AJ6", W: "Q643.QJ432..Q752", N: "AKT.T9.KJT32.T98" },
+    par: "3NT+1 by S (+430)",
+    tableNote: "In T24826 you opened 1♦ and jumped to 5♦ -1 (-50, 7.14%) while the top 3 tables opened 1NT and made 3NT +1 (+430, 85.71%).",
+    steps: [
+      {
+        prefix: ["P"],
+        partnerClue: "East passed. You hold 15 HCP and balanced 2-3-5-3 shape (no 5-card major). Which opening describes your hand in one bid and heads straight for 3NT?",
+        light: "green",
+        lightLabel: "🟢 Textbook 1NT Opening (15–17 Balanced)",
+        best: ["1NT"],
+        acceptable: [],
+        traps: {
+          "1D": "With 15–17 HCP and 5-3-3-2 shape (5-card minor), opening 1NT is far superior in SAYC! Opening 1♦ hides your balanced 15 HCP and led to 5♦ -1 (-50, 7.14%) instead of easy 3NT +1 (+430, 85.71%)!",
+          "2NT": "2NT is 20–21 HCP — with 15 balanced, open 1NT!"
+        },
+        explain: "Open 1NT! Balanced 5-3-3-2 with a 5-card minor and 15–17 HCP opens 1NT in SAYC. Partner bids 3NT with 11 HCP, making 3NT +1 (+430, 85.71%) — 9 tricks is much easier than 11 in 5♦!"
+      }
+    ],
+    trailing: ["P", "3NT", "P", "P", "P"]
+  },
+  {
+    id: "t24826-07",
+    deck: "t24826",
+    category: "comp",
+    title: "T24826 Board 7 — SAYC 5-Card Majors (Open 1♣, Not 1♠!)",
+    badge: "T24826 Replay",
+    dealer: "S",
+    vul: "All",
+    hands: { S: "KT83.A6.A95.J743", W: "QJ65.QT2.K83.K65", N: "2.KJ54.QJ74.A982", E: "A974.9873.T62.QT" },
+    par: "3NT by S (+600) / 2NT+1 (+150)",
+    tableNote: "In T24826 you opened 1♠ with only 4 Spades (♠KT83), leading to 3NT -1 by North (-100, 35.71%) instead of South declaring 2NT/3NT.",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 12 HCP and 4-2-3-4 shape (4 Spades, 4 Clubs, 3 Diamonds). Remember SAYC requires 5+ cards to open 1♥ or 1♠!",
+        light: "green",
+        lightLabel: "🟢 Opening Bid (12 HCP, No 5-Card Major)",
+        best: ["1C"],
+        acceptable: [],
+        traps: {
+          "1S": "SAYC = 5-CARD MAJORS! You only have 4 Spades (♠KT83). With 4-2-3-4 and 12 HCP, open your 4-card minor (1♣)!",
+          "1D": "With 4 Clubs and only 3 Diamonds, open your LONGER minor (1♣)!",
+          "1NT": "1NT in SAYC requires 15–17 HCP — you have 12 HCP! Open 1♣ and plan to rebid 1NT (12–14 rung)."
+        },
+        explain: "Open 1♣ (longer minor, 12 HCP). Never open a 4-card major in SAYC!"
+      },
+      {
+        prefix: ["P", "1H", "P"],
+        partnerClue: "Partner responded 1♥ (6+ HCP, 4+ ♥). You have 12 HCP (minimum 12–14 balanced) and 4 Spades.",
+        light: "red",
+        lightLabel: "🔴 Minimum Opener Rebid (12–14)",
+        best: ["1S", "1NT"],
+        acceptable: [],
+        traps: {
+          "2NT": "2NT jump rebid shows 18–19 HCP! You only have 12 HCP — bid 1♠ (showing 4 Spades cheaply) or 1NT (12–14 balanced).",
+          "2H": "Never raise Partner's 1♥ with only a doubleton (♥A6) — raising promises 4-card support!"
+        },
+        explain: "Bid 1♠ (showing 4 Spades without raising the level) or 1NT (12–14 balanced). This keeps South as the NT declarer (protecting ♠KT83 from a Spade lead through it — scoring +120/+150 or +600!)."
+      }
+    ],
+    trailing: ["P", "2NT", "P", "P", "P"]
+  },
+  {
+    id: "t24826-20",
+    deck: "t24826",
+    category: "nt",
+    title: "T24826 Board 20 — Void in Partner's Suit (Don't Jump to 2NT!)",
+    badge: "T24826 Replay",
+    dealer: "W",
+    vul: "All",
+    hands: { W: "AT874.65.QT7.JT4", N: "J6.A8.A642.KQ732", E: "93.KQJT.85.A9865", S: "KQ52.97432.KJ93." },
+    par: "4♦ by NS (+130) / 2♥ = (+110)",
+    tableNote: "In T24826 you jumped to 2NT over 1NT with 9 HCP and a Club void, pushing Partner to 3NT -3 (-300, 8.33%) while 6 tables stopped in 1NT/2♥.",
+    steps: [
+      {
+        prefix: ["P", "1C", "P"],
+        partnerClue: "Partner opened 1♣. You hold 9 HCP + 1 length pt = 10 pts with 5 Hearts and 4 Spades (4-5-4-0, void ♣).",
+        light: "green",
+        lightLabel: "🟢 Respond Your 5-Card Major (1♥)",
+        best: ["1H"],
+        acceptable: [],
+        traps: {
+          "1S": "With 5 Hearts and 4 Spades, always bid your LONGER major (1♥) first!",
+          "1D": "Bid your 5-card major (1♥) before a 4-card minor!"
+        },
+        explain: "Bid 1♥ (longer major first)."
+      },
+      {
+        prefix: ["P", "1NT", "P"],
+        partnerClue: "Partner rebid 1NT (12–14 HCP balanced, denying 4♥ and 4♠). Math: 12–14 + your 9 HCP = 21–23 combined — AND you are VOID in Partner's 1♣ suit (terrible for NT!).",
+        light: "red",
+        lightLabel: "🔴 RED LIGHT — Misfit Partscore (21–23 HCP, Void ♣)!",
+        best: ["2D", "2H"],
+        acceptable: ["P"],
+        traps: {
+          "2NT": "OVERBID! 2NT invites game (11–12 HCP balanced). You only have 9 HCP (21–23 combined) AND a void in Partner's Clubs — jumping to 2NT pushed North into 3NT -3 (-300, 8.33%)!",
+          "2S": "2♠ here is a REVERSE (showing 11+ HCP and forcing)! With 9 HCP and a Club void, bid 2♦ (weak/playable) or 2♥ (or Pass 1NT)."
+        },
+        explain: "Stay in a partscore: bid 2♦ (finds a 4–4 Diamond fit!), 2♥ (to play, scored +110 at the top table!), or Pass 1NT (+90). Never invite 2NT with 9 HCP and a void in Partner's suit!"
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "t24826-05",
+    deck: "t24826",
+    category: "strong2c",
+    title: "T24826 Board 5 — Respect Partner's Vulnerable 3♠ Preempt!",
+    badge: "T24826 Replay",
+    dealer: "N",
+    vul: "NS",
+    hands: { N: "KQT9652.5.Q5.982", E: "J7.T9843.KT82.A5", S: "A8.AQJ76.J763.QT", W: "43.K2.A94.KJ7643" },
+    par: "3♠ = by N (+140) / 4♣X-1 (+100)",
+    tableNote: "In T24826 you raised 3♠ to 4♠ -2 (-200, 35.71%) with soft values (♦J763, ♣QT) while stopping in 3♠ = won 100%.",
+    steps: [
+      {
+        prefix: ["3S", "P"],
+        partnerClue: "Partner opened 3♠ Vulnerable (preemptive: 7-card ♠, ~6–9 HCP, ~6–7 playing tricks). Count your QUICK TRICKS (not just HCP!): ♠A + ♥AQ = ~2.5 tricks, while ♦J763 & ♣QT are slow losers.",
+        light: "red",
+        lightLabel: "🔴 RED LIGHT — Only ~2.5 Quick Tricks Opposite a Preempt!",
+        best: ["P"],
+        acceptable: [],
+        traps: {
+          "4S": "Don't count Jacks and Queens blindly opposite a preempt! Partner needs 3.5–4 solid tricks (Aces/Kings) for 4♠. Your ♦J763 and ♣QT are wasted losers — 4♠ went -2 (-200) while passing 3♠ = made +140 (100%)!",
+          "3NT": "Never pull a 7-card weak preempt to 3NT without solid stoppers in BOTH minors (you have ♦J763 and ♣QT!)."
+        },
+        explain: "Pass 3♠! Opposite a 3-level preempt, count Aces & Kings (cover cards), not soft Jacks/Queens. With only ♠A and ♥AQ, stop safely in 3♠ = (+140)!"
+      }
+    ],
+    trailing: ["P"]
+  },
+  {
+    id: "t24826-23",
+    deck: "t24826",
+    category: "strong2c",
+    title: "T24826 Board 23 — Open Strong 2♣* with 22 HCP (Not 2NT!)",
+    badge: "T24826 Replay",
+    dealer: "S",
+    vul: "All",
+    hands: { S: "AQJ42.AK9.K5.AJ3", W: "T7.43.A62.KQT975", N: "K9865.J6.QT98.42", E: "3.QT8752.J743.86" },
+    par: "6♠ by S (+1430)",
+    tableNote: "In T24826 you opened 2NT (20–21) with 22 HCP (still scoring a solid 4♠+1, 58.33%), but textbook SAYC opens 2♣* with 22+ HCP to unlock 6♠!",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 22 HCP + 1 length pt (5-3-2-3). Check the SAYC NT Ladder: 2NT is strictly 20–21 HCP; 22+ HCP opens 2♣*!",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — 22+ HCP = Strong 2♣* Opening!",
+        best: ["2C"],
+        acceptable: [],
+        traps: {
+          "2NT": "2NT is 20–21 HCP! With 22 HCP and a 5-card Spade suit (AQJ42), open strong artificial 2♣* first so you don't miss slam when Partner has 5–6 HCP and a fit!",
+          "1S": "WAY too strong for 1♠ (12–21)! Partner might Pass 1♠ with 5 HCP and ♠K9865, missing a cold game or slam! Open 2♣*."
+        },
+        explain: "Open strong artificial 2♣* (22+ HCP, forcing). That's the top rung of SAYC!"
+      },
+      {
+        prefix: ["P", "2D*", "P"],
+        alerts: { "2D*": "Waiting / Artificial (most hands < 8 HCP)" },
+        partnerClue: "Partner bid 2♦* (Waiting). Now show your strong 5-card major (2♠) — or 2NT (22–24 balanced) — to uncover a Spade fit!",
+        light: "green",
+        lightLabel: "🟢 Show Your 5-Card Major (2♠)!",
+        best: ["2S"],
+        acceptable: ["2NT"],
+        traps: {
+          "4S": "Don't jump to 4♠ and eat up all the bidding space! Bid 2♠ calmly — it is 100% forcing and gives Partner room to show ♠K9865!",
+          "P": "Never pass 2♦* Waiting — it's artificial!"
+        },
+        explain: "Bid 2♠ (natural, forcing; 2NT showing 22–24 is also playable). Partner raises Spades immediately, and 6♠ even makes double-dummy (+1430)!"
+      }
+    ],
+    trailing: ["P", "3S", "P", "4S", "P", "P", "P"]
+  },
+
+  // ==================== 15 FRESH DRILLS (SAME 5 SAYC THEMES) ====================
+  {
+    id: "fresh-01",
+    deck: "fresh",
+    category: "strong2c",
+    title: "Fresh Drill #1 — 2♦* Waiting Over 2♣* (Even with 5 Hearts!)",
+    badge: "Strong 2♣ & Preempts",
+    dealer: "N",
+    vul: "NS",
+    hands: { N: "AKQ.KQ4.AK73.K85", E: "JT85.AT5.QT6.J94", S: "642.J9863.842.Q7", W: "973.72.J95.AT632" },
+    par: "4♥ by N (+620)",
+    tableNote: "Practice: With < 8 HCP over strong 2♣*, ALWAYS bid 2♦* Waiting first — even with a 5-card major! Transfer later if Partner rebids 2NT.",
+    steps: [
+      {
+        prefix: ["2C*", "P"],
+        alerts: { "2C*": "Strong Artificial (22+ HCP)" },
+        partnerClue: "Partner opened 2♣* (22+ HCP). You hold only 3 HCP (♥J9863, ♣Q7). Even with 5 Hearts, a positive 2♥ response requires 8+ HCP and a GOOD suit!",
+        light: "green",
+        lightLabel: "🟢 Bid 2♦* Waiting (< 8 HCP)",
+        best: ["2D"],
+        acceptable: [],
+        traps: {
+          "2H": "TRAP! Responding 2♥ directly over 2♣* promises 8+ HCP and a good 5+ Heart suit! With only 3 HCP and ♥J9863, always bid 2♦* Waiting first!",
+          "P": "2♣* is 100% forcing — never Pass!"
+        },
+        explain: "Bid 2♦* (Waiting)! You only have 3 HCP — never make a positive suit response without 8+ HCP."
+      },
+      {
+        prefix: ["P", "2NT", "P"],
+        partnerClue: "Partner rebid 2NT = 22–24 HCP balanced! Combined = 25–27 HCP + your 5 Hearts → use a Jacoby Transfer (3♦*) so the 23-HCP hand declares!",
+        light: "green",
+        lightLabel: "🟢 Transfer to Hearts (3♦* → ♥)!",
+        best: ["3D"],
+        acceptable: [],
+        traps: {
+          "3H": "Over 2NT, 3♦* is the Jacoby Transfer to HEARTS! (3♥* transfers to Spades!)",
+          "P": "22–24 + your 3 HCP = 25–27 combined — don't pass with a 5-card major! Transfer with 3♦*."
+        },
+        explain: "Bid 3♦* (Jacoby Transfer to Hearts)! Partner bids 3♥ (and with 23 HCP + ♥KQ4, accepts to 4♥ making +620)."
+      }
+    ],
+    trailing: ["P", "3H", "P", "3NT", "P", "4H", "P", "P", "P"]
+  },
+  {
+    id: "fresh-02",
+    deck: "fresh",
+    category: "strong2c",
+    title: "Fresh Drill #2 — Positive Response (2♥) Over 2♣* (9 HCP + Good Suit!)",
+    badge: "Strong 2♣ & Preempts",
+    dealer: "N",
+    vul: "None",
+    hands: { N: "AKJ4.A72.AKQ6.A4", E: "Q962.T64.J83.J75", S: "83.KQJ95.T74.K82", W: "T75.83.952.QT963" },
+    par: "6♥ / 6NT by NS (+980/+990)",
+    tableNote: "Contrast with Board 1: WHEN you hold 8+ HCP AND a good 5+ suit (KQJ95), make a positive suit response (2♥) over 2♣*!",
+    steps: [
+      {
+        prefix: ["2C*", "P"],
+        alerts: { "2C*": "Strong Artificial (22+ HCP)" },
+        partnerClue: "Partner opened 2♣* (22+ HCP). Unlike T24826 Bd 1 (1 HCP), here you hold 9 HCP AND a rock-solid 5-card Heart suit (♥KQJ95)! Combined = 31+ HCP (Slam Zone!).",
+        light: "green",
+        lightLabel: "🟢 Positive Response (8+ HCP + Good 5-Card Suit!)",
+        best: ["2H"],
+        acceptable: ["2D"],
+        traps: {
+          "P": "Never pass 2♣* — you have 31+ combined HCP!",
+          "4H": "Never jump to 4♥ with 9 HCP! That shuts out slam exploration. Bid 2♥ calmly!"
+        },
+        explain: "Bid 2♥ (Positive Response: 8+ HCP and a good 5+ Heart suit; 2♦* Waiting is also playable if you play strict waiting). This immediately puts slam (6♥/6NT) on Partner's radar!"
+      }
+    ],
+    trailing: ["P", "3H", "P", "4NT", "P", "6H", "P", "P", "P"]
+  },
+  {
+    id: "fresh-03",
+    deck: "fresh",
+    category: "strong2c",
+    title: "Fresh Drill #3 — 23 HCP Balanced (2♣* → 2NT Rung!)",
+    badge: "Strong 2♣ & Preempts",
+    dealer: "S",
+    vul: "EW",
+    hands: { S: "AKQ3.AK7.QJ4.KJ5", W: "962.T53.A75.AT73", N: "J84.Q962.T83.962", E: "T75.J84.K962.Q84" },
+    par: "3NT+1 by S (+430)",
+    tableNote: "Practice the top rung of the SAYC NT Ladder: 22–24 balanced opens 2♣* and rebids 2NT.",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 23 HCP balanced (4-3-3-3). Check the NT Ladder: 1NT (15–17), 2NT (20–21), 2♣*→2NT (22–24).",
+        light: "green",
+        lightLabel: "🟢 Top Rung of NT Ladder (23 Balanced → 2♣*)",
+        best: ["2C"],
+        acceptable: [],
+        traps: {
+          "2NT": "2NT is 20–21 HCP! With 23 HCP balanced, open 2♣* first, then rebid 2NT next round!",
+          "3NT": "Never open 3NT with 23 balanced — that's a gambling minor preempt! Open 2♣* → 2NT."
+        },
+        explain: "Open strong artificial 2♣* (22+ HCP)."
+      },
+      {
+        prefix: ["P", "2D*", "P"],
+        alerts: { "2D*": "Waiting / Artificial" },
+        partnerClue: "Partner bid 2♦* (Waiting). Now show your exact hand in one bid: 22–24 HCP balanced!",
+        light: "green",
+        lightLabel: "🟢 Rebid 2NT = 22–24 Balanced!",
+        best: ["2NT"],
+        acceptable: [],
+        traps: {
+          "3NT": "3NT rebid over 2♣*–2♦* shows 25–27 HCP! With 22–24, rebid 2NT (and Partner can still use Stayman/Transfers at the 3-level!).",
+          "2S": "Don't bid a 4-card Spade suit over 2♦* when you are 4-3-3-3 balanced — rebid 2NT so Partner can use 3♣ Stayman!"
+        },
+        explain: "Rebid 2NT (shows 22–24 HCP balanced; Partner can Pass with 0–2 or bid Stayman/Transfers/3NT with 3+)."
+      }
+    ],
+    trailing: ["P", "3NT", "P", "P", "P"]
+  },
+  {
+    id: "fresh-04",
+    deck: "fresh",
+    category: "strong2c",
+    title: "Fresh Drill #4 — Raising a 3♥ Preempt with Aces & Kings!",
+    badge: "Strong 2♣ & Preempts",
+    dealer: "N",
+    vul: "All",
+    hands: { N: "64.KQJ9873.74.J6", E: "QT72.T5.Q98.K974", S: "AK83.A2.AK62.T53", W: "J95.64.JT53.AQ82" },
+    par: "4♥+1 by N (+650)",
+    tableNote: "Contrast with T24826 Board 5: Here you hold 5 crisp Quick Tricks (♠AK, ♥A, ♦AK) + trump Ace — easy raise to 4♥!",
+    steps: [
+      {
+        prefix: ["3H", "P"],
+        partnerClue: "Partner opened 3♥ Vulnerable (~6–7 playing tricks). Look at your COVER CARDS: ♠AK (2 tricks) + ♥A (1 trick) + ♦AK (2 tricks) = 5 quick tricks!",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — 5 Quick Tricks Opposite a Preempt!",
+        best: ["4H"],
+        acceptable: [],
+        traps: {
+          "P": "Don't pass! Unlike T24826 Bd 5 (soft Jacks & Queens), here you have FIVE solid Ace-King tricks + ♥A2 — 4♥ is ice cold!",
+          "3NT": "With ♥A2 supporting a 7-card suit and weak Clubs (♣T53), play in Partner's 9-card Heart suit (4♥)!"
+        },
+        explain: "Bid 4♥! Aces and Kings are pure gold opposite a preempt — 4♥ makes 10–11 tricks easily."
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "fresh-05",
+    deck: "fresh",
+    category: "doubles",
+    title: "Fresh Drill #5 — Pull Partner's Negative Double to Your 4-Card Major!",
+    badge: "Takeout & Negative Dbls",
+    dealer: "S",
+    vul: "None",
+    hands: { S: "84.AJ62.K73.AK84", W: "KQJ63.Q73.T62.J5", N: "95.KT84.QJ85.Q73", E: "AT72.95.A94.T962" },
+    par: "3♥ by NS (+140)",
+    tableNote: "Practice: Never pass a Negative Double with doubleton Spades — bid your 4-card Heart fit!",
+    steps: [
+      {
+        prefix: ["1C", "1S", "X*", "2S"],
+        alerts: { "X*": "Negative Double: 6+ HCP, promises 4+ ♥" },
+        partnerClue: "After 1♣ – (1♠), Partner made a Negative Double (promising 4+ Hearts!). East raised to 2♠. You have 4 Hearts (♥AJ62) and only doubleton ♠84!",
+        light: "green",
+        lightLabel: "🟢 8-Card Heart Fit Found — Bid 3♥!",
+        best: ["3H"],
+        acceptable: [],
+        traps: {
+          "P": "Partner promised 4+ Hearts and you have 15 HCP + 4 Hearts (♥AJ62)! Don't sell out to 2♠ — bid 3♥!",
+          "2NT": "You have NO Spade stopper (♠84) and an 8-card Heart fit! Bid 3♥."
+        },
+        explain: "Bid 3♥! Partner's Negative Double located your 4–4 Heart fit — never sell out to 2♠ with 15 HCP and an 8-card major fit."
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "fresh-06",
+    deck: "fresh",
+    category: "doubles",
+    title: "Fresh Drill #6 — Forced Response to Takeout Double (Even with 1 HCP!)",
+    badge: "Takeout & Negative Dbls",
+    dealer: "E",
+    vul: "EW",
+    hands: { E: "K8.AKQ94.T92.J75", S: "JT74.8632.853.94", W: "652.JT7.QJ6.AQT2", N: "AQ93.5.AK74.K863" },
+    par: "2♠ by NS (+110)",
+    tableNote: "Practice: Partner's Takeout Double is 100% FORCING (Green Light) — even with 1 HCP, you MUST bid your best unbid suit!",
+    steps: [
+      {
+        prefix: ["1H", "P", "P", "X*", "P"],
+        alerts: { "X*": "Takeout Double: 12+ HCP, short ♥, support for ♠, ♦, ♣" },
+        partnerClue: "East opened 1♥, it passed to Partner who reopened with a Takeout Double (short ♥, 3+ cards in all other suits). You hold only 1 HCP, with 4 Spades (♠JT74). Never pass a Takeout Double without a huge Heart stack!",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — Takeout Double Is 100% Forcing!",
+        best: ["1S"],
+        acceptable: [],
+        traps: {
+          "P": "NEVER pass Partner's Takeout Double with ♥8632! East will make 1♥X with overtricks for a disaster! You MUST bid your best unbid suit (1♠), even with 0–1 HCP!",
+          "2S": "Jumping to 2♠ shows 9–11 HCP! With 1 HCP, bid the cheapest level (1♠ = 0–8 HCP)."
+        },
+        explain: "Bid 1♠ (0–8 HCP, cheapest bid in your 4-card major)! Partner passes knowing you were forced, and 1♠/2♠ plays comfortably in a 4–4 fit."
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "fresh-07",
+    deck: "fresh",
+    category: "doubles",
+    title: "Fresh Drill #7 — Jump Response (2♠) to Partner's Takeout Double!",
+    badge: "Takeout & Negative Dbls",
+    dealer: "W",
+    vul: "NS",
+    hands: { W: "72.K84.AKJ94.Q65", N: "AK94.AJ62.3.KT84", E: "T63.T95.Q862.973", S: "QJ85.Q73.T75.AJ2" },
+    par: "4♠ by NS (+620)",
+    tableNote: "Practice: Responding to a Takeout Double with 9–11 HCP, JUMP a level (2♠ = 🟠 Invitational) so Partner knows you weren't forced with 0 points!",
+    steps: [
+      {
+        prefix: ["1D", "X*", "P"],
+        alerts: { "X*": "Takeout Double: 12+ HCP, short ♦, support for ♠, ♥, ♣" },
+        partnerClue: "West opened 1♦ and Partner made a Takeout Double (12+ HCP, short ♦). You hold 10 HCP and 4 good Spades (♠QJ85)! A simple 1♠ only shows 0–8 HCP.",
+        light: "amber",
+        lightLabel: "🟠 AMBER LIGHT — 9–11 HCP Jump Over Takeout Dbl!",
+        best: ["2S"],
+        acceptable: [],
+        traps: {
+          "1S": "1♠ could be 0 HCP (forced)! With 10 HCP and 4 Spades (♠QJ85), JUMP to 2♠ (9–11 HCP invitational) so Partner bids game with extras!",
+          "P": "Never pass a Takeout Double with ♦T75 — bid 2♠!",
+          "1NT": "1NT denies a 4-card major and needs a Diamond stopper (you have ♦T75!). Bid 2♠!"
+        },
+        explain: "Jump to 2♠ (🟠 9–11 HCP invitational)! Partner holds 15 HCP + 4 Spades (18 dummy pts) and happily bids 4♠ (+620)!"
+      }
+    ],
+    trailing: ["P", "4S", "P", "P", "P"]
+  },
+  {
+    id: "fresh-08",
+    deck: "fresh",
+    category: "doubles",
+    title: "Fresh Drill #8 — The ONE Time You Pass a Takeout Double (Trump Stack!)",
+    badge: "Takeout & Negative Dbls",
+    dealer: "W",
+    vul: "EW",
+    hands: { W: "AT873.A5.K73.J64", N: "4.KQ84.AQJ6.KT82", E: "62.J963.T94.Q953", S: "KQJ95.T72.852.A7" },
+    par: "1♠X-3 by W (+800 NS)",
+    tableNote: "Contrast with T24826 Board 17: ONLY convert a Takeout Double to Penalty (Pass) when you have 4–5 strong trumps sitting OVER the bidder!",
+    steps: [
+      {
+        prefix: ["1S", "X*", "P"],
+        alerts: { "X*": "Takeout Double: 12+ HCP, short ♠" },
+        partnerClue: "West opened 1♠ and Partner doubled for Takeout (short ♠, 12+ HCP). Look at YOUR Spades: ♠KQJ95 sitting RIGHT OVER West + 10 HCP! You have 4 sure trump tricks!",
+        light: "red",
+        lightLabel: "🔴 PENALTY CONVERSION — Pass with ♠KQJ95!",
+        best: ["P"],
+        acceptable: [],
+        traps: {
+          "1NT": "Why play 1NT (+90) when you hold ♠KQJ95 sitting over West's vulnerable 1♠ opening?! Pass and collect +500 to +800!",
+          "2D": "Never rescue West from 1♠X when you hold ♠KQJ95! Pass for penalty!"
+        },
+        explain: "Pass for Penalty! This is the exact exception to 'never pass a takeout double': 5 strong trumps (♠KQJ95) sitting behind the opener + side Ace = +500/+800!"
+      }
+    ],
+    trailing: ["P"]
+  },
+  {
+    id: "fresh-09",
+    deck: "fresh",
+    category: "nt",
+    title: "Fresh Drill #9 — Rebid 2NT (11–12 HCP), Not 1NT (6–10)!",
+    badge: "NT Ladder & Rebids",
+    dealer: "N",
+    vul: "All",
+    hands: { N: "AQ94.82.A74.KQ63", E: "KT72.JT6.Q93.A85", S: "J5.KQ73.KJT8.J74", W: "863.A954.652.T92" },
+    par: "3NT by S (+600)",
+    tableNote: "Exact T24826 Bd 12 & T24802 Bd 13 pattern: After 1♣ – 1♥ – 1♠, bid 2NT (🟠 11–12 HCP) — never 1NT!",
+    steps: [
+      {
+        prefix: ["1C", "P", "1H", "P", "1S", "P"],
+        partnerClue: "Partner opened 1♣ and rebid 1♠ (12–17 HCP, 4♠ + 4+♣). You hold 11 HCP with Diamonds locked down (♦KJT8) and ♣J74. Combined = 23–28 HCP!",
+        light: "amber",
+        lightLabel: "🟠 AMBER LIGHT — 11–12 HCP Invite (2NT)!",
+        best: ["2NT"],
+        acceptable: [],
+        traps: {
+          "1NT": "1NT is a RED LIGHT (6–10 HCP) — Partner will pass with 13–15 HCP and miss a cold 3NT! With 11 HCP and ♦KJT8 stopped, invite with 2NT!",
+          "2C": "2♣ is a weak preference (6–9 HCP). Show your 11 HCP + Diamond stoppers with 2NT!",
+          "P": "Never pass a 4–2 Spade fit with 11 HCP!"
+        },
+        explain: "Bid 2NT (🟠 11–12 HCP invitational)! Partner has 15 HCP (not enough to jump earlier) and gladly bids 3NT (+600)!"
+      }
+    ],
+    trailing: ["P", "3NT", "P", "P", "P"]
+  },
+  {
+    id: "fresh-10",
+    deck: "fresh",
+    category: "nt",
+    title: "Fresh Drill #10 — Contrast: Rebid 1NT with 8 HCP (6–10 Range!)",
+    badge: "NT Ladder & Rebids",
+    dealer: "N",
+    vul: "None",
+    hands: { N: "KJ84.63.Q95.AK72", E: "QT63.Q85.J64.JT4", S: "75.AJ94.KT82.853", W: "A92.KT72.A73.Q96" },
+    par: "1NT+1 by S (+120)",
+    tableNote: "Contrast with Board 12: With 8 HCP (inside 6–10), 1NT IS the exact textbook 🔴 Red Light rebid!",
+    steps: [
+      {
+        prefix: ["1C", "P", "1H", "P", "1S", "P"],
+        partnerClue: "Same auction (1♣ – 1♥ – 1♠), but now you hold only 8 HCP (6–10 range) with Diamonds stopped (♦KT82). Combined = 20–25 (usually 20–22).",
+        light: "red",
+        lightLabel: "🔴 RED LIGHT — 6–10 HCP (Rebid 1NT!)",
+        best: ["1NT"],
+        acceptable: [],
+        traps: {
+          "2NT": "2NT promises 11–12 HCP! With only 8 HCP, 2NT pushes Partner's 13-HCP hand into a hopeless 3NT! Rebid 1NT.",
+          "P": "Don't pass Partner's 1♠ with only a doubleton (♠75) — correct to 1NT!"
+        },
+        explain: "Rebid 1NT (🔴 6–10 HCP)! Partner has 13 HCP and passes cleanly for +90/+120."
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "fresh-11",
+    deck: "fresh",
+    category: "nt",
+    title: "Fresh Drill #11 — Choose 3NT (9 Tricks) Over 5♦ (11 Tricks)!",
+    badge: "NT Ladder & Rebids",
+    dealer: "S",
+    vul: "EW",
+    hands: { S: "KQ5.AJ4.AT764.Q8", W: "J964.KT62.53.J73", N: "A82.973.KJ982.K5", E: "T73.Q85.Q.AT9642" },
+    par: "3NT+2 by S (+460)",
+    tableNote: "Practice the T24826 Board 6 principle: Even with a 10-card Diamond fit, balanced stoppers belong in 3NT (9 tricks, +430/+460), not 5♦ (11 tricks)!",
+    steps: [
+      {
+        prefix: ["1D", "P", "3D*", "P"],
+        alerts: { "3D*": "Limit Raise: 10–12 pts, 4+ ♦" },
+        partnerClue: "Partner made an invitational 3♦ raise (10–12 pts, 4+ ♦). You have 16 HCP (26–28 combined!) and solid stoppers in EVERY side suit (♠KQ5, ♥AJ4, ♣Q8)!",
+        light: "green",
+        lightLabel: "🟢 GREEN LIGHT — 26+ Combined Balanced → 3NT!",
+        best: ["3NT"],
+        acceptable: [],
+        traps: {
+          "5D": "Why try to take 11 tricks in 5♦ (+400, often -1!) when you have 26+ HCP and every suit stopped for 9 tricks in 3NT (+430/+460)?! Always prefer 3NT over 5-of-a-minor with balanced hands!",
+          "P": "Partner invited with 10–12 pts and you have 16 HCP (26–28 combined) — never pass!"
+        },
+        explain: "Bid 3NT! In Matchpoints especially, 3NT (needing only 9 tricks and scoring +430/+460) crushes 5♦ (needing 11 tricks for +400)!"
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  },
+  {
+    id: "fresh-12",
+    deck: "fresh",
+    category: "nt",
+    title: "Fresh Drill #12 — NT Ladder: 18 Balanced (1♣ → Jump 2NT!)",
+    badge: "NT Ladder & Rebids",
+    dealer: "S",
+    vul: "None",
+    hands: { S: "Q8.AK64.Q87.AK85", W: "KJ72.JT8.KT3.T64", N: "AT63.952.J64.Q73", E: "954.Q73.A952.J92" },
+    par: "3NT by S (+400)",
+    tableNote: "Inspired by T24826 Board 24 (the unplayed 18-HCP balanced hand!): Never open 1NT with 18 HCP — open 1♣ and jump-rebid 2NT!",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 18 HCP balanced (2-4-3-4). SAYC 1NT is strictly 15–17 HCP — how do you start the 18–19 balanced rung of the NT Ladder?",
+        light: "green",
+        lightLabel: "🟢 18–19 Balanced = Open 1-Minor First!",
+        best: ["1C"],
+        acceptable: [],
+        traps: {
+          "1NT": "TOO STRONG FOR 1NT (15–17)! With 18–19 balanced, open your longer minor (1♣) and plan to JUMP to 2NT on your rebid!",
+          "2NT": "2NT opening requires 20–21 HCP! With 18 HCP, open 1♣ first.",
+          "1H": "SAYC requires 5+ cards to open 1♥! Open 1♣ (4 cards)."
+        },
+        explain: "Open 1♣ (longer minor, planning to jump to 2NT over Partner's 1-level response)."
+      },
+      {
+        prefix: ["P", "1S", "P"],
+        partnerClue: "Partner responded 1♠ (6+ HCP, 4+ ♠). You have 18 HCP balanced with all suits stopped (and only ♠Q8). Show 18–19 balanced in one bid!",
+        light: "amber",
+        lightLabel: "🟠 Jump Rebid 2NT = 18–19 Balanced!",
+        best: ["2NT"],
+        acceptable: [],
+        traps: {
+          "1NT": "1NT rebid only shows 12–14 HCP! With 18 HCP, Partner will pass with 7–8 HCP and miss a cold 3NT! Jump to 2NT!",
+          "2H": "2♥ is a Reverse (showing 5+ Clubs and 4 Hearts). With 4-4 and balanced shape, jump to 2NT!"
+        },
+        explain: "Jump to 2NT (shows 18–19 HCP balanced)! Partner holds 7 HCP (25 combined) and bids 3NT!"
+      }
+    ],
+    trailing: ["P", "3NT", "P", "P", "P"]
+  },
+  {
+    id: "fresh-13",
+    deck: "fresh",
+    category: "comp",
+    title: "Fresh Drill #13 — Favorable Vul 5♦ Sacrifice Over 4♥!",
+    badge: "5–5, Sacs & 5-Card Majors",
+    dealer: "W",
+    vul: "EW",
+    hands: { W: "KQ8.AJ84.A6.K752", N: "74.5.KT853.AQT84", E: "AJT5.KQT972.74.9", S: "9632.63.QJ92.J63" },
+    par: "5♦X-2 by NS (-300 vs EW 4♥ = -620)",
+    tableNote: "Exact T24826 Board 16 concept: At Favorable Vul (Non-Vul vs. Vul) with a 9–10 card minor fit and zero defense, take the cheap 5-level sacrifice!",
+    steps: [
+      {
+        prefix: ["1NT", "2NT*", "4H"],
+        alerts: { "2NT*": "Unusual 2NT: 5+ ♦ & 5+ ♣" },
+        partnerClue: "Favorable Vul (NS Non-Vul vs. EW Vul!). Partner's Unusual 2NT* shows 5+ ♦ & 5+ ♣. You have 4 Diamonds (♦QJ92), 3 Clubs, and ZERO defensive tricks against EW's vulnerable 4♥ (-620)!",
+        light: "amber",
+        lightLabel: "🟠 Favorable Vul Sacrifice (9-Card ♦ Fit, 0 Defense!)",
+        best: ["5D"],
+        acceptable: ["5C"],
+        traps: {
+          "P": "You have ZERO defensive tricks — EW's vulnerable 4♥ is cold for -620! At Favorable Vul with a 9-card Diamond fit (♦QJ92) + Club fit, sacrifice in 5♦ (-100 or -300 beats -620 by miles)!"
+        },
+        explain: "Bid 5♦ (your longer minor fit)! Down 2 doubled is only -300 — crushing EW's vulnerable -620 game!"
+      }
+    ],
+    trailing: ["X", "P", "P", "P"]
+  },
+  {
+    id: "fresh-14",
+    deck: "fresh",
+    category: "comp",
+    title: "Fresh Drill #14 — Contrast: Unfavorable Vul (DO NOT Sacrifice!)",
+    badge: "5–5, Sacs & 5-Card Majors",
+    dealer: "W",
+    vul: "NS",
+    hands: { W: "AK74.K6.AT82.Q94", N: "6.84.QJ963.KJT85", E: "QJT952.QJ73.5.72", S: "83.AT952.K74.A63" },
+    par: "4♠-1 by EW (+50 NS) / Never 5♣X (-500)",
+    tableNote: "Contrast with Board 16: At UNFAVORABLE Vulnerability (You Vul vs. EW Non-Vul) holding TWO Aces (♥A, ♣A), NEVER sacrifice at the 5-level!",
+    steps: [
+      {
+        prefix: ["1NT", "2NT*", "4S"],
+        alerts: { "2NT*": "Unusual 2NT: 5+ ♦ & 5+ ♣" },
+        partnerClue: "STOP & CHECK VULNERABILITY! You are VULNERABLE vs. Non-Vul (EW 4♠ only pays -420 — and you hold TWO ACES + ♦K for defense!). Down 2 doubled Vulnerable is -500!",
+        light: "red",
+        lightLabel: "🔴 UNFAVORABLE VUL + 2 Aces — Pass & Defend!",
+        best: ["P"],
+        acceptable: [],
+        traps: {
+          "5C": "WRONG VULNERABILITY! You are Vulnerable vs. Non-Vul! Going down 2 doubled (-500) loses to their non-vul game (-420), and with ♥A, ♣A, ♦K you can actually BEAT 4♠!",
+          "5D": "Unfavorable vulnerability + two defensive Aces = Pass and defend 4♠!"
+        },
+        explain: "Pass! At Unfavorable Vulnerability with two Aces and ♦K, defend 4♠ — you can even beat it (while 5♦X/5♣X vulnerable risks -500)!"
+      }
+    ],
+    trailing: ["P", "P"]
+  },
+  {
+    id: "fresh-15",
+    deck: "fresh",
+    category: "comp",
+    title: "Fresh Drill #15 — 4-4-3-2 Opener (Open Better Minor, Never a 4-Card Major!)",
+    badge: "5–5, Sacs & 5-Card Majors",
+    dealer: "S",
+    vul: "All",
+    hands: { S: "AQ84.KJ72.K94.83", W: "JT6.Q95.JT7.KQ72", N: "K972.A84.Q62.J95", E: "53.T63.A853.AT64" },
+    par: "4♠ by NS (+620)",
+    tableNote: "Reinforces T24826 Board 7: In SAYC, 1♥ and 1♠ strictly promise 5+ cards. With 4-4-3-2 and 13 HCP, open your longer minor (1♦) — you'll still find your 4–4 Spade fit next!",
+    steps: [
+      {
+        prefix: [],
+        partnerClue: "You are Dealer with 13 HCP and 4-4-3-2 shape (4♠, 4♥, 3♦, 2♣). Too weak for 1NT (15–17), and NO 5-card major!",
+        light: "green",
+        lightLabel: "🟢 SAYC Better Minor (13 HCP, 4-4-3-2)",
+        best: ["1D"],
+        acceptable: [],
+        traps: {
+          "1S": "SAYC = 5-CARD MAJORS! You only have 4 Spades! Open your 3-card Diamond suit (1♦) — if Partner has 4 Spades, they'll bid 1♠ and you'll raise!",
+          "1H": "SAYC requires 5+ Hearts to open 1♥! Open 1♦ (longer minor).",
+          "1C": "With 3 Diamonds and only 2 Clubs (4-4-3-2), always open the LONGER minor (1♦)!",
+          "1NT": "1NT is 15–17 HCP — you only have 13 HCP!"
+        },
+        explain: "Open 1♦ (3-card Diamond suit > 2-card Club suit; never open a 4-card major in SAYC)."
+      },
+      {
+        prefix: ["P", "1S", "P"],
+        partnerClue: "Partner responded 1♠ (6+ HCP, 4+ ♠)! You just found an 8-card Spade fit — raise to 2♠ (🔴 12–15 pts)!",
+        light: "red",
+        lightLabel: "🔴 8-Card Major Fit Found (13 HCP → 2♠)!",
+        best: ["2S"],
+        acceptable: [],
+        traps: {
+          "3S": "Jumping to 3♠ shows 16–18 support points! With 13 HCP + 1 doubleton = 14 pts, a simple raise to 2♠ is textbook.",
+          "1NT": "Never rebid 1NT when you have 4-card support for Partner's major! Raise to 2♠!"
+        },
+        explain: "Raise to 2♠ (showing 4-card Spade support and a minimum 12–15 hand)! See how cleanly 1♦ still finds your 4–4 Spade fit!"
+      }
+    ],
+    trailing: ["P", "P", "P"]
+  }
+];
+
+const HCP_MAP = { A: 4, K: 3, Q: 2, J: 1 };
+const SEATS = ["W", "N", "E", "S"];
+const STRAIN_ORDER = ["C", "D", "H", "S", "NT"];
+
+function calcHCP(handStr) {
+  let pts = 0;
+  for (const ch of handStr) if (HCP_MAP[ch]) pts += HCP_MAP[ch];
+  return pts;
+}
+function calcLen(handStr) {
+  return handStr.split(".").reduce((acc, s) => acc + Math.max(0, s.length - 4), 0);
+}
+function calcShape(handStr) {
+  return handStr.split(".").map(s => s.length).join("-");
+}
+function fmtSuitCards(cards, cls) {
+  if (!cards) return `<span class="${cls}" style="opacity:0.45;">—</span>`;
+  return `<span class="${cls}">${cards.split("").join(" ")}</span>`;
+}
+function fmtBidHTML(bid) {
+  if (!bid) return "";
+  const isAlert = bid.endsWith("*");
+  const clean = isAlert ? bid.slice(0, -1) : bid;
+  const star = isAlert ? `<sup style="color:#0b28e2;font-weight:900;">*</sup>` : "";
+  if (clean === "P") return `<span style="color:#16a34a;font-weight:700;">Pass</span>`;
+  if (clean === "X") return `<span style="color:#dc2626;font-weight:800;">Dbl</span>${star}`;
+  if (clean === "XX") return `<span style="color:#0b28e2;font-weight:800;">Rdbl</span>${star}`;
+  const lvl = clean[0];
+  const st = clean.slice(1);
+  if (st === "NT") return `<strong>${lvl}NT</strong>${star}`;
+  const clsMap = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+  return `<span class="${clsMap[st]}">${lvl}${SVGS[st]}</span>${star}`;
+}
+function bidRank(bid) {
+  const clean = bid.replace("*", "");
+  if (clean === "P" || clean === "X" || clean === "XX") return -1;
+  const lvl = parseInt(clean[0], 10);
+  const st = clean.slice(1);
+  return (lvl - 1) * 5 + STRAIN_ORDER.indexOf(st);
+}
+function formatExplainText(text) {
+  return text
+    .replace(/♠/g, SVGS.S)
+    .replace(/♥/g, SVGS.H)
+    .replace(/♦/g, SVGS.D)
+    .replace(/♣/g, SVGS.C);
+}
+
+// State
+let activeList = [...HANDS_DATA];
+let currentIdx = 0;
+let stepIdx = 0;
+let auctionCalls = [];
+let revealed = false;
+let handDone = false;
+let firstAttemptOnStep = true;
+let stats = JSON.parse(localStorage.getItem("t24826_trainer_stats_v1") || '{"correct":0,"total":0,"streak":0}');
+
+function saveStats() {
+  localStorage.setItem("t24826_trainer_stats_v1", JSON.stringify(stats));
+  document.getElementById("statScore").textContent = `${stats.correct} / ${stats.total}`;
+  document.getElementById("statPct").textContent = stats.total ? Math.round((stats.correct / stats.total) * 100) + "%" : "—";
+  document.getElementById("statStreak").textContent = stats.streak;
+}
+
+function buildBiddingGrid() {
+  const grid = document.getElementById("bidGrid");
+  grid.innerHTML = "";
+  for (let lvl = 1; lvl <= 7; lvl++) {
+    for (const st of STRAIN_ORDER) {
+      const bid = `${lvl}${st}`;
+      const btn = document.createElement("button");
+      btn.className = "bid-btn";
+      btn.dataset.bid = bid;
+      btn.innerHTML = fmtBidHTML(bid);
+      btn.addEventListener("click", () => handleBid(bid));
+      grid.appendChild(btn);
+    }
+  }
+  document.querySelectorAll(".bid-actions button").forEach(btn => {
+    btn.addEventListener("click", () => handleBid(btn.dataset.bid));
+  });
+}
+
+function renderHandCard(seat, label, handStr, isVisible, showCounts) {
+  if (!isVisible) {
+    return `<div class="hand-card hidden-hand">
+      <div style="font-weight:700;color:#374151;margin-bottom:4px;">${label}</div>
+      <div>Hidden during auction</div>
+    </div>`;
+  }
+  const [sp, he, di, cl] = handStr.split(".");
+  const h = calcHCP(handStr);
+  const lp = calcLen(handStr);
+  const sh = calcShape(handStr);
+  const isSouth = seat === "S";
+  const countStr = showCounts
+    ? `<span><strong>${h} HCP</strong>${lp ? ` + ${lp} len = <strong>${h + lp}</strong>` : ""}</span><span>${sh}</span>`
+    : `<span style="color:#6b7280;">Count mentally (HCP hidden)</span><span>${sh}</span>`;
+  return `<div class="hand-card ${isSouth ? "south-card" : ""}">
+    <div class="hand-header"><span>${label}</span><span>${showCounts ? h + " HCP" : ""}</span></div>
+    <div class="suit-line">${SVGS.S} ${fmtSuitCards(sp, "suit-s")}</div>
+    <div class="suit-line">${SVGS.H} ${fmtSuitCards(he, "suit-h")}</div>
+    <div class="suit-line">${SVGS.D} ${fmtSuitCards(di, "suit-d")}</div>
+    <div class="suit-line">${SVGS.C} ${fmtSuitCards(cl, "suit-c")}</div>
+    <div class="hcp-meta">${countStr}</div>
+  </div>`;
+}
+
+const ORIG_AUCTIONS = {
+  "t24826-01": { calls: ["2C*", "P", "2S", "P", "3S", "P", "4S", "P", "5C*", "P", "5S", "P", "P", "P"], result: "5♠ -2 by S (-100, 0.00%, 9 tricks on ♦K lead) · Field: 4♠ =/+1 (+420/+450)" },
+  "t24826-17": { calls: ["P", "1S", "2C", "2S", "X*", "P", "P", "P"], result: "2♠X +1 by E (-570, 0.00%, 9 tricks on ♥K lead) · Field: 4♣ -1 (-50)" },
+  "t24826-12": { calls: ["P", "1D", "P", "1H", "P", "1S", "P", "1NT", "P", "P", "P"], result: "1NT = by S (+90, 0.00%, 7 tricks on ♥A lead) · Field: 3NT +1 (+630)" },
+  "t24826-15": { calls: ["1S", "2C", "P", "P", "P"], result: "2♣ = by W (-90, 0.00%, 8 tricks on ♠7 lead) · Field: 4♥X -1/-2 (+100/+300)" },
+  "t24826-16": { calls: ["1NT", "2NT*", "4S", "P", "P", "P"], result: "4♠ = by E (-620, 8.33%, 10 tricks on ♣9 lead) · Field: 5♣X -1 (-100)" },
+  "t24826-06": { calls: ["P", "1D", "P", "3C*", "P", "5D", "P", "P", "P"], result: "5♦ -1 by S (-50, 7.14%, 10 tricks on ♥Q lead) · Field: 3NT +1 (+430)" },
+  "t24826-07": { calls: ["1S", "P", "2C", "P", "3C", "P", "3NT", "P", "P", "P"], result: "3NT -1 by N (-100, 35.71%, 8 tricks on ♥9 lead) · Field: 2NT =/+1 (+120/+150)" },
+  "t24826-20": { calls: ["P", "1C", "P", "1H", "P", "1NT", "P", "2NT", "P", "3NT", "P", "P", "P"], result: "3NT -3 by N (-300, 8.33%, 6 tricks on ♥K lead) · Field: 1NT/2♥ (+90/+110)" },
+  "t24826-05": { calls: ["3S", "P", "4S", "P", "P", "P"], result: "4♠ -2 by N (-200, 35.71%, 8 tricks on ♥T lead) · Top: 3♠ = (+140)" },
+  "t24826-23": { calls: ["2NT", "P", "3H*", "P", "4S", "P", "P", "P"], result: "4♠ +1 by S (+650, 58.33% joint top, 11 tricks on ♣K lead) · DD Par: 6♠ (+1430)" }
+};
+
+let showOrig = false;
+
+function loadHand(index) {
+  currentIdx = (index + activeList.length) % activeList.length;
+  stepIdx = 0;
+  revealed = false;
+  showOrig = false;
+  handDone = false;
+  firstAttemptOnStep = true;
+  const h = activeList[currentIdx];
+  auctionCalls = [...h.steps[0].prefix];
+  hideFeedback();
+  renderAll();
+}
+
+function hideFeedback() {
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+}
+
+function updateBiddingButtons() {
+  let maxRank = -1;
+  let lastContractSeat = null;
+  let lastNonPass = null;
+  const h = activeList[currentIdx];
+  const dlrIdx = SEATS.indexOf(h.dealer);
+  auctionCalls.forEach((b, i) => {
+    const clean = b.replace("*", "");
+    const seat = SEATS[(dlrIdx + i) % 4];
+    const r = bidRank(clean);
+    if (r >= 0) { maxRank = r; lastContractSeat = seat; lastNonPass = clean; }
+    else if (clean === "X" || clean === "XX") { lastNonPass = clean; }
+  });
+  document.querySelectorAll(".bid-grid .bid-btn").forEach(btn => {
+    btn.disabled = handDone || bidRank(btn.dataset.bid) <= maxRank;
+  });
+  const canDbl = !handDone && maxRank >= 0 && lastNonPass !== "X" && lastNonPass !== "XX" && (lastContractSeat === "E" || lastContractSeat === "W");
+  const canRdbl = !handDone && lastNonPass === "X" && (lastContractSeat === "N" || lastContractSeat === "S");
+  document.querySelector('.bid-actions [data-bid="P"]').disabled = handDone;
+  document.querySelector('.bid-actions [data-bid="X"]').disabled = !canDbl;
+  document.querySelector('.bid-actions [data-bid="XX"]').disabled = !canRdbl;
+}
+
+function renderAll() {
+  const h = activeList[currentIdx];
+  const showHcp = document.getElementById("chkHcp").checked;
+  const showCoach = document.getElementById("chkCoach").checked;
+
+  document.getElementById("handCounter").textContent = `Hand ${currentIdx + 1} / ${activeList.length}`;
+  const badgeEl = document.getElementById("handBadge");
+  badgeEl.textContent = h.badge;
+  badgeEl.className = "badge " + (h.deck === "t24826" ? "badge-replay" : "badge-fresh");
+  document.getElementById("handTitle").textContent = h.title;
+  document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
+  const origData = ORIG_AUCTIONS[h.id];
+  const btnOrig = document.getElementById("btnOrig");
+  if (origData) {
+    btnOrig.style.display = "inline-block";
+    btnOrig.textContent = showOrig ? "Hide My Original Auction" : "Show My Original Auction";
+  } else {
+    btnOrig.style.display = "none";
+  }
+
+  // Skill Rule 1 Table Orientation: N Top, S Bottom, E Left, W Right
+  document.getElementById("seatN").innerHTML = renderHandCard("N", "NORTH (Partner)", h.hands.N, revealed, true);
+  document.getElementById("seatS").innerHTML = renderHandCard("S", "SOUTH (You)", h.hands.S, true, showHcp);
+  document.getElementById("seatE").innerHTML = renderHandCard("E", "EAST", h.hands.E, revealed, true);
+  document.getElementById("seatW").innerHTML = renderHandCard("W", "WEST", h.hands.W, revealed, true);
+
+  const vulClass = h.vul === "None" ? "vul-none" : "vul-red";
+  document.getElementById("centerCell").innerHTML = `<div class="center-compass">
+    <div>Dealer: ${h.dealer}</div>
+    <div class="vul-tag ${vulClass}">Vul: ${h.vul}</div>
+    <div style="margin-top:6px;font-size:0.72rem;color:#6b7280;font-weight:600;">N↑ · E← · W→ · S↓</div>
+  </div>`;
+
+  // Auction table
+  const dlrIdx = SEATS.indexOf(h.dealer);
+  const cells = [];
+  for (let i = 0; i < dlrIdx; i++) cells.push("—");
+  auctionCalls.forEach(c => cells.push(fmtBidHTML(c)));
+  if (!handDone) cells.push("__TURN__");
+  while (cells.length % 4 !== 0) cells.push("");
+
+  let tbl = `<thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="seat-you">South (You)</th></tr></thead><tbody>`;
+  for (let r = 0; r < cells.length; r += 4) {
+    tbl += "<tr>";
+    for (let c = 0; c < 4; c++) {
+      if (cells[r + c] === "__TURN__") tbl += `<td class="your-turn">?</td>`;
+      else tbl += `<td>${cells[r + c]}</td>`;
+    }
+    tbl += "</tr>";
+  }
+  tbl += "</tbody>";
+  document.getElementById("auctionTable").innerHTML = tbl;
+
+  // Alerts collected up to current step
+  const alerts = {};
+  for (let s = 0; s <= Math.min(stepIdx, h.steps.length - 1); s++) {
+    if (h.steps[s].alerts) Object.assign(alerts, h.steps[s].alerts);
+  }
+  const alertEntries = Object.entries(alerts);
+  document.getElementById("alertArea").innerHTML = alertEntries.length
+    ? `<div class="alert-box"><strong>Alerts:</strong> ${alertEntries.map(([k, v]) => `${fmtBidHTML(k)} = ${formatExplainText(v)}`).join(" &nbsp;|&nbsp; ")}</div>`
+    : "";
+
+  const origArea = document.getElementById("origArea");
+  if (origData && showOrig) {
+    const oCells = [];
+    for (let i = 0; i < dlrIdx; i++) oCells.push("—");
+    origData.calls.forEach(c => oCells.push(fmtBidHTML(c)));
+    while (oCells.length % 4 !== 0) oCells.push("");
+    let otbl = `<table class="auction-table"><thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="seat-you">South (You)</th></tr></thead><tbody>`;
+    for (let r = 0; r < oCells.length; r += 4) {
+      otbl += "<tr>";
+      for (let c = 0; c < 4; c++) {
+        otbl += `<td class="${c === 3 && oCells[r + c] && oCells[r + c] !== "—" ? "orig-you" : ""}">${oCells[r + c]}</td>`;
+      }
+      otbl += "</tr>";
+    }
+    otbl += "</tbody></table>";
+    origArea.innerHTML = `<div class="orig-box">
+      <div class="orig-box-title"><span>📋 Your Original T24826 Auction</span></div>
+      ${otbl}
+      <div class="orig-meta"><strong>Result:</strong> ${formatExplainText(origData.result)}</div>
+    </div>`;
+  } else {
+    origArea.innerHTML = "";
+  }
+
+  document.getElementById("parBanner").innerHTML = (handDone || revealed)
+    ? `Par: <strong>${formatExplainText(h.par)}</strong>`
+    : "";
+
+  // Coach Bar
+  const coachEl = document.getElementById("coachBar");
+  if (handDone) {
+    const nsHcp = calcHCP(h.hands.N) + calcHCP(h.hands.S);
+    coachEl.className = "coach-bar light-green";
+    coachEl.innerHTML = `<div class="coach-light-title">✅ Auction Complete — Combined NS HCP: ${nsHcp}</div>
+      <div>${formatExplainText(h.tableNote)}</div>`;
+    document.getElementById("stepIndicator").textContent = "Completed";
+  } else {
+    const step = h.steps[stepIdx];
+    document.getElementById("stepIndicator").textContent = `Decision ${stepIdx + 1} of ${h.steps.length}`;
+    if (showCoach) {
+      coachEl.className = `coach-bar light-${step.light}`;
+      coachEl.innerHTML = `<div class="coach-light-title">${formatExplainText(step.lightLabel)}</div>
+        <div>${formatExplainText(step.partnerClue)}</div>`;
+    } else {
+      coachEl.className = "coach-bar";
+      coachEl.innerHTML = `<div class="coach-light-title">Exam Mode (Coach Assist OFF)</div>
+        <div>Add Partner's announced HCP + your hand, check Vulnerability &amp; Traffic Light (🔴/🟠/🟢), and pick your SAYC bid below.</div>`;
+    }
+  }
+
+  updateBiddingButtons();
+}
+
+function getSafeTrailing(h, bid) {
+  if (!h.trailing || !h.trailing.length) return [];
+  const r = bidRank(bid);
+  if (r >= 0 && h.trailing.some(t => bidRank(t) >= 0 && bidRank(t) <= r)) {
+    return ["P", "P", "P"];
+  }
+  return h.trailing;
+}
+
+function handleBid(bid) {
+  if (handDone) return;
+  const h = activeList[currentIdx];
+  const step = h.steps[stepIdx];
+  const isBest = step.best.includes(bid);
+  const isAlt = step.acceptable && step.acceptable.includes(bid);
+  const fb = document.getElementById("feedbackBox");
+
+  if (firstAttemptOnStep) {
+    stats.total++;
+    if (isBest || isAlt) { stats.correct++; stats.streak++; }
+    else { stats.streak = 0; }
+    saveStats();
+    firstAttemptOnStep = false;
+  }
+
+  if (isBest || isAlt) {
+    auctionCalls.push(bid);
+    const hasMore = stepIdx + 1 < h.steps.length;
+    if (hasMore) {
+      stepIdx++;
+      firstAttemptOnStep = true;
+      auctionCalls.push(...h.steps[stepIdx].prefix);
+      fb.className = `feedback show ${isBest ? "ok" : "alt"}`;
+      fb.innerHTML = `<h3>${isBest ? "✅ Textbook!" : "🟡 Playable Alternative"} (${fmtBidHTML(bid)})</h3>
+        <div>${formatExplainText(step.explain)}</div>
+        <div style="margin-top:6px;font-weight:700;">Auction continues — make your next call!</div>`;
+    } else {
+      handDone = true;
+      revealed = true;
+      showOrig = true;
+      auctionCalls.push(...getSafeTrailing(h, bid));
+      fb.className = `feedback show ${isBest ? "ok" : "alt"}`;
+      fb.innerHTML = `<h3>${isBest ? "✅ Textbook!" : "🟡 Playable Alternative"} (${fmtBidHTML(bid)})</h3>
+        <div>${formatExplainText(step.explain)}</div>
+        <div class="feedback-actions">
+          <button class="btn primary" onclick="loadHand(currentIdx + 1)">Next Hand →</button>
+          <button class="btn" onclick="loadHand(currentIdx)">Replay This Hand</button>
+        </div>`;
+    }
+    renderAll();
+  } else {
+    const trapMsg = (step.traps && step.traps[bid])
+      ? step.traps[bid]
+      : `Not the recommended SAYC call here. Pause 3 seconds: check Partner's announced HCP range + Vulnerability + the Traffic Light, and try again!`;
+    fb.className = "feedback show err";
+    fb.innerHTML = `<h3>❌ Rethink ${fmtBidHTML(bid)}</h3>
+      <div>${formatExplainText(trapMsg)}</div>
+      <div class="feedback-actions">
+        <button class="btn" onclick="hideFeedback()">Try Again</button>
+        <button class="btn primary" onclick="showOptimalAndAdvance()">Show Recommended Bid (${fmtBidHTML(step.best[0])})</button>
+      </div>`;
+  }
+}
+
+window.showOptimalAndAdvance = function() {
+  const h = activeList[currentIdx];
+  const step = h.steps[stepIdx];
+  const bestBid = step.best[0];
+  auctionCalls.push(bestBid);
+  const fb = document.getElementById("feedbackBox");
+  if (stepIdx + 1 < h.steps.length) {
+    stepIdx++;
+    firstAttemptOnStep = true;
+    auctionCalls.push(...h.steps[stepIdx].prefix);
+    fb.className = "feedback show alt";
+    fb.innerHTML = `<h3>💡 Recommended Bid: ${fmtBidHTML(bestBid)}</h3>
+      <div>${formatExplainText(step.explain)}</div>
+      <div style="margin-top:6px;font-weight:700;">Now try the next round of the auction!</div>`;
+  } else {
+    handDone = true;
+    revealed = true;
+    showOrig = true;
+    auctionCalls.push(...getSafeTrailing(h, bestBid));
+    fb.className = "feedback show alt";
+    fb.innerHTML = `<h3>💡 Recommended Bid: ${fmtBidHTML(bestBid)}</h3>
+      <div>${formatExplainText(step.explain)}</div>
+      <div class="feedback-actions">
+        <button class="btn primary" onclick="loadHand(currentIdx + 1)">Next Hand →</button>
+        <button class="btn" onclick="loadHand(currentIdx)">Retry From Start</button>
+      </div>`;
+  }
+  renderAll();
+};
+
+// Filters & Controls
+document.querySelectorAll("#filterGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filterGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    if (f === "all") activeList = [...HANDS_DATA];
+    else if (f === "t24826" || f === "fresh") activeList = HANDS_DATA.filter(h => h.deck === f);
+    else activeList = HANDS_DATA.filter(h => h.category === f);
+    loadHand(0);
+  });
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => loadHand(currentIdx - 1));
+document.getElementById("btnNext").addEventListener("click", () => loadHand(currentIdx + 1));
+document.getElementById("btnReveal").addEventListener("click", () => { revealed = !revealed; renderAll(); });
+document.getElementById("btnOrig").addEventListener("click", () => {
+  showOrig = !showOrig;
+  renderAll();
+});
+document.getElementById("chkCoach").addEventListener("change", renderAll);
+document.getElementById("chkHcp").addEventListener("change", renderAll);
+document.getElementById("btnShuffle").addEventListener("click", () => {
+  for (let i = activeList.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+  }
+  loadHand(0);
+});
+document.getElementById("btnResetStats").addEventListener("click", () => {
+  stats = { correct: 0, total: 0, streak: 0 };
+  saveStats();
+});
+
+buildBiddingGrid();
+saveStats();
+loadHand(0);
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

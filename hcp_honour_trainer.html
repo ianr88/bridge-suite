@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge HCP &amp; Honour Combinations Trainer (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #ffffff;
+    color: #111827;
+    margin: 0;
+    padding: 16px 20px 36px;
+    line-height: 1.42;
+  }
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #000000; font-weight: 700; }
+  .suit-h { color: #dc2626; font-weight: 700; }
+  .suit-d { color: #0b28e2; font-weight: 700; }
+  .suit-c { color: #16a34a; font-weight: 700; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.42rem; display: flex; align-items: center; gap: 6px; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .stat-pill {
+    border: 1px solid #d1d5db; border-radius: 999px; padding: 4px 11px; background: #f9fafb; font-weight: 600;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #d1d5db; background: #ffffff; color: #111827; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
+  button.btn.active { background: #111827; color: #ffffff; border-color: #111827; }
+  button.btn.primary { background: #0b28e2; color: #ffffff; border-color: #0b28e2; }
+  button.btn.primary:hover:not(:disabled) { background: #0920b8; }
+  button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff;
+    user-select: none;
+  }
+  select.mode-select {
+    border: 1px solid #9ca3af; border-radius: 6px; padding: 5px 8px; font-size: 0.84rem;
+    font-weight: 600; background: #ffffff; color: #111827; cursor: pointer;
+  }
+
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid #d1d5db; background: #f3f4f6; color: #1f2937;
+  }
+  .badge-mode { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .badge-timer { background: #f9fafb; border-color: #9ca3af; font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .badge-deck { background: #f0fdf4; border-color: #16a34a; color: #166534; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card-panel {
+    border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .section-label {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #4b5563; margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Hand / Suit Display Area */
+  .display-stage {
+    border: 1.5px solid #111827; border-radius: 8px; padding: 16px 14px; background: #ffffff;
+    min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  }
+  .suit-row-text {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 1.35rem; font-weight: 700; letter-spacing: 0.08em;
+    padding: 6px 10px; border-radius: 6px; background: #f9fafb; border: 1px solid #e5e7eb;
+  }
+  .suit-row-text.single-big {
+    font-size: 2.1rem; justify-content: center; padding: 24px 14px; letter-spacing: 0.12em;
+  }
+  .suit-row-text .spot-card { font-weight: 500; opacity: 0.78; }
+  .suit-row-text .honour-card { font-weight: 800; }
+  .suit-row-text .void-dash { color: #9ca3af; font-weight: 500; }
+
+  /* Playing Card Tiles */
+  .tiles-suit-group {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 5px 8px; border-radius: 6px; background: #f9fafb; border: 1px solid #e5e7eb;
+  }
+  .tiles-suit-group.single-big {
+    justify-content: center; padding: 18px 10px; gap: 9px; background: #ffffff; border: none;
+  }
+  .suit-prefix {
+    width: 26px; display: inline-flex; justify-content: center; align-items: center; font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .card-tile {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between;
+    width: 42px; height: 58px; padding: 4px 3px;
+    border: 1.5px solid #9ca3af; border-radius: 6px; background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    font-family: "JetBrains Mono", "Segoe UI", sans-serif; font-weight: 800;
+    user-select: none;
+  }
+  .tiles-suit-group.single-big .card-tile {
+    width: 58px; height: 82px; padding: 6px 5px; border-radius: 8px;
+  }
+  .card-tile.honour-tile { border-color: #111827; border-width: 1.8px; }
+  .card-tile.spot-tile { border-color: #d1d5db; background: #fcfcfd; }
+  .card-tile .c-rank { font-size: 1.05rem; line-height: 1; align-self: flex-start; padding-left: 2px; }
+  .tiles-suit-group.single-big .card-tile .c-rank { font-size: 1.38rem; }
+  .card-tile .c-suit { font-size: 1.25rem; line-height: 1; }
+  .tiles-suit-group.single-big .card-tile .c-suit { font-size: 1.85rem; }
+  .void-pill {
+    font-size: 0.85rem; color: #9ca3af; font-style: italic; font-weight: 600; padding: 4px 8px;
+  }
+
+  /* Suit-by-suit breakdown strip */
+  .breakdown-box {
+    margin-top: 12px; border: 1px solid #d1d5db; border-radius: 7px; padding: 10px 12px;
+    background: #f9fafb; font-size: 0.87rem; display: none;
+  }
+  .breakdown-box.show { display: block; }
+  .breakdown-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }
+  .b-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border: 1px solid #d1d5db; border-radius: 6px; background: #ffffff; font-weight: 700; font-size: 0.84rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .sayc-hint {
+    margin-top: 8px; padding-top: 7px; border-top: 1px dashed #d1d5db;
+    font-size: 0.83rem; color: #1e3a8a; font-weight: 600;
+  }
+
+  /* Answer Panel */
+  .prompt-bar {
+    border: 1px solid #d1d5db; border-left: 5px solid #0b28e2; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 11px; background: #eff6ff; font-size: 0.88rem; color: #1e3a8a;
+  }
+  .prompt-bar strong { color: #111827; }
+
+  .input-row {
+    display: flex; gap: 6px; align-items: stretch; margin-bottom: 10px;
+  }
+  .num-input {
+    flex: 1; border: 2px solid #111827; border-radius: 7px; padding: 8px 12px;
+    font-size: 1.35rem; font-weight: 800; font-family: "JetBrains Mono", ui-monospace, monospace;
+    text-align: center; color: #111827; background: #ffffff; outline: none;
+  }
+  .num-input:focus { border-color: #0b28e2; box-shadow: 0 0 0 2px rgba(11,40,226,0.12); }
+
+  .keypad-box { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; background: #f9fafb; }
+  .keypad-grid { display: grid; gap: 6px; }
+  .keypad-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .keypad-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
+  .keypad-grid.cols-7 { grid-template-columns: repeat(7, 1fr); }
+  .key-btn {
+    border: 1px solid #d1d5db; background: #ffffff; color: #111827; border-radius: 6px;
+    padding: 9px 4px; font-size: 1rem; font-weight: 800; cursor: pointer;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    transition: transform 0.06s, background 0.1s, border-color 0.1s;
+  }
+  .key-btn:hover:not(:disabled) { background: #eff6ff; border-color: #0b28e2; transform: translateY(-1px); }
+  .key-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .key-btn.key-correct { background: #16a34a !important; color: #ffffff !important; border-color: #15803d !important; opacity: 1 !important; }
+  .key-btn.key-wrong { background: #dc2626 !important; color: #ffffff !important; border-color: #b91c1c !important; opacity: 1 !important; }
+
+  .feedback { margin-top: 11px; border-radius: 7px; padding: 11px 13px; font-size: 0.89rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #f0fdf4; border: 1.5px solid #16a34a; color: #14532d; }
+  .feedback.err { background: #fef2f2; border: 1.5px solid #dc2626; color: #7f1d1d; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.98rem; }
+  .feedback-actions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* 16-Combo Mastery Matrix */
+  .matrix-panel {
+    margin-top: 14px; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .matrix-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 7px; margin-top: 8px;
+  }
+  .combo-tile {
+    border: 1.5px solid #d1d5db; border-radius: 7px; padding: 7px 9px; background: #f9fafb;
+    cursor: pointer; transition: all 0.12s; text-align: left;
+  }
+  .combo-tile:hover { border-color: #0b28e2; background: #eff6ff; }
+  .combo-tile.st-mastered { border-color: #16a34a; background: #f0fdf4; }
+  .combo-tile.st-slow { border-color: #d97706; background: #fffbeb; }
+  .combo-tile.st-weak { border-color: #dc2626; background: #fef2f2; }
+  .combo-tile.st-current { box-shadow: 0 0 0 2px #0b28e2; }
+  .combo-top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 4px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .combo-cards { font-size: 0.98rem; font-weight: 800; color: #111827; }
+  .combo-pts { font-size: 0.8rem; font-weight: 800; color: #0b28e2; }
+  .combo-meta { font-size: 0.72rem; color: #4b5563; margin-top: 3px; display: flex; justify-content: space-between; }
+
+  .cheat-sheet {
+    margin-top: 14px; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px;
+    background: #ffffff; font-size: 0.82rem; page-break-inside: avoid;
+  }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; margin-top: 5px; }
+  .cheat-item { border-left: 3px solid #111827; padding-left: 8px; }
+  .kbd {
+    display: inline-block; padding: 1px 5px; font-size: 0.76rem; font-weight: 700;
+    border: 1px solid #9ca3af; border-radius: 4px; background: #f3f4f6;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hub-back-bar { margin-bottom: 10px; display: flex; align-items: center; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    h1 { font-size: 1.2rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+    table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
+  }
+  @media print { .hub-back, .hub-back-bar { display: none !important; } }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Bridge HCP &amp; Honour Combinations Trainer
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Accuracy: <strong id="statScore">0 / 0</strong> (<span id="statPct">—</span>)</span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <span class="stat-pill">Avg Time: <strong id="statAvg">—</strong></span>
+      <span class="stat-pill">16 Combos: <strong id="statMastered">0 / 16</strong></span>
+      <button class="btn" id="btnResetStats">Reset</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group" id="modeGroup">
+      <button class="btn active" data-mode="single">⚡ All 16 Combos</button>
+      <button class="btn" data-mode="two">🎯 Two-Suit Sum</button>
+      <button class="btn" data-mode="full">🃏 Full Hand (HCP)</button>
+      <button class="btn" data-mode="bergen">➕ Hand + Length (Bergen)</button>
+    </div>
+    <div class="group">
+      <select id="selView" class="mode-select" title="Card display style">
+        <option value="tiles">Card Tiles (4-Colour)</option>
+        <option value="text">StepBridge Text Lines</option>
+      </select>
+      <label class="toggle" id="lblSpots" title="Pad single/two-suit honours with realistic spot cards (T-2)">
+        <input type="checkbox" id="chkSpots" checked> Spot Cards
+      </label>
+      <label class="toggle" title="Automatically deal next question after a correct answer">
+        <input type="checkbox" id="chkAutoNext" checked> Auto-Next
+      </label>
+      <label class="toggle" title="Show live per-question stopwatch">
+        <input type="checkbox" id="chkTimer" checked> Timer
+      </label>
+    </div>
+  </div>
+
+  <div class="hand-banner">
+    <div class="hand-title">
+      <span id="qCounter">Question #1</span>
+      <span id="modeBadge" class="badge badge-mode">All 16 Honour Combos</span>
+      <span id="deckBadge" class="badge badge-deck">Deck: 1 / 16</span>
+      <span id="timerBadge" class="badge badge-timer">0.0s</span>
+    </div>
+    <div class="group">
+      <button class="btn" id="btnDrillWeak" title="Queue only combos you missed or answered slowly (&gt;2.5s)">🔥 Drill Weak Combos</button>
+      <button class="btn" id="btnNewDeck" title="Start a fresh shuffled pass through all 16 combinations">🔀 Shuffle Fresh 16</button>
+      <button class="btn primary" id="btnNext">Next →</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card-panel">
+      <div class="section-label">
+        <span id="stageLabel">Single Suit — Spot the Honour Combination</span>
+        <span id="stageSub" style="text-transform:none; color:#6b7280;"></span>
+      </div>
+
+      <div id="displayStage" class="display-stage"></div>
+
+      <div id="breakdownBox" class="breakdown-box">
+        <div class="section-label" style="margin-bottom:2px;">
+          <span>Breakdown</span>
+          <span id="breakdownTotal" style="text-transform:none; color:#111827;"></span>
+        </div>
+        <div id="breakdownChips" class="breakdown-chips"></div>
+        <div id="saycHint" class="sayc-hint" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <div class="section-label">
+        <span>Your Answer</span>
+        <span style="text-transform:none; color:#6b7280; font-weight:600;">Click number or type + <span class="kbd">Enter</span></span>
+      </div>
+
+      <div id="promptBar" class="prompt-bar"></div>
+
+      <div class="input-row">
+        <input type="text" inputmode="numeric" id="numInput" class="num-input" placeholder="?" autocomplete="off">
+        <button class="btn primary" id="btnSubmit" style="padding: 0 18px; font-size:0.95rem;">Check</button>
+      </div>
+
+      <div class="keypad-box">
+        <div id="keypadGrid" class="keypad-grid cols-4"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="matrix-panel">
+    <div class="section-label" style="margin-bottom:2px;">
+      <span>All 16 Single-Suit Honour Combinations — Mastery Tracker</span>
+      <div class="group">
+        <label class="toggle" style="font-size:0.76rem; padding:2px 7px;">
+          <input type="checkbox" id="chkHideValues" checked> Hide HCP Values While Testing
+        </label>
+      </div>
+    </div>
+    <div style="font-size:0.79rem; color:#4b5563;">
+      Click any combination tile to practice it immediately. Green = mastered (&le;2.5s avg, 100% last), Amber = correct but slow (&gt;2.5s), Red = missed recently.
+    </div>
+    <div id="matrixGrid" class="matrix-grid"></div>
+  </div>
+
+  <div class="cheat-sheet">
+    <div class="section-label" style="margin-bottom:4px;"><span>Speed-Counting Shortcuts &amp; Reference</span></div>
+    <div class="cheat-grid">
+      <div class="cheat-item"><strong>1. Milton Work HCP:</strong> <code>A = 4</code> · <code>K = 3</code> · <code>Q = 2</code> · <code>J = 1</code>. Every full suit has <strong>10 HCP</strong> (40 in the deck).</div>
+      <div class="cheat-item"><strong>2. Rule of 10 (3-Honour Suits):</strong> Subtract the <em>missing</em> honour from 10! Missing <code>J</code>→<strong>9 (AKQ)</strong> · <code>Q</code>→<strong>8 (AKJ)</strong> · <code>K</code>→<strong>7 (AQJ)</strong> · <code>A</code>→<strong>6 (KQJ)</strong>.</div>
+      <div class="cheat-item"><strong>3. Pair Anchor Patterns:</strong> <code>AK=7</code> · <code>AQ=6</code> · <code>KQ=5</code> &amp; <code>AJ=5</code> (half a suit) · <code>KJ=4</code> (= an Ace) · <code>QJ=3</code> (= a King).</div>
+      <div class="cheat-item"><strong>4. Bergen Starting Points:</strong> <code>HCP + Length</code> (<code>+1</code> for every card over 4 in any 5+ card suit). Never add shortness before finding an 8+ trump fit!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUITS = ["S", "H", "D", "C"];
+const SUIT_CLASS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SUIT_NAME = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+const RANKS = ["A", "K", "Q", "J", "T", "9", "8", "7", "6", "5", "4", "3", "2"];
+const SPOTS = ["T", "9", "8", "7", "6", "5", "4", "3", "2"];
+const HCP_MAP = { A: 4, K: 3, Q: 2, J: 1 };
+
+// All 16 exact single-suit honour combinations sorted by HCP
+const ALL_16_COMBOS = [
+  { key: "",     label: "No Honours", display: "—",    hcp: 0,  tip: "Spot cards only = 0 HCP" },
+  { key: "J",    label: "J",          display: "J",    hcp: 1,  tip: "J = 1" },
+  { key: "Q",    label: "Q",          display: "Q",    hcp: 2,  tip: "Q = 2" },
+  { key: "K",    label: "K",          display: "K",    hcp: 3,  tip: "K = 3" },
+  { key: "QJ",   label: "QJ",         display: "QJ",   hcp: 3,  tip: "Q(2) + J(1) = 3 (same as a K!)" },
+  { key: "A",    label: "A",          display: "A",    hcp: 4,  tip: "A = 4" },
+  { key: "KJ",   label: "KJ",         display: "KJ",   hcp: 4,  tip: "K(3) + J(1) = 4 (same as an A!)" },
+  { key: "AJ",   label: "AJ",         display: "AJ",   hcp: 5,  tip: "A(4) + J(1) = 5 (half a suit)" },
+  { key: "KQ",   label: "KQ",         display: "KQ",   hcp: 5,  tip: "K(3) + Q(2) = 5 (half a suit)" },
+  { key: "AQ",   label: "AQ",         display: "AQ",   hcp: 6,  tip: "A(4) + Q(2) = 6" },
+  { key: "KQJ",  label: "KQJ",        display: "KQJ",  hcp: 6,  tip: "Rule of 10: 10 − A(4) = 6" },
+  { key: "AK",   label: "AK",         display: "AK",   hcp: 7,  tip: "A(4) + K(3) = 7" },
+  { key: "AQJ",  label: "AQJ",        display: "AQJ",  hcp: 7,  tip: "Rule of 10: 10 − K(3) = 7" },
+  { key: "AKJ",  label: "AKJ",        display: "AKJ",  hcp: 8,  tip: "Rule of 10: 10 − Q(2) = 8" },
+  { key: "AKQ",  label: "AKQ",        display: "AKQ",  hcp: 9,  tip: "Rule of 10: 10 − J(1) = 9" },
+  { key: "AKQJ", label: "AKQJ",       display: "AKQJ", hcp: 10, tip: "All 4 honours = 10 HCP!" }
+];
+const COMBO_BY_KEY = Object.fromEntries(ALL_16_COMBOS.map(c => [c.key, c]));
+
+const STORAGE_KEY = "bridge_hcp_honour_trainer_v1";
+const SLOW_MS = 2500;
+
+let state = {
+  mode: "single",       // single | two | full | bergen
+  view: "tiles",        // tiles | text
+  spots: true,
+  autoNext: true,
+  showTimer: true,
+  hideValues: true,
+
+  qNum: 0,
+  deck: [],             // queue of combo keys for single mode
+  deckTotal: 16,
+  deckDone: 0,
+  weakDrill: false,
+
+  current: null,        // { mode, suits: [{suit, cards, honours, hcp}], hcp, lenPts, answer, comboKeys }
+  answered: false,
+  startTime: 0,
+  timerHandle: null,
+  autoNextHandle: null,
+
+  stats: {
+    correct: 0,
+    total: 0,
+    streak: 0,
+    bestStreak: 0,
+    totalMs: 0,
+    comboStats: {}      // key -> { attempts, correct, lastOk, totalMs }
+  }
+};
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state.stats = Object.assign(state.stats, parsed);
+      }
+    }
+  } catch (_) {}
+}
+function saveStats() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
+  } catch (_) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function honoursOf(cards) {
+  return cards.filter(r => HCP_MAP[r]).join("");
+}
+function hcpOf(cards) {
+  return cards.reduce((sum, r) => sum + (HCP_MAP[r] || 0), 0);
+}
+function formatRank(r) { return r === "T" ? "10" : r; }
+
+function randomSpots(count) {
+  return shuffle(SPOTS).slice(0, count).sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b));
+}
+
+function buildSingleSuit(comboKey, suitOverride = null) {
+  const suit = suitOverride || SUITS[Math.floor(Math.random() * 4)];
+  const hCards = comboKey.split("");
+  let sCards = [];
+  if (state.spots) {
+    // Realistic suit length: 2–6 cards total (at least 2 spots if empty so it's clearly a suit)
+    const minSpots = hCards.length === 0 ? 3 : (Math.random() < 0.15 ? 0 : 1);
+    const maxSpots = Math.max(minSpots, 5 - hCards.length + 1);
+    const nSpots = minSpots + Math.floor(Math.random() * (maxSpots - minSpots + 1));
+    sCards = randomSpots(nSpots);
+  }
+  const cards = hCards.concat(sCards);
+  return { suit, cards, honours: comboKey, hcp: COMBO_BY_KEY[comboKey].hcp };
+}
+
+function dealFull13Hand() {
+  const deck = [];
+  for (const s of SUITS) {
+    for (const r of RANKS) deck.push({ s, r });
+  }
+  const hand = shuffle(deck).slice(0, 13);
+  const bySuit = { S: [], H: [], D: [], C: [] };
+  for (const c of hand) bySuit[c.s].push(c.r);
+  return SUITS.map(s => {
+    const cards = bySuit[s].sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b));
+    return { suit: s, cards, honours: honoursOf(cards), hcp: hcpOf(cards) };
+  });
+}
+
+function initFreshDeck(keys = null, isWeak = false) {
+  const list = keys && keys.length ? shuffle(keys) : shuffle(ALL_16_COMBOS.map(c => c.key));
+  state.deck = list;
+  state.deckTotal = list.length;
+  state.deckDone = 0;
+  state.weakDrill = isWeak;
+}
+
+function nextQuestion(forcedComboKey = null) {
+  clearTimeout(state.autoNextHandle);
+  state.answered = false;
+  state.qNum++;
+
+  let suitsData = [];
+  let comboKeys = [];
+  let hcp = 0;
+  let lenPts = 0;
+  let answer = 0;
+
+  if (state.mode === "single") {
+    let key = forcedComboKey;
+    if (key === null) {
+      if (state.deck.length === 0) initFreshDeck(null, false);
+      key = state.deck.shift();
+      state.deckDone = state.deckTotal - state.deck.length;
+    }
+    const s = buildSingleSuit(key);
+    suitsData = [s];
+    comboKeys = [key];
+    hcp = s.hcp;
+    answer = hcp;
+  } else if (state.mode === "two") {
+    const pairSuits = shuffle(SUITS).slice(0, 2);
+    // Keep zero-honour suits occasional (~15%) so two-suit drills stay rich
+    const pickCombo = () => {
+      if (Math.random() < 0.12) return "";
+      const nonZero = ALL_16_COMBOS.slice(1);
+      return nonZero[Math.floor(Math.random() * nonZero.length)].key;
+    };
+    const s1 = buildSingleSuit(pickCombo(), pairSuits[0]);
+    const s2 = buildSingleSuit(pickCombo(), pairSuits[1]);
+    suitsData = [s1, s2];
+    comboKeys = [s1.honours, s2.honours];
+    hcp = s1.hcp + s2.hcp;
+    answer = hcp;
+  } else {
+    suitsData = dealFull13Hand();
+    comboKeys = suitsData.map(s => s.honours);
+    hcp = suitsData.reduce((acc, s) => acc + s.hcp, 0);
+    lenPts = suitsData.reduce((acc, s) => acc + Math.max(0, s.cards.length - 4), 0);
+    answer = state.mode === "bergen" ? hcp + lenPts : hcp;
+  }
+
+  state.current = { mode: state.mode, suits: suitsData, hcp, lenPts, answer, comboKeys };
+
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerHandle);
+  state.startTime = performance.now();
+  const badge = document.getElementById("timerBadge");
+  badge.style.display = state.showTimer ? "inline-block" : "none";
+  badge.textContent = "0.0s";
+  state.timerHandle = setInterval(() => {
+    if (state.answered) return;
+    const sec = (performance.now() - state.startTime) / 1000;
+    badge.textContent = sec.toFixed(1) + "s";
+  }, 100);
+}
+
+function stopTimer() {
+  clearInterval(state.timerHandle);
+  const ms = Math.max(100, performance.now() - state.startTime);
+  document.getElementById("timerBadge").textContent = (ms / 1000).toFixed(1) + "s";
+  return ms;
+}
+
+function renderSuitTiles(suitObj, isBig) {
+  const cls = SUIT_CLASS[suitObj.suit];
+  const svg = SVGS[suitObj.suit];
+  if (suitObj.cards.length === 0) {
+    return `<div class="tiles-suit-group ${isBig ? "single-big" : ""}">
+      <span class="suit-prefix">${svg}</span>
+      <span class="void-pill">${state.mode === "single" ? "No Honours" : "Void (—)"}</span>
+    </div>`;
+  }
+  const tiles = suitObj.cards.map(r => {
+    const isH = !!HCP_MAP[r];
+    return `<div class="card-tile ${isH ? "honour-tile" : "spot-tile"} ${cls}">
+      <span class="c-rank">${formatRank(r)}</span>
+      <span class="c-suit">${svg}</span>
+    </div>`;
+  }).join("");
+  const prefix = isBig ? "" : `<span class="suit-prefix">${svg}</span>`;
+  return `<div class="tiles-suit-group ${isBig ? "single-big" : ""}">${prefix}${tiles}</div>`;
+}
+
+function renderSuitText(suitObj, isBig) {
+  const cls = SUIT_CLASS[suitObj.suit];
+  const svg = SVGS[suitObj.suit];
+  let body = "";
+  if (suitObj.cards.length === 0) {
+    body = `<span class="void-dash">—</span>`;
+  } else {
+    body = suitObj.cards.map(r => {
+      const isH = !!HCP_MAP[r];
+      return `<span class="${isH ? "honour-card" : "spot-card"}">${r}</span>`;
+    }).join(" ");
+  }
+  return `<div class="suit-row-text ${isBig ? "single-big" : ""} ${cls}">${svg} <span>${body}</span></div>`;
+}
+
+function renderKeypad() {
+  const grid = document.getElementById("keypadGrid");
+  let maxVal = 10;
+  let colClass = "cols-4";
+  if (state.mode === "single") { maxVal = 10; colClass = "cols-4"; }
+  else if (state.mode === "two") { maxVal = 20; colClass = "cols-7"; }
+  else { maxVal = 35; colClass = "cols-6"; }
+
+  grid.className = "keypad-grid " + colClass;
+  let html = "";
+  for (let i = 0; i <= maxVal; i++) {
+    html += `<button class="key-btn" data-val="${i}">${i}</button>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll(".key-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.answered) return;
+      submitAnswer(parseInt(btn.dataset.val, 10));
+    });
+  });
+}
+
+function renderQuestion() {
+  const cur = state.current;
+  document.getElementById("qCounter").textContent = `Question #${state.qNum}`;
+
+  const modeLabels = {
+    single: "All 16 Honour Combos",
+    two: "Two-Suit Speed Sum",
+    full: "Full 13-Card Hand (HCP)",
+    bergen: "Full Hand + Length (Bergen)"
+  };
+  document.getElementById("modeBadge").textContent = modeLabels[state.mode];
+
+  const deckBadge = document.getElementById("deckBadge");
+  if (state.mode === "single") {
+    deckBadge.style.display = "inline-block";
+    deckBadge.textContent = state.weakDrill
+      ? `Weak Drill: ${state.deckDone} / ${state.deckTotal}`
+      : `Deck: ${state.deckDone} / ${state.deckTotal}`;
+  } else {
+    deckBadge.style.display = "none";
+  }
+
+  document.getElementById("lblSpots").style.display = (state.mode === "single" || state.mode === "two") ? "inline-flex" : "none";
+
+  const stageLabel = document.getElementById("stageLabel");
+  const stageSub = document.getElementById("stageSub");
+  const promptBar = document.getElementById("promptBar");
+
+  if (state.mode === "single") {
+    stageLabel.textContent = "Single Suit — Instant Honour Recognition";
+    stageSub.textContent = state.spots ? "Honours + spot cards" : "Pure honour cluster";
+    promptBar.innerHTML = "<strong>How many HCP</strong> are in this suit? (0–10)";
+  } else if (state.mode === "two") {
+    stageLabel.textContent = "Two Suits — Pattern Addition";
+    stageSub.textContent = "Recognize each suit, then sum";
+    promptBar.innerHTML = "<strong>Total HCP</strong> across both suits combined? (0–20)";
+  } else if (state.mode === "full") {
+    stageLabel.textContent = "South Hand (13 Cards) — Count HCP";
+    stageSub.textContent = "4-suit StepBridge layout";
+    promptBar.innerHTML = "<strong>Total High Card Points (HCP)</strong> in this 13-card hand?";
+  } else {
+    stageLabel.textContent = "South Hand (13 Cards) — Bergen Starting Points";
+    stageSub.textContent = "HCP + Length (+1 per card over 4)";
+    promptBar.innerHTML = "<strong>Total Starting Points</strong> = HCP + Length Points (+1 per card over 4 in any 5+ suit). <em>Never count shortness before a fit!</em>";
+  }
+
+  const isBig = state.mode === "single";
+  const stage = document.getElementById("displayStage");
+  stage.innerHTML = cur.suits.map(s =>
+    state.view === "tiles" ? renderSuitTiles(s, isBig) : renderSuitText(s, isBig)
+  ).join("");
+
+  // Reset feedback & breakdown
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+  const bb = document.getElementById("breakdownBox");
+  bb.className = "breakdown-box";
+
+  const input = document.getElementById("numInput");
+  input.value = "";
+  input.disabled = false;
+  document.getElementById("btnSubmit").disabled = false;
+
+  renderKeypad();
+  renderMatrix();
+  input.focus();
+}
+
+function saycOpeningSummary(suits, hcp, lenPts) {
+  const lens = suits.map(s => s.cards.length);
+  const sorted = lens.slice().sort((a, b) => b - a);
+  const isBal = sorted[3] >= 2 && sorted[2] >= 3;
+  const startPts = hcp + lenPts;
+  const shapeStr = lens.join("-");
+  let zone = "";
+  if (hcp >= 22) zone = "2♣ Strong Artificial (22+ HCP)";
+  else if (isBal && hcp >= 20 && hcp <= 21) zone = "2NT Opening (20–21 Balanced)";
+  else if (isBal && hcp >= 15 && hcp <= 17 && lens[0] < 5 && lens[1] < 5) zone = "1NT Opening (15–17 Balanced)";
+  else if (isBal && hcp >= 18 && hcp <= 19) zone = "Open 1-suit → Jump-rebid 2NT (18–19 Balanced)";
+  else if (startPts >= 12) zone = `Opening Hand (${startPts} Starting Pts → 1-of-a-suit)`;
+  else if (hcp + sorted[0] + sorted[1] >= 20 && hcp >= 11) zone = "Borderline Rule-of-20 Opener";
+  else if (sorted[0] >= 6 && hcp >= 5 && hcp <= 10) zone = "Possible Weak Two / Preempt";
+  else zone = "Pass (<12 Starting Pts)";
+  return `Shape: ${shapeStr}${isBal ? " (Balanced)" : ""} · SAYC Zone: ${zone}`;
+}
+
+function submitAnswer(val) {
+  if (state.answered || Number.isNaN(val)) return;
+  state.answered = true;
+  const ms = stopTimer();
+  const cur = state.current;
+  const isOk = val === cur.answer;
+
+  // Update global stats
+  state.stats.total++;
+  state.stats.totalMs += ms;
+  if (isOk) {
+    state.stats.correct++;
+    state.stats.streak++;
+    if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
+  } else {
+    state.stats.streak = 0;
+  }
+
+  // Track single-suit combo mastery when in single mode
+  if (state.mode === "single") {
+    const k = cur.comboKeys[0];
+    if (!state.stats.comboStats[k]) {
+      state.stats.comboStats[k] = { attempts: 0, correct: 0, lastOk: false, totalMs: 0 };
+    }
+    const cs = state.stats.comboStats[k];
+    cs.attempts++;
+    cs.totalMs += ms;
+    cs.lastOk = isOk;
+    if (isOk) cs.correct++;
+    else {
+      // Re-insert missed combo 2–3 cards ahead so it gets reinforced!
+      const pos = Math.min(state.deck.length, 2 + Math.floor(Math.random() * 2));
+      state.deck.splice(pos, 0, k);
+      state.deckTotal++;
+    }
+  }
+  saveStats();
+
+  // Disable input & highlight keypad
+  document.getElementById("numInput").value = val;
+  document.getElementById("numInput").disabled = true;
+  document.getElementById("btnSubmit").disabled = true;
+  document.querySelectorAll("#keypadGrid .key-btn").forEach(btn => {
+    const bv = parseInt(btn.dataset.val, 10);
+    btn.disabled = true;
+    if (bv === cur.answer) btn.classList.add("key-correct");
+    else if (bv === val && !isOk) btn.classList.add("key-wrong");
+  });
+
+  // Render breakdown box
+  const bb = document.getElementById("breakdownBox");
+  bb.className = "breakdown-box show";
+  const chips = cur.suits.map(s => {
+    const cObj = COMBO_BY_KEY[s.honours];
+    const lenExtra = state.mode === "bergen" && s.cards.length > 4 ? ` <span style="color:#0b28e2;">+${s.cards.length - 4}L</span>` : "";
+    return `<span class="b-chip ${SUIT_CLASS[s.suit]}">${SVGS[s.suit]} ${cObj.display} = ${s.hcp}${lenExtra}</span>`;
+  }).join(" ");
+  document.getElementById("breakdownChips").innerHTML = chips;
+
+  if (state.mode === "bergen") {
+    document.getElementById("breakdownTotal").textContent = `${cur.hcp} HCP + ${cur.lenPts} Length = ${cur.answer} Starting Pts`;
+  } else {
+    document.getElementById("breakdownTotal").textContent = `Total = ${cur.hcp} HCP`;
+  }
+
+  const saycEl = document.getElementById("saycHint");
+  if (state.mode === "full" || state.mode === "bergen") {
+    saycEl.style.display = "block";
+    saycEl.textContent = saycOpeningSummary(cur.suits, cur.hcp, cur.lenPts);
+  } else if (state.mode === "single") {
+    saycEl.style.display = "block";
+    saycEl.textContent = "Memory Anchor: " + COMBO_BY_KEY[cur.comboKeys[0]].tip;
+  } else {
+    saycEl.style.display = "none";
+  }
+
+  // Render feedback
+  const fb = document.getElementById("feedbackBox");
+  const secStr = (ms / 1000).toFixed(2) + "s";
+  const unit = state.mode === "bergen" ? "Starting Pts" : "HCP";
+  if (isOk) {
+    fb.className = "feedback show ok";
+    const speedNote = (state.mode === "single" && ms <= 1500) ? " ⚡ Instant!" : (state.mode === "single" && ms > SLOW_MS) ? " (Correct — aim for under 2.5s!)" : "";
+    fb.innerHTML = `<h3>✓ Correct! ${cur.answer} ${unit} (${secStr})${speedNote}</h3>` +
+      (state.autoNext ? `<div style="font-size:0.81rem; opacity:0.85;">Next question coming up…</div>` : `<div class="feedback-actions"><button class="btn primary" onclick="nextQuestion()">Next → (Enter)</button></div>`);
+    if (state.autoNext) {
+      state.autoNextHandle = setTimeout(() => nextQuestion(), 780);
+    }
+  } else {
+    fb.className = "feedback show err";
+    const detail = state.mode === "bergen"
+      ? `${cur.hcp} HCP + ${cur.lenPts} Length = <strong>${cur.answer} Starting Pts</strong>`
+      : cur.suits.map(s => `${SUIT_NAME[s.suit]} ${COMBO_BY_KEY[s.honours].display} (${s.hcp})`).join(" + ") + ` = <strong>${cur.answer} HCP</strong>`;
+    fb.innerHTML = `<h3>✗ You entered ${val} — Answer is ${cur.answer} ${unit} (${secStr})</h3>
+      <div>${detail}</div>
+      <div class="feedback-actions">
+        <button class="btn primary" onclick="nextQuestion()">Continue → (Enter)</button>
+      </div>`;
+  }
+
+  updateStatsUI();
+  renderMatrix();
+}
+
+function updateStatsUI() {
+  const s = state.stats;
+  document.getElementById("statScore").textContent = `${s.correct} / ${s.total}`;
+  document.getElementById("statPct").textContent = s.total ? Math.round((s.correct / s.total) * 100) + "%" : "—";
+  document.getElementById("statStreak").textContent = s.streak;
+  document.getElementById("statAvg").textContent = s.total ? (s.totalMs / s.total / 1000).toFixed(1) + "s" : "—";
+
+  let mastered = 0;
+  for (const c of ALL_16_COMBOS) {
+    const cs = s.comboStats[c.key];
+    if (cs && cs.attempts > 0 && cs.lastOk && (cs.totalMs / cs.attempts) <= SLOW_MS) mastered++;
+  }
+  document.getElementById("statMastered").textContent = `${mastered} / 16`;
+}
+
+function renderMatrix() {
+  const grid = document.getElementById("matrixGrid");
+  const curKey = (state.mode === "single" && state.current && !state.answered) ? state.current.comboKeys[0] : null;
+  grid.innerHTML = ALL_16_COMBOS.map(c => {
+    const cs = state.stats.comboStats[c.key];
+    let stCls = "";
+    let metaLeft = "Unseen";
+    let metaRight = "";
+    if (cs && cs.attempts > 0) {
+      const avg = cs.totalMs / cs.attempts;
+      metaLeft = `${cs.correct}/${cs.attempts}`;
+      metaRight = `${(avg / 1000).toFixed(1)}s`;
+      if (!cs.lastOk) stCls = "st-weak";
+      else if (avg > SLOW_MS) stCls = "st-slow";
+      else stCls = "st-mastered";
+    }
+    const isCurrent = (curKey === c.key && !state.hideValues);
+    const ptsText = state.hideValues ? "?" : `${c.hcp} pts`;
+    return `<button class="combo-tile ${stCls} ${isCurrent ? "st-current" : ""}" data-combo="${c.key}" title="Click to practice ${c.label}">
+      <div class="combo-top">
+        <span class="combo-cards">${c.display}</span>
+        <span class="combo-pts">${ptsText}</span>
+      </div>
+      <div class="combo-meta">
+        <span>${metaLeft}</span>
+        <span>${metaRight}</span>
+      </div>
+    </button>`;
+  }).join("");
+
+  grid.querySelectorAll(".combo-tile").forEach(tile => {
+    tile.addEventListener("click", () => {
+      const k = tile.dataset.combo;
+      if (state.mode !== "single") {
+        setMode("single", false);
+      }
+      nextQuestion(k);
+    });
+  });
+}
+
+function setMode(mode, dealNow = true) {
+  state.mode = mode;
+  document.querySelectorAll("#modeGroup .btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+  });
+  if (mode === "single" && state.deck.length === 0) initFreshDeck(null, false);
+  if (dealNow) nextQuestion();
+}
+
+// ==================== EVENT WIRING ====================
+document.querySelectorAll("#modeGroup .btn").forEach(btn => {
+  btn.addEventListener("click", () => setMode(btn.dataset.mode, true));
+});
+
+document.getElementById("selView").addEventListener("change", e => {
+  state.view = e.target.value;
+  if (state.current) {
+    const isBig = state.mode === "single";
+    document.getElementById("displayStage").innerHTML = state.current.suits.map(s =>
+      state.view === "tiles" ? renderSuitTiles(s, isBig) : renderSuitText(s, isBig)
+    ).join("");
+  }
+});
+
+document.getElementById("chkSpots").addEventListener("change", e => {
+  state.spots = e.target.checked;
+  if (state.mode === "single" || state.mode === "two") {
+    // Rebuild current question with/without spots cleanly
+    if (state.mode === "single" && state.current && !state.answered) {
+      nextQuestion(state.current.comboKeys[0]);
+    } else {
+      nextQuestion();
+    }
+  }
+});
+
+document.getElementById("chkAutoNext").addEventListener("change", e => {
+  state.autoNext = e.target.checked;
+});
+
+document.getElementById("chkTimer").addEventListener("change", e => {
+  state.showTimer = e.target.checked;
+  document.getElementById("timerBadge").style.display = state.showTimer ? "inline-block" : "none";
+});
+
+document.getElementById("chkHideValues").addEventListener("change", e => {
+  state.hideValues = e.target.checked;
+  renderMatrix();
+});
+
+document.getElementById("btnSubmit").addEventListener("click", () => {
+  const raw = document.getElementById("numInput").value.trim();
+  if (raw !== "" && /^\d+$/.test(raw)) submitAnswer(parseInt(raw, 10));
+});
+
+document.getElementById("btnNext").addEventListener("click", () => nextQuestion());
+
+document.getElementById("btnNewDeck").addEventListener("click", () => {
+  if (state.mode !== "single") setMode("single", false);
+  initFreshDeck(null, false);
+  nextQuestion();
+});
+
+document.getElementById("btnDrillWeak").addEventListener("click", () => {
+  const weak = ALL_16_COMBOS.filter(c => {
+    const cs = state.stats.comboStats[c.key];
+    return !cs || cs.attempts === 0 || !cs.lastOk || (cs.totalMs / cs.attempts) > SLOW_MS;
+  }).map(c => c.key);
+  if (state.mode !== "single") setMode("single", false);
+  initFreshDeck(weak.length ? weak : null, weak.length > 0 && weak.length < 16);
+  nextQuestion();
+});
+
+document.getElementById("btnResetStats").addEventListener("click", () => {
+  state.stats = { correct: 0, total: 0, streak: 0, bestStreak: 0, totalMs: 0, comboStats: {} };
+  saveStats();
+  updateStatsUI();
+  renderMatrix();
+});
+
+document.getElementById("numInput").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/[^\d]/g, "").slice(0, 2);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (state.answered) {
+      nextQuestion();
+    } else {
+      const raw = document.getElementById("numInput").value.trim();
+      if (raw !== "" && /^\d+$/.test(raw)) submitAnswer(parseInt(raw, 10));
+    }
+  } else if (e.key === " " && state.answered) {
+    e.preventDefault();
+    nextQuestion();
+  } else if (/^[0-9]$/.test(e.key) && document.activeElement !== document.getElementById("numInput") && !state.answered) {
+    const inp = document.getElementById("numInput");
+    inp.focus();
+  }
+});
+
+// ==================== BOOT ====================
+loadStats();
+initFreshDeck(null, false);
+updateStatsUI();
+nextQuestion();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StepBridge & Online Duplicate Bridge: Chat Lingo & Self-Alert Guide</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0.65cm 1.0cm;
+  }
+  @media print {
+    body { font-size: 10.5px; line-height: 1.28; }
+    h1 { font-size: 16.5px; }
+    h2 { font-size: 12.5px; margin-top: 7px; margin-bottom: 3px; }
+    .avoid-break { page-break-inside: avoid; }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    background: #ffffff;
+    line-height: 1.28;
+    font-size: 10.5px;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 0 6px;
+  }
+  h1 {
+    font-size: 17px;
+    color: #0f172a;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 3px;
+    margin-top: 0;
+    margin-bottom: 2px;
+  }
+  .subtitle {
+    font-size: 10.5px;
+    color: #475569;
+    margin-top: 0;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: 12.5px;
+    color: #1e293b;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin-top: 7px;
+    margin-bottom: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 6px 0;
+    font-size: 10.5px;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 2.5px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+  }
+  code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .suit-icon {
+    width: 0.95em;
+    height: 1.02em;
+    vertical-align: -0.12em;
+    display: inline-block;
+  }
+  .suit-s { color: #000000; font-weight: bold; }
+  .suit-h { color: #dc2626; font-weight: bold; }
+  .suit-d { color: #0b28e2; font-weight: bold; }
+  .suit-c { color: #16a34a; font-weight: bold; }
+  .callout {
+    border-left: 4px solid #2563eb;
+    background-color: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .badge-red {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: bold;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid #f87171;
+    font-size: 11px;
+  }
+  .badge-amber {
+    background-color: #fef3c7;
+    color: #b45309;
+    font-weight: bold;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid #fbbf24;
+    font-size: 11px;
+  }
+  .badge-green {
+    background-color: #d1fae5;
+    color: #047857;
+    font-weight: bold;
+    padding: 1px 6px;
+    border-radius: 8px;
+    border: 1px solid #34d399;
+    font-size: 11px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    page-break-inside: avoid;
+  }
+
+  /* === MOBILE & TOUCH POLISH === */
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hub-back-bar { margin-bottom: 10px; display: flex; align-items: center; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #93c5fd; background: #eff6ff; color: #1e40af; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #dbeafe; border-color: #2563eb; }
+  @media (max-width: 600px) {
+    body { padding: 10px 10px 32px !important; }
+    h1 { font-size: 1.2rem !important; }
+    .compass-table td { padding: 2px !important; }
+    .hand-card { padding: 5px 6px !important; min-height: 96px !important; }
+    .hand-header { font-size: 0.7rem !important; }
+    .suit-line { font-size: 0.78rem !important; letter-spacing: 0.01em !important; }
+    table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
+  }
+  @media print { .hub-back, .hub-back-bar { display: none !important; } }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="hub-back-bar"><a class="hub-back" href="index.html">&larr; Back to Study Hub</a></div>
+
+<h1>StepBridge &amp; Online Duplicate: Chat Lingo &amp; Self-Alert Reference</h1>
+<p class="subtitle">Desk Cheat-Sheet for Table Abbreviations, Self-Alert Explanations, Carding Shorthand &amp; Table Etiquette (SAYC)</p>
+
+<div class="two-col">
+  <div>
+    <h2>1. People &amp; Table Roles</h2>
+<div class="table-scroll"><table>
+      <thead>
+        <tr>
+          <th style="width:28%;">Code</th>
+          <th>Meaning &amp; Table Usage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>p</code> / <code>P</code> / <code>pd</code></td>
+          <td><strong>Partner</strong> <em>(Never means "Pass" in chat!)</em><br>e.g., <em>"Good call p"</em> or <em>"I don't understand your bidding p"</em></td>
+        </tr>
+        <tr>
+          <td><code>opps</code></td>
+          <td><strong>Opponents</strong><br>e.g., <em>"Hi opps"</em> (start of round) / <em>"Thx opps"</em> (end)</td>
+        </tr>
+        <tr>
+          <td><code>TD</code></td>
+          <td><strong>Tournament Director</strong><br>e.g., <em>"Calling TD"</em></td>
+        </tr>
+        <tr>
+          <td><code>LHO</code> / <code>RHO</code></td>
+          <td><strong>Left-Hand / Right-Hand Opponent</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div>
+    <h2>2. Compliments &amp; Table Etiquette</h2>
+<div class="table-scroll"><table>
+      <thead>
+        <tr>
+          <th style="width:32%;">Code</th>
+          <th>Meaning &amp; When Used</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>wd</code> / <code>wdp</code></td>
+          <td><strong>Well done</strong> / <strong>Well done partner</strong></td>
+        </tr>
+        <tr>
+          <td><code>wp</code> / <code>wpp</code> / <code>vwp</code></td>
+          <td><strong>Well played</strong> / <strong>Well played partner</strong> / <strong>Very well played</strong></td>
+        </tr>
+        <tr>
+          <td><code>ty</code> / <code>typ</code> / <code>tks</code></td>
+          <td><strong>Thank you (partner)</strong> <em>(Declarer when Dummy comes down)</em></td>
+        </tr>
+        <tr>
+          <td><code>gl</code> / <code>glp</code></td>
+          <td><strong>Good luck (partner)</strong> <em>(Dummy on opening lead)</em></td>
+        </tr>
+        <tr>
+          <td><code>ul</code> / <code>ulp</code> / <code>bl</code></td>
+          <td><strong>Unlucky (partner)</strong> / <strong>Bad luck</strong> <em>(Bad break or finesse)</em></td>
+        </tr>
+        <tr>
+          <td><code>sry</code> / <code>mb</code> / <code>np</code></td>
+          <td><strong>Sorry</strong> / <strong>My bad</strong> / <strong>No problem</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<h2>3. Self-Alerting &amp; Bidding Explanations (The StepBridge Alert Box)</h2>
+<p style="margin: 2px 0 6px 0;">On StepBridge, players self-alert conventional bids to <strong><code>opps + spectators</code></strong> using these standard abbreviations:</p>
+<div class="table-scroll"><table>
+  <thead>
+    <tr>
+      <th style="width:18%;">Shorthand</th>
+      <th style="width:28%;">Full Meaning</th>
+      <th>Copy-Paste Ready SAYC Alert Examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>M</code> / <code>m</code></td>
+      <td><strong>Major</strong> (<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>/<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>) / <strong>minor</strong> (<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>/<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>)</td>
+      <td><code>"5c M"</code> = 5-card Major &nbsp;|&nbsp; <code>"3+ c"</code> = 3+ Clubs</td>
+    </tr>
+    <tr>
+      <td><code>oM</code> / <code>om</code></td>
+      <td><strong>Other Major</strong> / <strong>Other minor</strong></td>
+      <td><code>"Shows 4c oM"</code> <em>(e.g., Negative Double)</em></td>
+    </tr>
+    <tr>
+      <td><code>bal</code> / <code>unbal</code></td>
+      <td><strong>Balanced</strong> / <strong>Unbalanced</strong></td>
+      <td><code>"1NT = 15-17 hcp bal, may have 5c M"</code> <em>(Mandatory 1NT announcement)</em></td>
+    </tr>
+    <tr>
+      <td><code>tfr</code> / <code>xf</code></td>
+      <td><strong>Jacoby Transfer</strong></td>
+      <td>Over 1NT: 2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> = <code>"tfr to hearts"</code> &nbsp;|&nbsp; 2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> = <code>"tfr to spades"</code></td>
+    </tr>
+    <tr>
+      <td><code>stay</code></td>
+      <td><strong>Stayman</strong> (2<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> over 1NT)</td>
+      <td><code>"Stayman, asks for 4c M, 8+ pts"</code></td>
+    </tr>
+    <tr>
+      <td><code>NF</code></td>
+      <td><strong>Non-Forcing</strong> <span class="badge-red">RED</span></td>
+      <td><code>"6-9 pts, NF"</code></td>
+    </tr>
+    <tr>
+      <td><code>inv</code></td>
+      <td><strong>Invitational</strong> <span class="badge-amber">AMBER</span></td>
+      <td><code>"10-12 pts, inv to game"</code></td>
+    </tr>
+    <tr>
+      <td><code>F1</code> / <code>1RF</code> / <code>GF</code></td>
+      <td><strong>Forcing 1 Round</strong> / <strong>Game Force</strong> <span class="badge-green">GREEN</span></td>
+      <td><code>"10+ pts, 4+ cards, F1"</code> &nbsp;|&nbsp; <code>"Jacoby 2NT = 13+ pts, 4+ support, GF"</code></td>
+    </tr>
+    <tr>
+      <td><code>t/o</code> / <code>neg</code> / <code>pen</code></td>
+      <td><strong>Takeout / Negative / Penalty Double</strong></td>
+      <td><code>"neg dbl, shows 4+ unbid M, 6+ pts"</code></td>
+    </tr>
+    <tr>
+      <td><code>nat</code> / <code>art</code></td>
+      <td><strong>Natural</strong> / <strong>Artificial</strong></td>
+      <td><code>"2♣ = strong art, 22+ hcp"</code> &nbsp;|&nbsp; <code>"2♦ = waiting"</code></td>
+    </tr>
+    <tr>
+      <td><code>wk2</code> / <code>pre</code></td>
+      <td><strong>Weak Two</strong> / <strong>Preemptive</strong></td>
+      <td><code>"wk2, 6c suit, 5-10 hcp"</code></td>
+    </tr>
+    <tr>
+      <td><code>stp</code> / <code>ask stp</code></td>
+      <td><strong>Stopper</strong> / <strong>Asks for Stopper</strong></td>
+      <td><code>"Western cue, asks for stopper for 3NT"</code></td>
+    </tr>
+    <tr>
+      <td><code>R20</code></td>
+      <td><strong>Rule of 20</strong></td>
+      <td><code>"12+ hcp or Rule of 20 (HCP + 2 longest suits >= 20)"</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2>4. Defensive Carding &amp; Lead Shorthand</h2>
+<div class="table-scroll"><table>
+  <thead>
+    <tr>
+      <th style="width:20%;">Shorthand</th>
+      <th style="width:28%;">Meaning</th>
+      <th>What It Means on Your SAYC Convention Card</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>4th</code> / <code>top of seq</code></td>
+      <td><strong>4th Highest / Top of Sequence</strong></td>
+      <td>Lead top of touching honours (<code>K</code> from <code>KQx</code>); 4th best from length without touching honours.</td>
+    </tr>
+    <tr>
+      <td><code>MUD</code></td>
+      <td><strong>Middle-Up-Down</strong></td>
+      <td>From 3 small cards (e.g., <code>8 5 2</code>), lead the <strong>Middle</strong> (<code>5</code>), then <strong>Up</strong> (<code>8</code>), then <strong>Down</strong> (<code>2</code>).</td>
+    </tr>
+    <tr>
+      <td><code>std</code></td>
+      <td><strong>Standard Carding</strong> <em>(Your default)</em></td>
+      <td><strong>Attitude:</strong> High encourages, Low discourages &nbsp;|&nbsp; <strong>Count:</strong> High-Low (<code>H-L</code>) = Even number.</td>
+    </tr>
+    <tr>
+      <td><code>rev</code> / <code>UDCA</code></td>
+      <td><strong>Reverse / Upside-Down Carding</strong></td>
+      <td>Used by some opponents: Low card encourages, Low-High = Even number.</td>
+    </tr>
+    <tr>
+      <td><code>McKenney</code> / <code>s/p</code></td>
+      <td><strong>Suit Preference Signal</strong></td>
+      <td>High discard asks for higher-ranking side suit; low discard asks for lower-ranking side suit.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<div class="callout">
+  <strong>Table Presence &amp; Poise — Three Golden Rules for Online Duplicate:</strong>
+  <ol style="margin: 4px 0 0 0; padding-left: 20px;">
+    <li><strong>The 4-Word Error Rule:</strong> If a misclick happens, acknowledge it in 4 words or less (e.g., <em>"Misclick p, moving on"</em>) and focus immediately on the next board. Never over-apologize.</li>
+    <li><strong>The 2-Second Suit &amp; Level Check:</strong> Before clicking any bid, pause 2 seconds to verify the <strong>Level</strong> (<code>2</code> vs <code>3</code>) and the <strong>Suit Icon</strong> (<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> vs <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>).</li>
+    <li><strong>Always Announce 1NT:</strong> Whenever you open <code>1NT</code> on StepBridge, type <code>15-17 bal, may have 5c M</code> to <code>opps + spectators</code>.</li>
+  </ol>
+</div>
+
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

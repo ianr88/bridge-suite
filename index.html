@@ -20,7 +20,7 @@
 
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 12px; margin-bottom: 20px;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 12px; margin-bottom: 18px;
   }
   header h1 {
     margin: 0; font-size: 1.55rem; color: #ffffff;
@@ -30,10 +30,10 @@
 
   .sec-head {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    margin: 22px 0 12px 0;
+    margin: 24px 0 12px 0;
   }
   .sec-head h2 {
-    margin: 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af;
+    margin: 0; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af;
   }
   .sec-head .tag-new {
     font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
@@ -43,7 +43,7 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 14px;
+    gap: 13px;
   }
 
   a.card {
@@ -53,7 +53,7 @@
     border: 1.5px solid #2d333b;
     border-top: 4px solid #3b82f6;
     border-radius: 10px;
-    padding: 16px 18px;
+    padding: 15px 16px;
     transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
   }
   a.card:hover {
@@ -68,21 +68,21 @@
   a.card.accent-white  { border-top-color: #f8fafc; }
   a.card.accent-purple { border-top-color: #c084fc; }
 
-  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-  .card-title { font-size: 1.08rem; font-weight: 800; color: #ffffff; margin: 0; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 7px; }
+  .card-title { font-size: 1.02rem; font-weight: 800; color: #ffffff; margin: 0; }
   .card-count {
-    font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
     background: #161b22; border: 1px solid #374151; color: #d1d5db; white-space: nowrap;
   }
-  .card-desc { font-size: 0.88rem; color: #cbd5e1; margin: 0 0 14px 0; }
+  .card-desc { font-size: 0.85rem; color: #cbd5e1; margin: 0 0 12px 0; }
 
   .card-meta {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    border-top: 1px solid #1f2937; padding-top: 10px; font-size: 0.8rem;
+    border-top: 1px solid #1f2937; padding-top: 9px; font-size: 0.78rem;
   }
   .stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .pill {
-    display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem;
     background: #161b22; border: 1px solid #374151; color: #9ca3af;
   }
   .pill-ok   { background: #072414; border-color: #22c55e; color: #86efac; }
@@ -92,27 +92,15 @@
   .tip-strip {
     margin-top: 24px; padding: 14px 16px; border-radius: 8px;
     background: #0d1117; border: 1px solid #2d333b; border-left: 5px solid #4ade80;
-    font-size: 0.86rem; color: #d1d5db;
+    font-size: 0.85rem; color: #d1d5db;
   }
   .tip-strip strong { color: #ffffff; }
 
   /* === MOBILE & TOUCH POLISH === */
   html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  a.hub-back {
-    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
-    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
-    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
-    transition: background 0.12s, border-color 0.12s;
-  }
-  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
   @media (max-width: 540px) {
-    body { padding: 10px 10px 32px !important; }
-    header { gap: 8px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
-    header h1 { font-size: 1.15rem !important; }
-    .toolbar { padding: 8px !important; gap: 6px !important; }
-    button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
-    .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
+    body { padding: 12px 10px 36px !important; }
+    header h1 { font-size: 1.2rem !important; }
   }
 </style>
 
@@ -134,7 +122,7 @@
       <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#4ade80" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
       SAYC Bridge Practice Suite
     </h1>
-    <div class="sub">Pure-Black 4-Colour Poker Suite &bull; SAYC &bull; Matchpoints</div>
+    <div class="sub">20 Offline Trainers &amp; Guides &bull; 4-Colour Poker &bull; SAYC</div>
   </header>
 
   <div id="offlineBar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 14px; border-radius:8px; background:#0d1117; border:1px solid #2d333b; margin-bottom:16px; font-size:0.84rem;">
@@ -144,7 +132,7 @@
 
 
   <div class="sec-head">
-    <h2>Interactive Practice Trainers — New Suite</h2>
+    <h2>Interactive Practice Trainers &mdash; New Suite</h2>
     <span class="tag-new">5 NEW TRAINERS</span>
   </div>
   <div class="grid">
@@ -154,20 +142,21 @@
           <h3 class="card-title">Audrey Grant Trick-1 Planner</h3>
           <span class="card-count">24 Deals</span>
         </div>
-        <p class="card-desc">Count Sure Winners suit-by-suit in No-Trump and Master-Hand Losers suit-by-suit in Suit contracts BEFORE touching Dummy! Lock in your Audrey Grant plan, then play Trick 1 from Dummy.</p>
+        <p class="card-desc">Count Sure Winners suit-by-suit in No-Trump and Master-Hand Losers suit-by-suit in Suit contracts BEFORE touching Dummy, lock in your plan, then play Trick 1.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
         <span class="launch-cta">Open &rarr;</span>
       </div>
     </a>
+
     <a class="card accent-blue" href="opening_lead_trainer.html" data-key="sayc_opening_lead_v1">
       <div>
         <div class="card-top">
           <h3 class="card-title">Opening Lead Studio</h3>
           <span class="card-count">24 Deals</span>
         </div>
-        <p class="card-desc">Read the 4-seat auction, inspect your 13 cards, and click the exact card to lead onto the felt. Covers sequences, 4th-best vs. NT (+ Rule of 11), never underleading Aces vs. suits, partner's suit, and slam leads.</p>
+        <p class="card-desc">Read the 4-seat auction, inspect your 13 white cards, and click the exact card to lead onto the felt. Includes Rule of 11 checks, sequences, and slam leads.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
@@ -181,7 +170,7 @@
           <h3 class="card-title">Trick-1 Declarer Play Lab</h3>
           <span class="card-count">20 Deals</span>
         </div>
-        <p class="card-desc">Pause at Trick 1 before touching Dummy! Click the legal Dummy card to West's opening lead and pick the winning plan: Rule of 7 hold-ups, delaying trumps to ruff, finesses, avoidance, and unblocking.</p>
+        <p class="card-desc">Pause at Trick 1 before touching Dummy! Click the legal Dummy card to West's opening lead and pick the winning plan: hold-ups, trumps, finesses, and unblocking.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
@@ -195,7 +184,7 @@
           <h3 class="card-title">Competitive Bidding &amp; Balancing Arena</h3>
           <span class="card-count">24 Deals</span>
         </div>
-        <p class="card-desc">Live SAYC Bidding Box with duplicate vulnerability colours. Master Overcalls, Takeout &amp; Negative Doubles, Law of Total Tricks, Unassuming Cue-Bids, Pass-Out Balancing, Michaels, and Unusual 2NT.</p>
+        <p class="card-desc">Live SAYC Bidding Box with duplicate vulnerability colours. Overcalls, Takeout &amp; Negative Doubles, Law of Total Tricks, Cue-Bids, Balancing, Michaels, and Unusual 2NT.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
@@ -209,7 +198,7 @@
           <h3 class="card-title">Marty Bergen Hand Evaluation</h3>
           <span class="card-count">24 Hands</span>
         </div>
-        <p class="card-desc">Count Starting Points, Adjust-3 upgrades/downgrades, Dummy Points, and Declarer Points, then click your bid on the SAYC Bidding Box. Includes live itemized Bergen math receipts and Cheat Sheet.</p>
+        <p class="card-desc">Count Starting Points, Adjust-3 upgrades/downgrades, Dummy Points, and Declarer Points, then click your bid on the Bidding Box with live math receipts.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
@@ -219,16 +208,16 @@
   </div>
 
   <div class="sec-head">
-    <h2>Core Trainers &amp; Reference Guides</h2>
+    <h2>Core Interactive Drills &amp; Exams</h2>
   </div>
   <div class="grid">
     <a class="card accent-blue" href="sayc_random_bidding_coach.html">
       <div>
         <div class="card-top">
           <h3 class="card-title">SAYC Random-Deal Bidding Coach</h3>
-          <span class="card-count">Unlimited Deals</span>
+          <span class="card-count">Unlimited</span>
         </div>
-        <p class="card-desc">Infinite randomly dealt 4-hand SAYC auctions with live Traffic Light hints, interactive Bidding Box, full hand reveal, and coaching explanations on every bid.</p>
+        <p class="card-desc">Infinite randomly dealt 4-hand SAYC auctions with live Traffic Light hints, interactive Bidding Box, full hand reveal, and coaching on every bid.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill">Random Deals</span></div>
@@ -240,9 +229,9 @@
       <div>
         <div class="card-top">
           <h3 class="card-title">SAYC Traffic Light Bidding Exam</h3>
-          <span class="card-count">36 Questions</span>
+          <span class="card-count">36 Qs</span>
         </div>
-        <p class="card-desc">Classify Partner's bids as Red (Sign-off), Amber (Invitational), or Green (Forcing) across 1NT/2NT conventions, NT Ladder, Raises &amp; New Suits, and Doubles/Preempts.</p>
+        <p class="card-desc">Classify Partner's bids as Red (Sign-off), Amber (Invitational), or Green (Forcing) across 1NT/2NT conventions, NT Ladder, Raises, and Doubles.</p>
       </div>
       <div class="card-meta">
         <div class="stats"><span class="pill stat-best">Best: &mdash;</span></div>
@@ -256,31 +245,163 @@
           <h3 class="card-title">Card Memory &amp; Counting Trainer</h3>
           <span class="card-count">4 Modes</span>
         </div>
-        <p class="card-desc">Watch real clockwise card-by-card play (with Study Dummy pause &amp; Active Play toggle) to train tracking high honours, counting trumps to 13, and spotting hidden voids.</p>
+        <p class="card-desc">Clockwise card-by-card play (with Study Dummy pause &amp; Active Play toggle) to train tracking high honours, counting trumps to 13, and spotting voids.</p>
       </div>
       <div class="card-meta">
-        <div class="stats"><span class="pill">Active Cardplay</span></div>
+        <div class="stats"><span class="pill">Active Play</span></div>
         <span class="launch-cta">Open &rarr;</span>
       </div>
     </a>
 
-    <a class="card accent-green" href="bridge_scoring_guide.html">
+    <a class="card accent-amber" href="hcp_honour_trainer.html">
       <div>
         <div class="card-top">
-          <h3 class="card-title">Duplicate Scoring &amp; Bonus Guide</h3>
-          <span class="card-count">Reference</span>
+          <h3 class="card-title">HCP &amp; Honour Combinations Trainer</h3>
+          <span class="card-count">Speed Drill</span>
         </div>
-        <p class="card-desc">Side-by-side bonus proof, complete Levels 1&ndash;7 scoring table flagging every Dead Zone, Undertricks &amp; &ldquo;Kiss of Death&rdquo; (-200) chart, and when competing to the 4-level pays.</p>
+        <p class="card-desc">Rapid-fire High Card Point counting and honour combination pattern recognition to speed up your Trick-1 evaluation.</p>
       </div>
       <div class="card-meta">
-        <div class="stats"><span class="pill">Print-Ready</span></div>
+        <div class="stats"><span class="pill">Drill</span></div>
+        <span class="launch-cta">Open &rarr;</span>
+      </div>
+    </a>
+
+    <a class="card accent-green" href="sayc_bidding_trainer.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">SAYC Interactive Bidding Trainer</h3>
+          <span class="card-count">Drills</span>
+        </div>
+        <p class="card-desc">Curated SAYC opening, responding, and rebid practice hands with step-by-step bidding guidance.</p>
+      </div>
+      <div class="card-meta">
+        <div class="stats"><span class="pill">SAYC Core</span></div>
+        <span class="launch-cta">Open &rarr;</span>
+      </div>
+    </a>
+
+    <a class="card accent-red" href="t24826_bidding_trainer.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">SAYC Bidding Mistake Trainer</h3>
+          <span class="card-count">Club Hands</span>
+        </div>
+        <p class="card-desc">Real-world duplicate bidding traps and recovery drills built from classic Matchpoint swings.</p>
+      </div>
+      <div class="card-meta">
+        <div class="stats"><span class="pill">Mistake Fixes</span></div>
         <span class="launch-cta">Open &rarr;</span>
       </div>
     </a>
   </div>
 
+  <div class="sec-head">
+    <h2>Reference Guides &amp; 1-Page Cheat Sheets</h2>
+  </div>
+  <div class="grid">
+    <a class="card accent-green" href="bridge_scoring_guide.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Duplicate Scoring &amp; Bonus Guide</h3>
+          <span class="card-count">Dark + Print</span>
+        </div>
+        <p class="card-desc">Side-by-side bonus proof, Levels 1&ndash;7 scoring table flagging Dead Zones, and Undertricks / &ldquo;Kiss of Death&rdquo; (-200) table.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Reference</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-amber" href="bridge_traffic_lights_cheat_sheet.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Traffic Light Cheat Sheet</h3>
+          <span class="card-count">1-Page</span>
+        </div>
+        <p class="card-desc">Quick Red / Amber / Green bidding reference covering all core SAYC forcing vs. invitational vs. sign-off calls.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Cheat Sheet</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-amber" href="bridge_bidding_traffic_lights.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Traffic Light Bidding System</h3>
+          <span class="card-count">Full Guide</span>
+        </div>
+        <p class="card-desc">Detailed explanation of the Red / Amber / Green framework with examples across opener and responder rebids.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Guide</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-blue" href="bridge_nt_ladder_guide.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">SAYC Balanced No-Trump Ladder</h3>
+          <span class="card-count">Guide</span>
+        </div>
+        <p class="card-desc">Every balanced HCP band from 12&ndash;14 up to 25+, showing exact opening bids, rebids, and Stayman/Transfer responses.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">NT Ladder</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-blue" href="bridge_opening_leads_guide.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Opening Leads Master Guide</h3>
+          <span class="card-count">Suit vs NT</span>
+        </div>
+        <p class="card-desc">Complete opening lead hierarchy against Suit and No-Trump contracts, sequences, 4th-best, and Rule of 11.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Defense</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-red" href="negative_doubles_cheat_sheet.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Negative &amp; Takeout Doubles</h3>
+          <span class="card-count">1-Page</span>
+        </div>
+        <p class="card-desc">1-page SAYC cheat sheet for Negative (&ldquo;Sputnik&rdquo;) Doubles through 2S and Takeout Doubles + responses.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Cheat Sheet</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-red" href="bridge_negative_doubles_guide.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Negative Doubles &amp; Competing</h3>
+          <span class="card-count">Full Guide</span>
+        </div>
+        <p class="card-desc">In-depth guide to Negative Doubles, pulling vs. converting to penalty, and competitive bidding decisions.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Guide</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-green" href="bridge_length_vs_shortness_points.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Length vs. Shortness Points</h3>
+          <span class="card-count">Evaluation</span>
+        </div>
+        <p class="card-desc">Clear guide on when to count Length Points (before a fit) versus Shortness Points (once a trump fit is found).</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Bergen</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+
+    <a class="card accent-white" href="bridge_chat_lingo_guide.html">
+      <div>
+        <div class="card-top">
+          <h3 class="card-title">Online Chat Lingo &amp; Self-Alerts</h3>
+          <span class="card-count">Etiquette</span>
+        </div>
+        <p class="card-desc">Quick reference for online duplicate bridge abbreviations, greetings, and how to write clear SAYC self-alerts.</p>
+      </div>
+      <div class="card-meta"><div class="stats"><span class="pill">Online Play</span></div><span class="launch-cta">Open &rarr;</span></div>
+    </a>
+  </div>
+
   <div class="tip-strip">
-    <strong>Recommended 15-Minute Rotation:</strong> Pick <strong>one</strong> trainer per day in <em>Study Mode</em> (5&ndash;8 deals), then hit <strong>Drill Missed Only</strong> the next morning until the missed counter reaches <strong>0</strong>. Rotating Defense (Opening Leads), Declarer Play (Trick-1 Lab), and Bidding (Competitive + Bergen) builds a complete Matchpoint game much faster than cramming one topic.
+    <strong>Recommended 15-Minute Rotation:</strong> Pick <strong>one</strong> trainer per session in <em>Study Mode</em> (5&ndash;8 deals), then hit <strong>Drill Missed Only</strong> until the missed counter reaches <strong>0</strong>. Rotating Defense (Opening Leads), Declarer Play (Audrey Grant Planner &amp; Trick-1 Lab), and Bidding (Competitive, Bergen, Traffic Light) builds a complete Matchpoint game fast.
   </div>
 </div>
 
@@ -325,7 +446,7 @@ document.querySelectorAll("a.card[data-key]").forEach(card => {
         if (k.startsWith("sayc-bridge-suite-")) {
           const c = await caches.open(k);
           const reqs = await c.keys();
-          if (reqs.length >= 10) { markReady(reqs.length); return true; }
+          if (reqs.length >= 21) { markReady(reqs.length); return true; }
         }
       }
     } catch (e) {}
@@ -337,9 +458,9 @@ document.querySelectorAll("a.card[data-key]").forEach(card => {
       await navigator.serviceWorker.ready;
       const ok = await checkCache();
       if (!ok) {
-        if (statusEl) statusEl.textContent = "Downloading all 10 trainers for Airplane Mode...";
+        if (statusEl) statusEl.textContent = "Downloading all 20 trainers & guides for Airplane Mode...";
         setTimeout(checkCache, 1200);
-        setTimeout(checkCache, 3000);
+        setTimeout(checkCache, 3200);
       }
       reg.addEventListener("updatefound", () => {
         const nw = reg.installing;
