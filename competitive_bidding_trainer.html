@@ -400,6 +400,86 @@
     button.btn { padding: 6px 9px !important; font-size: 0.8rem !important; }
     .stat-pill { font-size: 0.78rem !important; padding: 3px 8px !important; }
   }
+
+  /* === SINGLE HORIZONTAL CARD ROW === */
+  .suits-container {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 4px 4px !important;
+  }
+  .suit-group {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .suit-group-head, .void-tag { display: none !important; }
+  .suit-cards-row { flex-wrap: nowrap !important; gap: 0 !important; min-height: 0 !important; }
+  .poker-card {
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 68px !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    padding: 4px 5px !important;
+    margin-left: -12px !important;
+    box-shadow: -2px 2px 6px rgba(0,0,0,0.6) !important;
+  }
+  .poker-card:first-child { margin-left: 0 !important; }
+  .poker-card .mini-pip { align-self: flex-end; font-size: 1.1rem !important; }
+  @media (max-width: 540px) {
+    .suits-container { gap: 6px !important; }
+    .poker-card {
+      width: 37px !important; min-width: 37px !important; height: 56px !important;
+      margin-left: -10px !important; padding: 3px 4px !important; font-size: 0.82rem !important;
+    }
+  }
+
+  /* === ANDROID SMALL-SCREEN RESPONSIVE PASS === */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .container { max-width: 100%; }
+  header h1 { flex-wrap: wrap; }
+
+  @media (max-width: 700px) {
+    /* Collapse any 2- or 3-column print/desktop grids in guides & cheat sheets to 1 column */
+    .grid, .grid-2, .grid-3, .two-col, .three-col, .lights-grid, .cards-grid,
+    .ladder-grid, .cheat-grid, .compare-grid, .summary-grid, .cols-2, .cols-3,
+    .verdict-row, .topic-bars, .main-grid, .arena-grid, .work-grid, .table-top-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .header, header { flex-direction: column; align-items: flex-start !important; gap: 8px !important; }
+    .stats-bar { width: 100%; justify-content: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 8px 8px 34px !important; font-size: 14px; }
+    .card-panel, .exam-card, .studio-card, .trainer-card, .arena-card, .hand-panel, .panel-box {
+      padding: 10px 9px !important;
+    }
+    /* Comfortable thumb tap targets on phones */
+    button.btn, select.mode-select, .bid-btn, .ans-btn, .choice-btn, .key-btn {
+      min-height: 38px;
+    }
+    .bid-btn { padding: 8px 2px !important; font-size: 0.86rem !important; }
+    .num-pills { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-6, .keypad-grid.cols-7 { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    .matrix-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .center-compass { padding: 6px 4px !important; font-size: 0.74rem !important; }
+    .hand-banner { gap: 6px !important; }
+    .action-footer { gap: 6px !important; }
+    .action-footer .btn { flex: 1 1 auto; text-align: center; }
+    .table-scroll { margin-bottom: 10px; }
+  }
+
+  @media (max-width: 700px) {
+    .suits-container { grid-template-columns: 1fr !important; }
+  }
 </style>
 
 <link rel="manifest" href="manifest.json">

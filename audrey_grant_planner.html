@@ -529,6 +529,81 @@
   @media (max-width: 540px) {
     .review-table, .tally-table { min-width: 480px; font-size: 0.78rem !important; }
   }
+
+  /* === SINGLE HORIZONTAL CARD ROW === */
+  .suits-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 4px 4px !important;
+  }
+  .suit-col {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .suit-col-head { display: none !important; }
+  .void-dash { display: none !important; }
+  .cards-row { flex-wrap: nowrap !important; gap: 0 !important; }
+  .pcard, button.play-card, .card-chip {
+    margin-left: -11px !important;
+    box-shadow: -2px 2px 6px rgba(0,0,0,0.6) !important;
+  }
+  .cards-row > :first-child { margin-left: 0 !important; }
+  @media (max-width: 540px) {
+    .suits-grid { gap: 6px !important; }
+    .pcard, button.play-card, .card-chip {
+      width: 36px !important; min-width: 36px !important; height: 55px !important;
+      margin-left: -10px !important; padding: 3px 3px !important; font-size: 0.8rem !important;
+    }
+  }
+
+  /* === ANDROID SMALL-SCREEN RESPONSIVE PASS === */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .container { max-width: 100%; }
+  header h1 { flex-wrap: wrap; }
+
+  @media (max-width: 700px) {
+    /* Collapse any 2- or 3-column print/desktop grids in guides & cheat sheets to 1 column */
+    .grid, .grid-2, .grid-3, .two-col, .three-col, .lights-grid, .cards-grid,
+    .ladder-grid, .cheat-grid, .compare-grid, .summary-grid, .cols-2, .cols-3,
+    .verdict-row, .topic-bars, .main-grid, .arena-grid, .work-grid, .table-top-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .header, header { flex-direction: column; align-items: flex-start !important; gap: 8px !important; }
+    .stats-bar { width: 100%; justify-content: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 8px 8px 34px !important; font-size: 14px; }
+    .card-panel, .exam-card, .studio-card, .trainer-card, .arena-card, .hand-panel, .panel-box {
+      padding: 10px 9px !important;
+    }
+    /* Comfortable thumb tap targets on phones */
+    button.btn, select.mode-select, .bid-btn, .ans-btn, .choice-btn, .key-btn {
+      min-height: 38px;
+    }
+    .bid-btn { padding: 8px 2px !important; font-size: 0.86rem !important; }
+    .num-pills { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-6, .keypad-grid.cols-7 { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    .matrix-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .center-compass { padding: 6px 4px !important; font-size: 0.74rem !important; }
+    .hand-banner { gap: 6px !important; }
+    .action-footer { gap: 6px !important; }
+    .action-footer .btn { flex: 1 1 auto; text-align: center; }
+    .table-scroll { margin-bottom: 10px; }
+  }
+
+  @media (max-width: 700px) {
+    .cheat-grid, .verdict-row { grid-template-columns: 1fr !important; }
+  }
 </style>
 
 <link rel="manifest" href="manifest.json">

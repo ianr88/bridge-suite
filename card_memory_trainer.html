@@ -271,6 +271,133 @@
     .play-tile .pt-rank { font-size: 0.82rem !important; }
     .play-tile .pt-suit { font-size: 1rem !important; }
   }
+
+  /* === HORIZONTAL FANNED PLAYING-CARD ROW === */
+  .card-fan-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 7px 4px 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-fan-row.compact-fan {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 4px 2px;
+  }
+  .fan-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 68px;
+    border-radius: 7px;
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #111827 !important;
+    box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.65) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    margin-left: -13px;
+    user-select: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .fan-card:first-child { margin-left: 0 !important; }
+  .fan-card.suit-gap { margin-left: 6px !important; }
+  .fan-card:hover { transform: translateY(-5px); z-index: 15; }
+  .fan-card .fc-top {
+    display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px;
+  }
+  .fan-card .fc-rank {
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 0.92rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1;
+  }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+
+  .fan-card.suit-s { color: #000000 !important; }
+  .fan-card.suit-h { color: #dc2626 !important; }
+  .fan-card.suit-d { color: #0b28e2 !important; }
+  .fan-card.suit-c { color: #16a34a !important; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  /* Compact side-hand cards (West/East revealed) */
+  .compact-fan .fan-card {
+    width: 30px; height: 46px; margin-left: -10px; padding: 2px 3px; border-radius: 5px;
+  }
+  .compact-fan .fan-card.suit-gap { margin-left: 3px !important; }
+  .compact-fan .fan-card .fc-rank { font-size: 0.74rem; }
+  .compact-fan .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+  .compact-fan .fan-card .fc-bot .suit-icon { width: 13px; height: 14px; }
+
+  /* Card Memory Trainer highlight & Active Play button cards */
+  .fan-card.fc-hl-suit { border-top: 3px solid #3b82f6 !important; }
+  .fan-card.fc-hl-card {
+    border: 2.5px solid #eab308 !important; background: #fef9c3 !important;
+    transform: translateY(-5px); z-index: 12;
+  }
+  button.fan-card.fc-playable {
+    cursor: pointer;
+    border: 2.5px solid #2563eb !important;
+    background: #eff6ff !important;
+    transform: translateY(-7px);
+    z-index: 20;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.55), 0 6px 14px rgba(0,0,0,0.7) !important;
+    animation: pulseCard 1.1s infinite ease-in-out;
+  }
+
+  @media (max-width: 540px) {
+    .fan-card {
+      width: 37px; height: 57px; margin-left: -10px; padding: 3px 3px; border-radius: 6px;
+    }
+    .fan-card.suit-gap { margin-left: 4px !important; }
+    .fan-card .fc-rank { font-size: 0.8rem; }
+    .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+    .fan-card .fc-bot .suit-icon { width: 15px; height: 16px; }
+  }
+
+  /* === ANDROID SMALL-SCREEN RESPONSIVE PASS === */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .container { max-width: 100%; }
+  header h1 { flex-wrap: wrap; }
+
+  @media (max-width: 700px) {
+    /* Collapse any 2- or 3-column print/desktop grids in guides & cheat sheets to 1 column */
+    .grid, .grid-2, .grid-3, .two-col, .three-col, .lights-grid, .cards-grid,
+    .ladder-grid, .cheat-grid, .compare-grid, .summary-grid, .cols-2, .cols-3,
+    .verdict-row, .topic-bars, .main-grid, .arena-grid, .work-grid, .table-top-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .header, header { flex-direction: column; align-items: flex-start !important; gap: 8px !important; }
+    .stats-bar { width: 100%; justify-content: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 8px 8px 34px !important; font-size: 14px; }
+    .card-panel, .exam-card, .studio-card, .trainer-card, .arena-card, .hand-panel, .panel-box {
+      padding: 10px 9px !important;
+    }
+    /* Comfortable thumb tap targets on phones */
+    button.btn, select.mode-select, .bid-btn, .ans-btn, .choice-btn, .key-btn {
+      min-height: 38px;
+    }
+    .bid-btn { padding: 8px 2px !important; font-size: 0.86rem !important; }
+    .num-pills { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-6, .keypad-grid.cols-7 { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    .matrix-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .center-compass { padding: 6px 4px !important; font-size: 0.74rem !important; }
+    .hand-banner { gap: 6px !important; }
+    .action-footer { gap: 6px !important; }
+    .action-footer .btn { flex: 1 1 auto; text-align: center; }
+    .table-scroll { margin-bottom: 10px; }
+  }
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -347,11 +474,7 @@
       </div>
 
       <table class="compass-table">
-        <tr>
-          <td></td>
-          <td id="seatN"></td>
-          <td></td>
-        </tr>
+        <tr><td id="seatN" colspan="3"></td></tr>
         <tr>
           <td id="seatW"></td>
           <td>
@@ -365,11 +488,7 @@
           </td>
           <td id="seatE"></td>
         </tr>
-        <tr>
-          <td></td>
-          <td id="seatS"></td>
-          <td></td>
-        </tr>
+        <tr><td id="seatS" colspan="3"></td></tr>
       </table>
 
       <div class="play-controls">
@@ -1197,24 +1316,32 @@ function renderHandHTML(seat, label, handObj, isVisible) {
   }
   const d = app.drill;
   const clsCard = seat === "S" ? "south-card" : (seat === "N" ? "north-card" : "");
-  const lines = SUITS.map(s => {
+  const compact = (seat === "W" || seat === "E");
+  let fan = `<div class="card-fan-row${compact ? " compact-fan" : ""}">`;
+  let firstCard = true;
+  for (const s of SUITS) {
     const isHlSuit = d.highlightSuit === s;
-    const cardsStr = handObj[s].length
-      ? handObj[s].map(r => {
-          const isPlayable = app.phase === "awaiting_card" && app.pendingPlay &&
-            app.pendingPlay.seat === seat && app.pendingPlay.s === s && app.pendingPlay.r === r;
-          if (isPlayable) {
-            return `<button type="button" class="card-playable" id="btnPlayCard" title="Click (or press Space) to play this card">${fmtRank(r)}</button>`;
-          }
-          const isHlCard = d.highlightCard && d.highlightCard.seat === seat && d.highlightCard.s === s && d.highlightCard.r === r && app.inQuiz;
-          return isHlCard ? `<span class="card-hl">${fmtRank(r)}</span>` : fmtRank(r);
-        }).join(" ")
-      : `<span style="opacity:0.4;">—</span>`;
-    return `<div class="suit-line ${isHlSuit ? "hl-suit" : ""} ${SUIT_CLS[s]}">${SVGS[s]} ${cardsStr}</div>`;
-  }).join("");
+    let firstInSuit = true;
+    for (const r of handObj[s]) {
+      const gapCls = (!firstCard && firstInSuit) ? " suit-gap" : "";
+      const isPlayable = app.phase === "awaiting_card" && app.pendingPlay &&
+        app.pendingPlay.seat === seat && app.pendingPlay.s === s && app.pendingPlay.r === r;
+      const isHlCard = d.highlightCard && d.highlightCard.seat === seat && d.highlightCard.s === s && d.highlightCard.r === r && app.inQuiz;
+      const extraCls = (isHlSuit ? " fc-hl-suit" : "") + (isHlCard ? " fc-hl-card" : "");
+      if (isPlayable) {
+        fan += `<button type="button" class="fan-card ${SUIT_CLS[s]}${gapCls} fc-playable" id="btnPlayCard" title="Click (or press Space) to play this card"><div class="fc-top"><span class="fc-rank">${fmtRank(r)}</span>${SVGS[s]}</div><div class="fc-bot">${SVGS[s]}</div></button>`;
+      } else {
+        fan += `<div class="fan-card ${SUIT_CLS[s]}${gapCls}${extraCls}"><div class="fc-top"><span class="fc-rank">${fmtRank(r)}</span>${SVGS[s]}</div><div class="fc-bot">${SVGS[s]}</div></div>`;
+      }
+      firstCard = false;
+      firstInSuit = false;
+    }
+  }
+  if (firstCard) fan += `<span style="color:#6b7280;font-size:0.82rem;padding:6px;">No cards remaining</span>`;
+  fan += `</div>`;
   return `<div class="hand-card ${clsCard}">
     <div class="hand-header"><span>${label}</span><span>${totalCards} cards</span></div>
-    ${lines}
+    ${fan}
   </div>`;
 }
 

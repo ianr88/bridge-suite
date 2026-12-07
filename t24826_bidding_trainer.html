@@ -205,6 +205,280 @@
     table:not(.compass-table):not(.auction-table) { font-size: 0.8rem !important; }
   }
   @media print { .hub-back, .hub-back-bar { display: none !important; } }
+
+  /* === PURE-BLACK DARK MODE THEME === */
+  html, body {
+    background: #000000 !important;
+    color: #f3f4f6 !important;
+  }
+  h1, h2, h3, h4, .hand-title, .card-title, .section-title, .sec-title, strong {
+    color: #ffffff;
+  }
+  header, .header, .page-header, .doc-header {
+    border-color: #2d333b !important;
+    background: transparent !important;
+    color: #ffffff !important;
+  }
+  .sub, .subtitle, .muted, .section-label, .hcp-meta, .meta, .caption, .note-muted, .small-note {
+    color: #9ca3af !important;
+  }
+
+  /* Surfaces, cards, panels, boxes, toolbars */
+  .card-panel, .toolbar, .bidding-box, .hand-card, .center-compass, .cheat-sheet,
+  .matrix-panel, .drill-card, .quiz-card, .card, .box, .panel, .rule-box, .tip-box,
+  .callout, .example-box, .summary-box, .info-box, .guide-card, .section-card, .light-card,
+  .tier-card, .ladder-card, .note-box, .step-box, .comparison-box {
+    background: #0d1117 !important;
+    border-color: #2d333b !important;
+    color: #e5e7eb !important;
+  }
+  .hand-card.south-card {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.3) !important;
+  }
+  .hand-card.hidden-hand {
+    background: #080b10 !important;
+    border-color: #374151 !important;
+    color: #9ca3af !important;
+  }
+  .hand-header, .hcp-meta { border-color: #262c36 !important; }
+
+  /* Buttons, pills, inputs, selects */
+  .stat-pill, .badge, label.toggle, select, input, button.btn, .key-btn, .matrix-tile, .bid-btn {
+    background: #161b22 !important;
+    border-color: #374151 !important;
+    color: #f3f4f6 !important;
+  }
+  button.btn:hover:not(:disabled), .key-btn:hover:not(:disabled), .bid-btn:hover:not(:disabled) {
+    background: #21262d !important;
+    border-color: #60a5fa !important;
+  }
+  button.btn.active, button.btn.primary {
+    background: #2563eb !important;
+    border-color: #3b82f6 !important;
+    color: #ffffff !important;
+  }
+  .bid-btn.act-pass { background: #14532d !important; border-color: #22c55e !important; color: #86efac !important; }
+  .bid-btn.act-dbl  { background: #450a0a !important; border-color: #ef4444 !important; color: #fca5a5 !important; }
+  .bid-btn.act-rdbl { background: #172554 !important; border-color: #3b82f6 !important; color: #93c5fd !important; }
+  .bid-btn:disabled { opacity: 0.25 !important; background: #090c12 !important; }
+
+  a.hub-back {
+    background: #161b22 !important;
+    border-color: #374151 !important;
+    color: #93c5fd !important;
+  }
+  a.hub-back:hover { background: #1e293b !important; border-color: #60a5fa !important; color: #ffffff !important; }
+
+  /* Traffic Light & Coach / Feedback / Alert banners */
+  .badge-mode, .badge-fresh { background: #172554 !important; border-color: #3b82f6 !important; color: #93c5fd !important; }
+  .badge-warn, .badge-replay { background: #451a03 !important; border-color: #f59e0b !important; color: #fcd34d !important; }
+  .vul-none { background: #1f2937 !important; color: #d1d5db !important; border: 1px solid #374151 !important; }
+  .vul-red  { background: #3b0a0a !important; color: #fca5a5 !important; border: 1px solid #ef4444 !important; }
+  .alert-box { background: #0c192e !important; border-color: #1e3a8a !important; border-left-color: #3b82f6 !important; color: #dbeafe !important; }
+  .coach-bar { background: #0d1117 !important; border-color: #2d333b !important; color: #e5e7eb !important; }
+  .coach-bar.light-red, .red-box, .light-red, .tl-red, .zone-red {
+    background: #2a0e12 !important; border-color: #ef4444 !important; color: #fee2e2 !important;
+  }
+  .coach-bar.light-amber, .amber-box, .light-amber, .tl-amber, .zone-amber, .warn-box {
+    background: #261a07 !important; border-color: #f59e0b !important; color: #fef3c7 !important;
+  }
+  .coach-bar.light-green, .green-box, .light-green, .tl-green, .zone-green, .ok-box {
+    background: #072414 !important; border-color: #22c55e !important; color: #dcfce7 !important;
+  }
+  .feedback.ok  { background: #072414 !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+  .feedback.alt { background: #261a07 !important; border-color: #f59e0b !important; color: #fef3c7 !important; }
+  .feedback.err { background: #2a0e12 !important; border-color: #ef4444 !important; color: #fee2e2 !important; }
+
+  /* Tables on dark mode */
+  table:not(.compass-table) {
+    background: #0d1117 !important;
+    border-color: #2d333b !important;
+    color: #f3f4f6 !important;
+  }
+  table:not(.compass-table) th {
+    background: #161b22 !important;
+    color: #ffffff !important;
+    border-color: #2d333b !important;
+  }
+  table:not(.compass-table) td {
+    border-color: #262c36 !important;
+    color: #e5e7eb !important;
+  }
+  table.auction-table th.seat-you { background: #172554 !important; color: #93c5fd !important; }
+  td.your-turn { background: #3b2606 !important; color: #fcd34d !important; animation: none !important; }
+  code { background: #1f2937 !important; color: #f3f4f6 !important; border: 1px solid #374151; }
+
+  /* 4-Colour Poker Suits on BLACK / DARK backgrounds (Spades = WHITE!) */
+  .suit-s { color: #f8fafc !important; }
+  .suit-h { color: #f87171 !important; }
+  .suit-d { color: #60a5fa !important; }
+  .suit-c { color: #4ade80 !important; }
+  svg path[fill="#000000"], svg path[fill="#111827"], svg path[fill="#111"] { fill: #f8fafc !important; }
+  svg path[fill="#dc2626"], svg path[fill="#b91c1c"], svg path[fill="#e11d48"] { fill: #f87171 !important; }
+  svg path[fill="#0b28e2"], svg path[fill="#2563eb"], svg path[fill="#1d4ed8"] { fill: #60a5fa !important; }
+  svg path[fill="#16a34a"], svg path[fill="#15803d"], svg path[fill="#059669"] { fill: #4ade80 !important; }
+
+  /* Preserve crisp WHITE playing card faces with BLACK Spades & Dark-on-White 4-Colour Poker Pips */
+  .card-tile, .fan-card {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #111827 !important;
+    box-shadow: -2px 2px 6px rgba(0,0,0,0.65) !important;
+  }
+  .card-tile.suit-s, .card-tile .suit-s, .fan-card.suit-s, .fan-card .suit-s { color: #000000 !important; }
+  .card-tile.suit-h, .card-tile .suit-h, .fan-card.suit-h, .fan-card .suit-h { color: #dc2626 !important; }
+  .card-tile.suit-d, .card-tile .suit-d, .fan-card.suit-d, .fan-card .suit-d { color: #0b28e2 !important; }
+  .card-tile.suit-c, .card-tile .suit-c, .fan-card.suit-c, .fan-card .suit-c { color: #16a34a !important; }
+  .card-tile svg path, .fan-card svg path { transition: none; }
+  .card-tile.suit-s svg path, .fan-card.suit-s svg path { fill: #000000 !important; }
+  .card-tile.suit-h svg path, .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .card-tile.suit-d svg path, .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .card-tile.suit-c svg path, .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  /* Ink-saving white print mode preserved */
+  @media print {
+    html, body { background: #ffffff !important; color: #111827 !important; }
+    h1, h2, h3, h4, strong, th { color: #111827 !important; }
+    .card-panel, .card, .box, .panel, .rule-box, .tip-box, .cheat-sheet, .guide-card, table, td, th {
+      background: #ffffff !important; color: #111827 !important; border-color: #9ca3af !important;
+    }
+    .suit-s { color: #000000 !important; }
+    .suit-h { color: #dc2626 !important; }
+    .suit-d { color: #0b28e2 !important; }
+    .suit-c { color: #16a34a !important; }
+    svg path[fill="#000000"], svg path[fill="#f8fafc"] { fill: #000000 !important; }
+    svg path[fill="#dc2626"], svg path[fill="#f87171"] { fill: #dc2626 !important; }
+    svg path[fill="#0b28e2"], svg path[fill="#60a5fa"] { fill: #0b28e2 !important; }
+    svg path[fill="#16a34a"], svg path[fill="#4ade80"] { fill: #16a34a !important; }
+  }
+
+  /* === HORIZONTAL FANNED PLAYING-CARD ROW === */
+  .card-fan-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 7px 4px 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-fan-row.compact-fan {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 4px 2px;
+  }
+  .fan-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 68px;
+    border-radius: 7px;
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #111827 !important;
+    box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.65) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    margin-left: -13px;
+    user-select: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .fan-card:first-child { margin-left: 0 !important; }
+  .fan-card.suit-gap { margin-left: 6px !important; }
+  .fan-card:hover { transform: translateY(-5px); z-index: 15; }
+  .fan-card .fc-top {
+    display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px;
+  }
+  .fan-card .fc-rank {
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 0.92rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1;
+  }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+
+  .fan-card.suit-s { color: #000000 !important; }
+  .fan-card.suit-h { color: #dc2626 !important; }
+  .fan-card.suit-d { color: #0b28e2 !important; }
+  .fan-card.suit-c { color: #16a34a !important; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  /* Compact side-hand cards (West/East revealed) */
+  .compact-fan .fan-card {
+    width: 30px; height: 46px; margin-left: -10px; padding: 2px 3px; border-radius: 5px;
+  }
+  .compact-fan .fan-card.suit-gap { margin-left: 3px !important; }
+  .compact-fan .fan-card .fc-rank { font-size: 0.74rem; }
+  .compact-fan .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+  .compact-fan .fan-card .fc-bot .suit-icon { width: 13px; height: 14px; }
+
+  /* Card Memory Trainer highlight & Active Play button cards */
+  .fan-card.fc-hl-suit { border-top: 3px solid #3b82f6 !important; }
+  .fan-card.fc-hl-card {
+    border: 2.5px solid #eab308 !important; background: #fef9c3 !important;
+    transform: translateY(-5px); z-index: 12;
+  }
+  button.fan-card.fc-playable {
+    cursor: pointer;
+    border: 2.5px solid #2563eb !important;
+    background: #eff6ff !important;
+    transform: translateY(-7px);
+    z-index: 20;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.55), 0 6px 14px rgba(0,0,0,0.7) !important;
+    animation: pulseCard 1.1s infinite ease-in-out;
+  }
+
+  @media (max-width: 540px) {
+    .fan-card {
+      width: 37px; height: 57px; margin-left: -10px; padding: 3px 3px; border-radius: 6px;
+    }
+    .fan-card.suit-gap { margin-left: 4px !important; }
+    .fan-card .fc-rank { font-size: 0.8rem; }
+    .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+    .fan-card .fc-bot .suit-icon { width: 15px; height: 16px; }
+  }
+
+  /* === ANDROID SMALL-SCREEN RESPONSIVE PASS === */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .container { max-width: 100%; }
+  header h1 { flex-wrap: wrap; }
+
+  @media (max-width: 700px) {
+    /* Collapse any 2- or 3-column print/desktop grids in guides & cheat sheets to 1 column */
+    .grid, .grid-2, .grid-3, .two-col, .three-col, .lights-grid, .cards-grid,
+    .ladder-grid, .cheat-grid, .compare-grid, .summary-grid, .cols-2, .cols-3,
+    .verdict-row, .topic-bars, .main-grid, .arena-grid, .work-grid, .table-top-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .header, header { flex-direction: column; align-items: flex-start !important; gap: 8px !important; }
+    .stats-bar { width: 100%; justify-content: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 8px 8px 34px !important; font-size: 14px; }
+    .card-panel, .exam-card, .studio-card, .trainer-card, .arena-card, .hand-panel, .panel-box {
+      padding: 10px 9px !important;
+    }
+    /* Comfortable thumb tap targets on phones */
+    button.btn, select.mode-select, .bid-btn, .ans-btn, .choice-btn, .key-btn {
+      min-height: 38px;
+    }
+    .bid-btn { padding: 8px 2px !important; font-size: 0.86rem !important; }
+    .num-pills { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-6, .keypad-grid.cols-7 { grid-template-columns: repeat(5, 1fr) !important; }
+    .keypad-grid.cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    .matrix-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .center-compass { padding: 6px 4px !important; font-size: 0.74rem !important; }
+    .hand-banner { gap: 6px !important; }
+    .action-footer { gap: 6px !important; }
+    .action-footer .btn { flex: 1 1 auto; text-align: center; }
+    .table-scroll { margin-bottom: 10px; }
+  }
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -262,27 +536,15 @@
     <!-- Left Column: 4-Hand Compass Table + Auction -->
     <div class="card-panel">
       <table class="compass-table">
-        <tr>
-          <td></td>
-          <td id="seatN"></td>
-          <td></td>
-        </tr>
-        <tr>
-          <td id="seatE"></td>
-          <td id="centerCell"></td>
-          <td id="seatW"></td>
-        </tr>
-        <tr>
-          <td></td>
-          <td id="seatS"></td>
-          <td></td>
-        </tr>
+        <tr><td id="seatN" colspan="3"></td></tr>
+        <tr><td id="seatW"></td><td id="centerCell"></td><td id="seatE"></td></tr>
+        <tr><td id="seatS" colspan="3"></td></tr>
       </table>
 
       <div style="margin-top: 12px;">
         <div class="section-label">
           <span>Auction</span>
-          <span id="parBanner" style="text-transform:none; color:#111827;"></span>
+          <span id="parBanner" style="text-transform:none; color:#f3f4f6;"></span>
         </div>
         <table class="auction-table" id="auctionTable"></table>
         <div id="alertArea"></div>
@@ -1284,10 +1546,32 @@ function buildBiddingGrid() {
   });
 }
 
+
+  function buildCardFanHTML(suitsObj, compact) {
+    const order = ["S", "H", "D", "C"];
+    const clsMap = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+    let html = `<div class="card-fan-row${compact ? " compact-fan" : ""}">`;
+    let firstCard = true;
+    for (const s of order) {
+      const str = (suitsObj[s] || "");
+      const arr = Array.isArray(str) ? str : str.split("").filter(Boolean);
+      let firstInSuit = true;
+      for (const r of arr) {
+        const disp = r === "T" ? "10" : r;
+        const gapCls = (!firstCard && firstInSuit) ? " suit-gap" : "";
+        html += `<div class="fan-card ${clsMap[s]}${gapCls}"><div class="fc-top"><span class="fc-rank">${disp}</span>${SVGS[s]}</div><div class="fc-bot">${SVGS[s]}</div></div>`;
+        firstCard = false;
+        firstInSuit = false;
+      }
+    }
+    html += `</div>`;
+    return html;
+  }
+
 function renderHandCard(seat, label, handStr, isVisible, showCounts) {
   if (!isVisible) {
     return `<div class="hand-card hidden-hand">
-      <div style="font-weight:700;color:#374151;margin-bottom:4px;">${label}</div>
+      <div style="font-weight:700;color:#e5e7eb;margin-bottom:4px;">${label}</div>
       <div>Hidden during auction</div>
     </div>`;
   }
@@ -1296,15 +1580,13 @@ function renderHandCard(seat, label, handStr, isVisible, showCounts) {
   const lp = calcLen(handStr);
   const sh = calcShape(handStr);
   const isSouth = seat === "S";
+  const compact = (seat === "W" || seat === "E");
   const countStr = showCounts
     ? `<span><strong>${h} HCP</strong>${lp ? ` + ${lp} len = <strong>${h + lp}</strong>` : ""}</span><span>${sh}</span>`
-    : `<span style="color:#6b7280;">Count mentally (HCP hidden)</span><span>${sh}</span>`;
+    : `<span style="color:#9ca3af;">Count mentally (HCP hidden)</span><span>${sh}</span>`;
   return `<div class="hand-card ${isSouth ? "south-card" : ""}">
     <div class="hand-header"><span>${label}</span><span>${showCounts ? h + " HCP" : ""}</span></div>
-    <div class="suit-line">${SVGS.S} ${fmtSuitCards(sp, "suit-s")}</div>
-    <div class="suit-line">${SVGS.H} ${fmtSuitCards(he, "suit-h")}</div>
-    <div class="suit-line">${SVGS.D} ${fmtSuitCards(di, "suit-d")}</div>
-    <div class="suit-line">${SVGS.C} ${fmtSuitCards(cl, "suit-c")}</div>
+    ${buildCardFanHTML({ S: sp, H: he, D: di, C: cl }, compact)}
     <div class="hcp-meta">${countStr}</div>
   </div>`;
 }
@@ -1396,7 +1678,7 @@ function renderAll() {
   document.getElementById("centerCell").innerHTML = `<div class="center-compass">
     <div>Dealer: ${h.dealer}</div>
     <div class="vul-tag ${vulClass}">Vul: ${h.vul}</div>
-    <div style="margin-top:6px;font-size:0.72rem;color:#6b7280;font-weight:600;">N↑ · E← · W→ · S↓</div>
+    <div style="margin-top:6px;font-size:0.72rem;color:#6b7280;font-weight:600;">N↑ · W← · E→ · S↓</div>
   </div>`;
 
   // Auction table
