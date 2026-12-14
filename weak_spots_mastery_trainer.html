@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYC Weak-Spots Mastery Trainer (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 16px 20px 36px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit styling on dark backgrounds */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.38rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .stat-pill {
+    border: 1px solid #374151; border-radius: 999px; padding: 4px 11px; background: #161b22; font-weight: 600; color: #f3f4f6;
+  }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+
+  /* Toolbar & Mastery Bar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .filter-group, .toggle-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  button.btn.active, button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.danger { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+  button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 5px 9px; border: 1px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+  }
+
+  .mastery-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #0d1117; border: 1px solid #2d333b;
+  }
+  .mastery-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.84rem; color: #d1d5db; }
+  .mastery-bar-wrap {
+    flex: 1 1 200px; max-width: 340px; height: 10px; border-radius: 999px;
+    background: #1f2937; border: 1px solid #374151; overflow: hidden;
+  }
+  .mastery-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80);
+    transition: width 0.25s ease;
+  }
+  .mastery-dots {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22;
+  }
+  .mastery-dots.m0 { color: #9ca3af; border-color: #374151; }
+  .mastery-dots.m1 { color: #fcd34d; border-color: #f59e0b; background: #3b2606; }
+  .mastery-dots.m2 { color: #86efac; border-color: #22c55e; background: #072414; }
+
+  /* Victory Screen */
+  .victory-card {
+    display: none; text-align: center; padding: 28px 20px; border-radius: 10px;
+    background: #072414; border: 2px solid #22c55e; margin-bottom: 16px;
+  }
+  .victory-card.show { display: block; }
+  .victory-card h2 { margin: 0 0 8px 0; color: #86efac; font-size: 1.4rem; }
+  .victory-card p { margin: 0 0 16px 0; color: #dcfce7; font-size: 0.94rem; }
+
+  /* Main Layout */
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #ffffff; }
+  .badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #d1d5db;
+  }
+  .badge-neg { background: #3b0a0a; border-color: #ef4444; color: #fca5a5; }
+  .badge-utl { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-replay { background: #451a03; border-color: #f59e0b; color: #fcd34d; }
+  .nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.2fr 0.95fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* Compass Table */
+  .card-panel {
+    border: 1px solid #2d333b; border-radius: 8px; padding: 12px; background: #0d1117;
+  }
+  .compass-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compass-table td { vertical-align: middle; padding: 5px; width: 33.33%; }
+  .hand-card {
+    border: 1.5px solid #2d333b; border-radius: 7px; padding: 8px 10px; background: #0d1117;
+    min-height: 112px; color: #e5e7eb;
+  }
+  .hand-card.south-card {
+    border-color: #3b82f6; border-width: 2px; box-shadow: 0 0 0 1px rgba(59,130,246,0.35);
+  }
+  .hand-card.hidden-hand {
+    background: #080b10; border: 1.5px dashed #374151; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; color: #9ca3af; font-size: 0.84rem;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-weight: 700; font-size: 0.8rem; border-bottom: 1px solid #262c36; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .hcp-meta {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed #262c36;
+    font-size: 0.78rem; color: #9ca3af; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  }
+  .center-compass {
+    border: 1.5px dashed #374151; border-radius: 7px; padding: 10px 6px; text-align: center;
+    background: #080b10; font-size: 0.82rem; font-weight: 700; color: #e5e7eb;
+  }
+  .vul-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; font-size: 0.76rem; }
+  .vul-none { background: #1f2937; color: #d1d5db; border: 1px solid #374151; }
+  .vul-red { background: #3b0a0a; color: #fca5a5; border: 1px solid #ef4444; }
+
+  /* Auction */
+  .section-label {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; margin: 0 0 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  table.auction-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 0.92rem; background: #0d1117; }
+  table.auction-table th, table.auction-table td {
+    border: 1px solid #262c36; padding: 6px 4px; text-align: center; width: 25%;
+  }
+  table.auction-table th { background: #161b22; font-size: 0.8rem; font-weight: 700; color: #ffffff; }
+  table.auction-table th.seat-you { background: #172554; color: #93c5fd; }
+  td.your-turn { background: #3b2606; font-weight: 800; color: #fcd34d; }
+
+  .alert-box {
+    font-size: 0.82rem; background: #0c192e; border: 1px solid #1e3a8a; border-left: 4px solid #3b82f6;
+    border-radius: 5px; padding: 6px 9px; margin-bottom: 10px; color: #dbeafe;
+  }
+  .orig-box {
+    margin-top: 10px; border: 1px solid #b45309; border-left: 4px solid #f59e0b;
+    border-radius: 6px; padding: 8px 10px; background: #261a07; font-size: 0.83rem; color: #fef3c7;
+  }
+  .orig-box-title { font-weight: 800; color: #fcd34d; margin-bottom: 5px; }
+  .orig-box td.orig-you { background: #3b2606; color: #fcd34d; font-weight: 800; }
+  .orig-meta { color: #fde68a; font-size: 0.81rem; }
+
+  /* Coach & Feedback */
+  .coach-bar {
+    border: 1px solid #2d333b; border-left: 5px solid #3b82f6; border-radius: 6px;
+    padding: 9px 11px; margin-bottom: 12px; background: #0d1117; font-size: 0.88rem; color: #e5e7eb;
+  }
+  .coach-bar.light-red { border-left-color: #ef4444; background: #2a0e12; color: #fee2e2; }
+  .coach-bar.light-amber { border-left-color: #f59e0b; background: #261a07; color: #fef3c7; }
+  .coach-bar.light-green { border-left-color: #22c55e; background: #072414; color: #dcfce7; }
+  .coach-light-title { font-weight: 800; margin-bottom: 3px; font-size: 0.86rem; }
+
+  /* Bidding Box */
+  .bidding-box { border: 1px solid #2d333b; border-radius: 8px; padding: 10px; background: #0d1117; }
+  .bid-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+  .bid-btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 5px; padding: 7px 2px;
+    font-size: 0.92rem; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 2px; transition: transform 0.06s, background 0.1s;
+  }
+  .bid-btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.28; cursor: not-allowed; background: #090c12; }
+  .bid-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+  .bid-btn.act-pass { background: #14532d; border-color: #22c55e; color: #86efac; }
+  .bid-btn.act-dbl  { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+  .bid-btn.act-rdbl { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+
+  .feedback { margin-top: 12px; border-radius: 7px; padding: 11px 13px; font-size: 0.9rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.alt { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 4px 0; font-size: 0.98rem; }
+  .mastery-note {
+    margin-top: 7px; padding: 5px 8px; border-radius: 5px; background: rgba(0,0,0,0.35);
+    font-size: 0.83rem; font-weight: 700;
+  }
+  .feedback-actions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  /* White Playing Cards */
+  .card-fan-row {
+    display: flex; flex-wrap: nowrap; align-items: center;
+    padding: 7px 4px 4px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .card-fan-row.compact-fan { flex-wrap: wrap; row-gap: 4px; padding: 4px 2px; }
+  .fan-card {
+    position: relative; flex: 0 0 auto; width: 46px; height: 68px; border-radius: 7px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; color: #111827;
+    box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.65);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; margin-left: -13px; user-select: none;
+    transition: transform 0.12s ease;
+  }
+  .fan-card:first-child { margin-left: 0; }
+  .fan-card.suit-gap { margin-left: 6px; }
+  .fan-card:hover { transform: translateY(-5px); z-index: 15; }
+  .fan-card .fc-top { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; }
+  .fan-card .fc-rank { font-size: 0.92rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+
+  .fan-card.suit-s { color: #000000; }
+  .fan-card.suit-h { color: #dc2626; }
+  .fan-card.suit-d { color: #0b28e2; }
+  .fan-card.suit-c { color: #16a34a; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  .compact-fan .fan-card { width: 30px; height: 46px; margin-left: -10px; padding: 2px 3px; border-radius: 5px; }
+  .compact-fan .fan-card.suit-gap { margin-left: 3px; }
+  .compact-fan .fan-card .fc-rank { font-size: 0.74rem; }
+  .compact-fan .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+  .compact-fan .fan-card .fc-bot .suit-icon { width: 13px; height: 14px; }
+
+  /* Reference Strip */
+  .cheat-sheet {
+    margin-top: 16px; border: 1px solid #2d333b; border-radius: 8px; padding: 12px 14px;
+    background: #0d1117; font-size: 0.84rem; color: #d1d5db;
+  }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+  .cheat-item { border-left: 3px solid #3b82f6; padding-left: 9px; }
+  .cheat-item.accent-red { border-left-color: #ef4444; }
+  .cheat-item a { color: #60a5fa; text-decoration: none; font-weight: 700; }
+  .cheat-item a:hover { text-decoration: underline; }
+
+  @media (max-width: 700px) {
+    header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .stats-bar { width: 100%; }
+  }
+  @media (max-width: 540px) {
+    body { padding: 8px 8px 34px; font-size: 14px; }
+    header h1 { font-size: 1.15rem; }
+    .card-panel { padding: 10px 9px; }
+    .compass-table td { padding: 2px; }
+    .hand-card { padding: 5px 6px; min-height: 92px; }
+    .hand-header { font-size: 0.7rem; }
+    .fan-card { width: 37px; height: 57px; margin-left: -10px; padding: 3px; border-radius: 6px; }
+    .fan-card.suit-gap { margin-left: 4px; }
+    .fan-card .fc-rank { font-size: 0.8rem; }
+    .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+    .fan-card .fc-bot .suit-icon { width: 15px; height: 16px; }
+    button.btn, .bid-btn { min-height: 38px; }
+    .bid-btn { padding: 8px 2px; font-size: 0.86rem; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Weak-Spots Mastery Trainer
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Accuracy: <strong id="statScore">0 / 0</strong> (<span id="statPct">&mdash;</span>)</span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <button class="btn" id="btnResetStats" title="Reset mastery &amp; stats">Reset Mastery</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group" id="filterGroup">
+      <button class="btn active" data-filter="all">All Topics (24)</button>
+      <button class="btn" data-filter="negdbl">Negative Doubles (14)</button>
+      <button class="btn" data-filter="upline">Bid Up the Line (10)</button>
+      <button class="btn" data-filter="replays">T24902 Originals (2)</button>
+    </div>
+    <div class="toggle-group">
+      <label class="toggle" title="In Mastery Queue, each hand must be solved cleanly 2x in a row to graduate. Missed hands come back in 2-3 hands!">
+        <input type="checkbox" id="chkMasteryMode" checked> Mastery Queue (2&times;)
+      </label>
+      <label class="toggle"><input type="checkbox" id="chkCoach" checked> Coach Hints</label>
+      <label class="toggle"><input type="checkbox" id="chkHcp" checked> Show South HCP</label>
+      <button class="btn" id="btnShuffle">Shuffle Queue</button>
+    </div>
+  </div>
+
+  <div class="mastery-strip">
+    <div class="mastery-meta">
+      <span><strong id="masteryLabel">Mastered: 0 / 24</strong> (<span id="masteryPct">0%</span>)</span>
+      <span id="queueLabel">Queue: 24 remaining</span>
+    </div>
+    <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="masteryBarFill"></div></div>
+  </div>
+
+  <div class="victory-card" id="victoryCard">
+    <h2>&#127942; Deck Mastered!</h2>
+    <p id="victoryMsg">You solved every deal in this deck cleanly 2&times; in a row!</p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn primary" id="btnRedrillDeck">Reset This Deck &amp; Drill Again</button>
+      <button class="btn" id="btnSwitchBrowse">Browse All Deals</button>
+    </div>
+  </div>
+
+  <div id="trainerWorkspace">
+    <div class="hand-banner">
+      <div class="hand-title">
+        <span id="handCounter">Queue: 1 / 24</span>
+        <span id="handMasteryPill" class="mastery-dots m0">○○ 0/2</span>
+        <span id="handBadge" class="badge"></span>
+        <span id="handTitle"></span>
+      </div>
+      <div class="nav-group">
+        <button class="btn" id="btnPrev">&larr; Prev</button>
+        <button class="btn" id="btnOrig" style="display:none;">Show Original T24902</button>
+        <button class="btn" id="btnReveal">Reveal All 4 Hands</button>
+        <button class="btn primary" id="btnNext">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Column: Compass + Auction -->
+      <div class="card-panel">
+        <table class="compass-table">
+          <tr><td id="seatN" colspan="3"></td></tr>
+          <tr><td id="seatW"></td><td id="centerCell"></td><td id="seatE"></td></tr>
+          <tr><td id="seatS" colspan="3"></td></tr>
+        </table>
+
+        <div style="margin-top: 12px;">
+          <div class="section-label">
+            <span>Auction</span>
+            <span id="parBanner"></span>
+          </div>
+          <table class="auction-table" id="auctionTable"></table>
+          <div id="alertArea"></div>
+          <div id="origArea"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Coach + Bidding Box + Feedback -->
+      <div class="card-panel">
+        <div class="section-label">
+          <span>Your Call (South)</span>
+          <span id="stepIndicator"></span>
+        </div>
+
+        <div class="coach-bar" id="coachBar"></div>
+
+        <div class="bidding-box" id="biddingBox">
+          <div class="bid-grid" id="bidGrid"></div>
+          <div class="bid-actions">
+            <button class="bid-btn act-pass" data-bid="P">PASS</button>
+            <button class="bid-btn act-dbl" data-bid="X">DBL (X)</button>
+            <button class="bid-btn act-rdbl" data-bid="XX">RDBL</button>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedbackBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focused Weak-Spots Quick Reference -->
+  <div class="cheat-sheet">
+    <strong>Weak-Spots Quick Reference (Mastery Rules)</strong>
+    <div class="cheat-grid">
+      <div class="cheat-item accent-red">
+        <strong>1. Negative Doubles (X) vs. New Suit:</strong><br>
+        &bull; <strong>4 cards</strong> in unbid major = <strong>Negative Double (X)</strong> (1-level: 6+, 2-level: 8+, 3-level: 10+ HCP).<br>
+        &bull; <strong>5+ cards</strong> at 2/3-level (10+/12+ HCP) = <strong>Bid your suit</strong> naturally!<br>
+        &bull; Over <code>1C–(1H)</code>: <strong>X = exact 4S</strong>; <strong>1S = 5+ S</strong>.<br>
+        &bull; Already have 3+ support for partner's major? <strong>Raise first!</strong><br>
+        &rarr; <a href="negative_doubles_cheat_sheet.html">1-Page Negative Doubles Cheat Sheet</a>
+      </div>
+      <div class="cheat-item">
+        <strong>2. Bid Up the Line (4&ndash;4 Suits):</strong><br>
+        &bull; With <strong>4&ndash;4 in two suits</strong> (responding OR advancing a Takeout Double OR opener rebidding), ALWAYS bid the <strong>cheaper suit first</strong> (<code>1H/2H</code> before <code>1S/2S</code>) &mdash; ignore honour quality!<br>
+        &bull; <strong>Critical Exception (5&ndash;4):</strong> With 5 spades and 4 hearts, ALWAYS bid the <strong>5-card suit first</strong>!<br>
+        &rarr; <a href="t24902_bidding_trainer.html">Full T24902 Tournament Replay Trainer</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUIT_SVG = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+const SUIT_CLASS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SEATS = ["W", "N", "E", "S"];
+const LEVEL_SUITS = ["C", "D", "H", "S", "NT"];
+
+const HANDS_DATA = [
+  {
+    "id": "ws-neg-01",
+    "topic": "negdbl",
+    "badge": "T24902 Bd 16 \u00b7 Neg Double",
+    "isReplay": true,
+    "title": "Over 1D \u2013 (2S) With 4 Hearts & Spade Stoppers",
+    "dealer": "W",
+    "vul": "EW",
+    "hands": {
+      "W": {
+        "S": "T9",
+        "H": "Q7654",
+        "D": "K6",
+        "C": "AJ98"
+      },
+      "N": {
+        "S": "54",
+        "H": "AJ",
+        "D": "AQ742",
+        "C": "K632"
+      },
+      "E": {
+        "S": "QJ87632",
+        "H": "T2",
+        "D": "T9",
+        "C": "T5"
+      },
+      "S": {
+        "S": "AK",
+        "H": "K983",
+        "D": "J853",
+        "C": "Q74"
+      }
+    },
+    "par": "3NT by S (+460 / +490)",
+    "tableNote": "Negative Double shows 4H without promising 5. When partner rebids 3C (denying 4H), 3NT with SAK is easy and avoids the 4\u20132 heart trap.",
+    "orig": {
+      "calls": [
+        "P",
+        "1D",
+        "2S",
+        "3H",
+        "P",
+        "4H",
+        "P",
+        "P",
+        "P"
+      ],
+      "result": "4H -2 by S (-100, 0.00%). Tables that used Negative Double -> 3C -> 3NT made 11 tricks for +460 (84.78%)."
+    },
+    "steps": [
+      {
+        "prefix": [
+          "P",
+          "1D",
+          "2S"
+        ],
+        "alerts": {
+          "2S": "Weak Jump Overcall (6+ S, 5\u201310 HCP)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 COMPETITIVE DECISION \u2014 13 HCP, 4 Hearts, Double Spade Stopper",
+        "partnerClue": "Partner opened 1D and East preempted 2S. You have 13 HCP and ONLY 4 hearts. What shows 4H without promising 5+?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [
+          "3NT"
+        ],
+        "finishOn": [
+          "3NT"
+        ],
+        "explain": "Double (Negative Double) is textbook! It shows 10+ HCP and 4 hearts (without promising 5). If partner has 4H you play 4H; if not, you can bid 3NT next. (Immediate 3NT is also playable with SAK, though X keeps a 4\u20134 heart fit alive.)",
+        "traps": {
+          "3H": "3H at the 3-level promises a 5+ card heart suit and game-forcing values! With only 4 hearts, partner will raise on AJ into a 4\u20132 fit. Use a Negative Double (X) with 4 hearts!",
+          "2NT": "2NT is only invitational (~10\u201311 HCP) \u2014 with 13 HCP opposite an opening bid, you belong in game. Start with a Negative Double (X) or jump to 3NT.",
+          "P": "Never pass with 13 HCP opposite partner's opening bid! You have game values."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "3C",
+          "P"
+        ],
+        "alerts": {
+          "3C": "Natural 4+ C, denies 4 hearts"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 GAME FORCE \u2014 Partner Denied 4 Hearts",
+        "partnerClue": "Partner rebid 3C (no 4-card heart fit). You have 13 HCP and SAK locked up tight. Place the contract!",
+        "best": [
+          "3NT"
+        ],
+        "acceptable": [],
+        "explain": "3NT! Partner denied 4 hearts, you have 25+ combined HCP, and SAK gives two rock-solid spade stoppers. 3NT rolls home with 11\u201312 tricks.",
+        "traps": {
+          "3H": "Partner already denied 4 hearts by bidding 3C instead of 3H. Do not insist on a 4-card suit \u2014 bid 3NT!",
+          "3D": "3D is only a partscore preference with game values (13 HCP opposite an opener). Bid 3NT!",
+          "P": "Passing 3C leaves game on the table with 27 combined HCP and SAK stopped twice!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-02",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 Both Majors",
+    "title": "1C \u2013 (1D) \u2013 ? Holding BOTH 4-Card Majors",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "AT75",
+        "H": "Q62",
+        "D": "94",
+        "C": "AKJ3"
+      },
+      "E": {
+        "S": "2",
+        "H": "K85",
+        "D": "AKQJ83",
+        "C": "T82"
+      },
+      "S": {
+        "S": "KQ84",
+        "H": "AJ73",
+        "D": "62",
+        "C": "954"
+      },
+      "W": {
+        "S": "J963",
+        "H": "T94",
+        "D": "T75",
+        "C": "Q76"
+      }
+    },
+    "par": "4S by N/S",
+    "tableNote": "After 1C \u2013 (1D), a Negative Double promises BOTH 4-card majors (4H + 4S) and 6+ HCP! Bidding 1H or 1S denies the other major unless you are strong enough to bid twice.",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "1D"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE SPOT \u2014 10 HCP, Exact 4\u20134 Majors",
+        "partnerClue": "Partner opened 1C and East overcalled 1D. You hold 4 spades AND 4 hearts (10 HCP). Which single call shows BOTH majors at once?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! Over 1C \u2013 (1D), X specifically promises 4 hearts AND 4 spades (6+ HCP). Now partner can pick whichever 4-card major they hold.",
+        "traps": {
+          "1H": "1H works with only hearts, but over 1C \u2013 (1D) a Negative Double (X) is better because it shows BOTH 4-card majors immediately!",
+          "1S": "Never skip 4 hearts to bid 1S \u2014 and over 1C \u2013 (1D), X shows BOTH 4-card majors in one bid!",
+          "1NT": "1NT denies a 4-card major and needs a diamond stopper (you hold D62!). Use X."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "1S",
+          "P"
+        ],
+        "alerts": {
+          "1S": "4 spades, minimum opener (12\u201315)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 INVITATIONAL RAISE \u2014 4\u20134 Spade Fit Found!",
+        "partnerClue": "Partner bid 1S (showing 4 spades, 12\u201315 HCP). You have 10 HCP + 1 doubleton diamond = 11 Dummy Points. Invite game!",
+        "best": [
+          "3S"
+        ],
+        "acceptable": [],
+        "explain": "3S! With 10 HCP + 1 for the diamond doubleton (11 Dummy Points), jump to 3S to invite game (10\u201312). Partner accepts with 14 HCP.",
+        "traps": {
+          "2S": "2S only shows 6\u20139 points. With 11 Dummy Points and a 4\u20134 major fit, invite with 3S!",
+          "4S": "4S is slightly aggressive with 10 HCP opposite a 12\u201315 minimum \u2014 invite with 3S and let opener decide.",
+          "P": "Never pass 1S with 11 Dummy Points and a confirmed 4\u20134 spade fit!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-03",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 4 Hearts",
+    "title": "1D \u2013 (1S) \u2013 ? With 4 Hearts & 8 HCP",
+    "dealer": "N",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "84",
+        "H": "AQ72",
+        "D": "AK962",
+        "C": "J5"
+      },
+      "E": {
+        "S": "AKT952",
+        "H": "T6",
+        "D": "753",
+        "C": "KT"
+      },
+      "S": {
+        "S": "73",
+        "H": "KJ95",
+        "D": "Q84",
+        "C": "Q762"
+      },
+      "W": {
+        "S": "QJ6",
+        "H": "843",
+        "D": "JT",
+        "C": "A9843"
+      }
+    },
+    "par": "4H by N/S",
+    "tableNote": "Over 1D \u2013 (1S), 2H requires 5+ hearts and 10+ HCP. A Negative Double (X) needs only 6+ HCP and guarantees 4+ hearts.",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "1S"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE SPOT \u2014 8 HCP, 4 Hearts",
+        "partnerClue": "Partner opened 1D and East overcalled 1S. You have 8 HCP and 4 hearts. Can you bid 2H?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! Over 1D \u2013 (1S), X guarantees 4+ hearts and 6+ HCP. Bidding 2H directly would promise 5+ hearts and 10+ HCP.",
+        "traps": {
+          "2H": "2H at the 2-level promises 5+ hearts AND 10+ HCP! With only 4 hearts and 8 HCP, use a Negative Double (X).",
+          "2D": "2D hides your 4-card heart suit! Always look for a 4\u20134 major fit first with a Negative Double (X).",
+          "1NT": "1NT promises a spade stopper (you hold S73!) and denies 4 hearts. Bid X."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3H",
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-04",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 Bid 5-Card Suit",
+    "title": "1D \u2013 (1S) \u2013 ? Holding FIVE Hearts & 11 HCP",
+    "dealer": "N",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "K5",
+        "H": "Q73",
+        "D": "AQ862",
+        "C": "J85"
+      },
+      "E": {
+        "S": "QJT43",
+        "H": "T962",
+        "D": "JT",
+        "C": "AQ"
+      },
+      "S": {
+        "S": "62",
+        "H": "AKJ84",
+        "D": "953",
+        "C": "K74"
+      },
+      "W": {
+        "S": "A987",
+        "H": "5",
+        "D": "K74",
+        "C": "T9632"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Don't overuse Negative Doubles! When you hold 5+ cards in the unbid major AND 10+ HCP, bid your suit naturally (2H) so partner knows 3-card support is an 8-card fit.",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "1S"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 NATURAL 2-LEVEL SUIT \u2014 11 HCP, 5 Hearts!",
+        "partnerClue": "Look closely at your heart length! Partner opened 1D, East overcalled 1S. You have 11 HCP and FIVE hearts (HAKJ84). Double or 2H?",
+        "best": [
+          "2H"
+        ],
+        "acceptable": [],
+        "explain": "2H! With 5+ hearts and 10+ HCP, bid 2H directly! Now partner knows you have 5 hearts and can raise with 3-card support (HQ73) to reach 4H.",
+        "traps": {
+          "X": "Watch out! X suggests only 4 hearts, so partner with 3 hearts (HQ73) won't know you have an 8-card fit. With 5+ hearts and 10+ HCP, bid 2H naturally!",
+          "3H": "A jump to 3H is unnecessary (and often played as weak or invitational depending on partnership). Standard SAYC 2H is forcing one round!",
+          "2D": "Never hide a 5-card major (HAKJ84) behind a minor-suit raise! Bid 2H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3H",
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-05",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 Exact 4S",
+    "title": "1C \u2013 (1H) \u2013 ? With EXACTLY 4 Spades",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "KQ72",
+        "H": "85",
+        "D": "A63",
+        "C": "KQ94"
+      },
+      "E": {
+        "S": "63",
+        "H": "KJT94",
+        "D": "98",
+        "C": "AJ53"
+      },
+      "S": {
+        "S": "AJ95",
+        "H": "63",
+        "D": "KT74",
+        "C": "862"
+      },
+      "W": {
+        "S": "T84",
+        "H": "AQ72",
+        "D": "QJ52",
+        "C": "T7"
+      }
+    },
+    "par": "4S by N/S",
+    "tableNote": "Key SAYC distinction over 1C/1D \u2013 (1H): Double shows EXACTLY 4 spades (6+ HCP), while bidding 1S promises 5+ spades!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "1H"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE SPOT \u2014 8 HCP, Exact 4 Spades",
+        "partnerClue": "Partner opened 1C and East overcalled 1H. You have 8 HCP and EXACTLY 4 spades. Remember the 4S vs 5S rule over 1H!",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! After 1C \u2013 (1H), X shows EXACTLY 4 spades (6+ HCP), whereas 1S promises 5+ spades. Partner now knows how many spades you hold!",
+        "traps": {
+          "1S": "In SAYC, over a 1H overcall, bidding 1S promises 5+ spades! With EXACTLY 4 spades, use a Negative Double (X).",
+          "1NT": "1NT needs a heart stopper (you have H63!) and denies 4 spades. Use X.",
+          "P": "Don't pass with 8 HCP and 4 spades! Make a Negative Double (X)."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2S",
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-06",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 5+ Spades",
+    "title": "1C \u2013 (1H) \u2013 ? Holding FIVE Spades",
+    "dealer": "N",
+    "vul": "Both",
+    "hands": {
+      "N": {
+        "S": "A73",
+        "H": "94",
+        "D": "AK62",
+        "C": "K854"
+      },
+      "E": {
+        "S": "965",
+        "H": "AKQJ6",
+        "D": "T83",
+        "C": "62"
+      },
+      "S": {
+        "S": "KQJ84",
+        "H": "52",
+        "D": "Q94",
+        "C": "J73"
+      },
+      "W": {
+        "S": "T2",
+        "H": "T873",
+        "D": "J75",
+        "C": "AQT9"
+      }
+    },
+    "par": "4S by S",
+    "tableNote": "Over 1C \u2013 (1H), bidding 1S immediately promises 5+ spades. Opener can now raise freely with 3-card spade support (SA73)!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "1H"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 NATURAL 1S \u2014 9 HCP, 5 Spades!",
+        "partnerClue": "Same auction: 1C \u2013 (1H) \u2013 ? This time you hold FIVE spades (SKQJ84) and 9 HCP. Double or 1S?",
+        "best": [
+          "1S"
+        ],
+        "acceptable": [],
+        "explain": "1S! Over 1C \u2013 (1H), bidding 1S promises 5+ spades (6+ HCP). Now partner can raise with 3-card support (SA73) to find your 5\u20133 spade fit!",
+        "traps": {
+          "X": "Save X over 1H for EXACTLY 4 spades! With 5+ spades, bid 1S directly so partner knows 3-card support makes an 8-card fit.",
+          "2S": "Jumping to 2S is unnecessary (and often played weak/preemptive in competition). Bid a simple, forcing 1S!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2S",
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-07",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 2-Level",
+    "title": "1D \u2013 (2C) \u2013 ? Both Majors & Game Values",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "96",
+        "H": "KJ94",
+        "D": "AQ973",
+        "C": "A6"
+      },
+      "E": {
+        "S": "AQT",
+        "H": "T5",
+        "D": "J62",
+        "C": "KJT93"
+      },
+      "S": {
+        "S": "KJ84",
+        "H": "AQ73",
+        "D": "K5",
+        "C": "742"
+      },
+      "W": {
+        "S": "7532",
+        "H": "862",
+        "D": "T84",
+        "C": "Q85"
+      }
+    },
+    "par": "4H by N",
+    "tableNote": "Over 1D \u2013 (2C), a Negative Double requires 8+ HCP and usually shows both 4-card majors (or at least one 4-card major with game interest). Once partner bids 2H, jump to 4H with 13 HCP!",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "2C"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE SPOT \u2014 13 HCP, 4\u20134 Majors",
+        "partnerClue": "Partner opened 1D and East overcalled 2C. You have 13 HCP and 4\u20134 in the majors. How do you show both majors without promising 5?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! At the 2-level, X shows 8+ HCP and brings both 4-card majors into the picture without lying about a 5-card suit.",
+        "traps": {
+          "2H": "2H at the 2-level promises 5+ hearts! With 4\u20134 majors, use a Negative Double (X).",
+          "2S": "2S promises 5+ spades AND skips hearts! Use a Negative Double (X).",
+          "2NT": "2NT needs a club stopper (you hold C742!) and hides both 4-card majors. Bid X!"
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "2H",
+          "P"
+        ],
+        "alerts": {
+          "2H": "4 hearts, minimum opener"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 GAME RAISE \u2014 4\u20134 Heart Fit + 13 HCP",
+        "partnerClue": "Partner responded 2H to your Negative Double! You have 13 HCP + 1 for the diamond doubleton = 14 Dummy Points. Bid game!",
+        "best": [
+          "4H"
+        ],
+        "acceptable": [],
+        "explain": "4H! You have 13 HCP (14 Dummy Points) opposite an opening bid with a confirmed 4\u20134 heart fit. Bid game directly!",
+        "traps": {
+          "3H": "3H is only invitational (~10\u201311 points) \u2014 partner could pass with 12\u201313 HCP! With 14 Dummy Points, bid 4H.",
+          "P": "Passing 2H with 13 HCP opposite an opener leaves a cold game on the table!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-08",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 4 Spades",
+    "title": "1H \u2013 (2C) \u2013 ? With 4 Spades & 8 HCP",
+    "dealer": "N",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "KQ72",
+        "H": "AKJ64",
+        "D": "85",
+        "C": "73"
+      },
+      "E": {
+        "S": "T5",
+        "H": "T98",
+        "D": "J72",
+        "C": "AKQJ6"
+      },
+      "S": {
+        "S": "AJ84",
+        "H": "72",
+        "D": "KT63",
+        "C": "854"
+      },
+      "W": {
+        "S": "963",
+        "H": "Q53",
+        "D": "AQ94",
+        "C": "T92"
+      }
+    },
+    "par": "4S by N/S",
+    "tableNote": "Over 1H \u2013 (2C), bidding 2S requires 5+ spades and 10+ HCP. With 4 spades and 8+ HCP, a Negative Double (X) gets you to the 4\u20134 spade fit cleanly.",
+    "steps": [
+      {
+        "prefix": [
+          "1H",
+          "2C"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE SPOT \u2014 8 HCP, 4 Spades",
+        "partnerClue": "Partner opened 1H and East overcalled 2C. You have 8 HCP, 4 spades, and 4 diamonds. What's the textbook call?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! At the 2-level, X shows 8+ HCP and 4 spades (plus diamond tolerance). Bidding 2S would promise 5+ spades and 10+ HCP.",
+        "traps": {
+          "2S": "2S at the 2-level promises 5+ spades AND 10+ HCP! With 4 spades and 8 HCP, use a Negative Double (X).",
+          "2H": "2H promises 3-card heart support \u2014 you only have H72! Use X to find spades or diamonds.",
+          "2D": "2D promises 5+ diamonds and 10+ HCP, and hides your 4-card spade suit! Bid X.",
+          "P": "You have 8 HCP and 4 spades \u2014 enough for a 2-level Negative Double (X)!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2S",
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-09",
+    "topic": "negdbl",
+    "badge": "Neg Double \u2192 3NT",
+    "title": "1H \u2013 (2D) \u2013 ? Check Spades First, Then Place 3NT",
+    "dealer": "N",
+    "vul": "Both",
+    "hands": {
+      "N": {
+        "S": "K7",
+        "H": "AQJ852",
+        "D": "64",
+        "C": "A94"
+      },
+      "E": {
+        "S": "2",
+        "H": "KT4",
+        "D": "A9732",
+        "C": "QJ75"
+      },
+      "S": {
+        "S": "AQ94",
+        "H": "73",
+        "D": "KJ8",
+        "C": "K862"
+      },
+      "W": {
+        "S": "JT8653",
+        "H": "96",
+        "D": "QT5",
+        "C": "T3"
+      }
+    },
+    "par": "3NT / 4H by S/N",
+    "tableNote": "Even with a diamond stopper (DKJ8) and 13 HCP, start with a Negative Double to check for a 4\u20134 spade fit! When partner rebids 2H (denying 4S), bid 3NT.",
+    "steps": [
+      {
+        "prefix": [
+          "1H",
+          "2D"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE FIRST \u2014 13 HCP, 4 Spades + D Stopper",
+        "partnerClue": "Partner opened 1H, East overcalled 2D. You have 13 HCP, 4 spades, and DKJ8. Check for a 4\u20134 spade fit before settling for NT!",
+        "best": [
+          "X"
+        ],
+        "acceptable": [
+          "3NT"
+        ],
+        "finishOn": [
+          "3NT"
+        ],
+        "explain": "Double (Negative Double)! Check for a 4\u20134 spade fit first \u2014 if partner doesn't have 4 spades, you can always bid 3NT next round!",
+        "traps": {
+          "2S": "2S at the 2-level promises 5+ spades! With only 4 spades, use a Negative Double (X).",
+          "2NT": "2NT is only invitational (10\u201311 HCP) \u2014 with 13 HCP opposite an opener, you have game values! Start with X.",
+          "2H": "2H shows 3-card support (6\u20139 pts) \u2014 you only have H73 and 13 HCP! Start with X."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "2H",
+          "P"
+        ],
+        "alerts": {
+          "2H": "6+ hearts, denies 4 spades"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 PLACE GAME \u2014 Partner Denied 4 Spades",
+        "partnerClue": "Partner rebid 2H (6+ hearts, no 4 spades). You have 13 HCP and DKJ8 over the diamond overcaller. Bid game!",
+        "best": [
+          "3NT"
+        ],
+        "acceptable": [
+          "4H"
+        ],
+        "explain": "3NT! You have 13 HCP, DKJ8 sitting right over East's 2D overcall, and stoppers everywhere. (4H is also playable opposite partner's 6-card suit, but 3NT protects your DKJ8 tenace!)",
+        "traps": {
+          "2NT": "2NT is invitational and partner might pass! With 13 HCP opposite an opening bid, bid 3NT.",
+          "P": "Never pass 2H with 13 HCP opposite an opener \u2014 bid 3NT!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-10",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 Too Weak",
+    "title": "1D \u2013 (2C) \u2013 ? Perfect Shape, Wrong HCP!",
+    "dealer": "N",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "A97",
+        "H": "AK8",
+        "D": "AQ853",
+        "C": "94"
+      },
+      "E": {
+        "S": "J642",
+        "H": "Q6",
+        "D": "T4",
+        "C": "AQJ72"
+      },
+      "S": {
+        "S": "Q853",
+        "H": "J742",
+        "D": "96",
+        "C": "853"
+      },
+      "W": {
+        "S": "KT",
+        "H": "T953",
+        "D": "KJ72",
+        "C": "KT6"
+      }
+    },
+    "par": "Pass (Partscore battle)",
+    "tableNote": "Negative Doubles have HCP minimums! 1-level = 6+ HCP; 2-level = 8+ HCP; 3-level = 10+ HCP. With 3 HCP at the 2-level, discipline means PASS.",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "2C"
+        ],
+        "light": "red",
+        "lightLabel": "\ud83d\udd34 DISCIPLINE CHECK \u2014 3 HCP, 4\u20134 Majors",
+        "partnerClue": "You have 4\u20134 in the majors, BUT count your HCP! Partner opened 1D and East bid 2C. What is the minimum HCP for a 2-level Negative Double?",
+        "best": [
+          "P"
+        ],
+        "acceptable": [],
+        "explain": "Pass! A 2-level Negative Double requires 8+ HCP. With only 3 HCP, doubling forces partner to the 2- or 3-level with no assets \u2014 if partner is strong, they can reopen with a double!",
+        "traps": {
+          "X": "Too weak! A Negative Double at the 2-level promises 8+ HCP \u2014 you only have 3 HCP! Don't hang partner at the 2-level.",
+          "2H": "2H promises 5+ hearts AND 10+ HCP \u2014 you have 4 hearts and 3 HCP! Pass.",
+          "2D": "With only 3 HCP and a doubleton diamond, Pass!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-11",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 Fit First",
+    "title": "1S \u2013 (2D) \u2013 ? Support Partner's Major First!",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "AK973",
+        "H": "85",
+        "D": "Q94",
+        "C": "AJ6"
+      },
+      "E": {
+        "S": "2",
+        "H": "Q94",
+        "D": "AKJ865",
+        "C": "T92"
+      },
+      "S": {
+        "S": "QJ84",
+        "H": "KT62",
+        "D": "73",
+        "C": "854"
+      },
+      "W": {
+        "S": "T65",
+        "H": "AJ73",
+        "D": "T2",
+        "C": "KQ73"
+      }
+    },
+    "par": "3S / 4S by N",
+    "tableNote": "Priority #1 in SAYC: when partner opens a 5-card major and you have 3+ card support, RAISE immediately! Don't make a Negative Double looking for a second suit when you already have a 9-card major fit.",
+    "steps": [
+      {
+        "prefix": [
+          "1S",
+          "2D"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 GOLDEN FIT \u2014 4-Card Spade Support (6 HCP + 1 = 7 Dummy Pts)",
+        "partnerClue": "Partner opened 1S (5+ spades) and East overcalled 2D. You have 4 spades AND 4 hearts (6 HCP, 7 Dummy Points). Support spades or double?",
+        "best": [
+          "2S"
+        ],
+        "acceptable": [
+          "3S"
+        ],
+        "explain": "2S! You already have a 9-card spade fit (6 HCP + 1 doubleton = 7 Dummy Points). Raising spades immediately tells partner about the fit right away (preemptive 3S is also playable with 4 trumps under the Law of Total Tricks).",
+        "traps": {
+          "X": "Never make a Negative Double when you have 4-card support for partner's major! Doubling denies a spade fit and pushes you away from your 9-card trump suit.",
+          "2H": "2H promises 5+ hearts and 10+ HCP, AND hides your 4-card spade support! Raise to 2S.",
+          "P": "Never pass with 4-card support and 7 Dummy Points! Bid 2S."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-12",
+    "topic": "negdbl",
+    "badge": "Neg Double \u00b7 Bd 16 Twin",
+    "title": "1D \u2013 (2S) \u2013 ? No Spade Stopper, 4 Hearts \u2014 Partner Fits!",
+    "dealer": "N",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "62",
+        "H": "AJ74",
+        "D": "KQ962",
+        "C": "K5"
+      },
+      "E": {
+        "S": "KQ9753",
+        "H": "83",
+        "D": "874",
+        "C": "A7"
+      },
+      "S": {
+        "S": "84",
+        "H": "KQ95",
+        "D": "AJ3",
+        "C": "Q862"
+      },
+      "W": {
+        "S": "AJT",
+        "H": "T62",
+        "D": "T5",
+        "C": "JT943"
+      }
+    },
+    "par": "4H by N",
+    "tableNote": "Same 1D \u2013 (2S) \u2013 X start as Board 16 \u2014 this time you have NO spade stopper, and partner bids 3H showing 4 hearts. Now you know it's a true 4\u20134 fit and raise to 4H!",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "2S"
+        ],
+        "alerts": {
+          "2S": "Weak Jump Overcall (6+ S, 5\u201310 HCP)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NEGATIVE DOUBLE AT 3-LEVEL \u2014 12 HCP, 4 Hearts, No S Stopper",
+        "partnerClue": "Partner opened 1D and East preempted 2S. You have 12 HCP, 4 hearts, and S84 (no spade stopper). What's the call?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Negative Double)! At the 3-level you need 10+ HCP and 4+ hearts. You can't bid 3H (promises 5+) and you can't bid 3NT (S84 is wide open!).",
+        "traps": {
+          "3H": "3H at the 3-level promises 5+ hearts! With only 4 hearts, make a Negative Double (X).",
+          "3NT": "You have S84 \u2014 wide open to East's 6-card spade suit! Use X.",
+          "3D": "3D ignores your 4-card heart suit and underbids 12 HCP! Use X."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "3H",
+          "P"
+        ],
+        "alerts": {
+          "3H": "4 hearts, minimum opener"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 4\u20134 HEART FIT FOUND \u2014 Bid Game!",
+        "partnerClue": "Partner bid 3H (confirming 4 hearts)! You have 12 HCP + 1 for the spade doubleton = 13 Dummy Points. Finish the auction!",
+        "best": [
+          "4H"
+        ],
+        "acceptable": [],
+        "explain": "4H! Unlike Board 16 where partner bid 3C, here partner bid 3H \u2014 confirming a genuine 4\u20134 heart fit! With 13 Dummy Points, bid 4H.",
+        "traps": {
+          "P": "Don't pass 3H with 12 HCP (13 Dummy Points) opposite an opening bid! Raise to 4H.",
+          "3NT": "You have S84 wide open AND a confirmed 4\u20134 heart fit! Bid 4H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-13",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 3-Level 5-Card",
+    "title": "1C \u2013 (2S) \u2013 ? Holding FIVE Hearts & 13 HCP",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "K5",
+        "H": "Q83",
+        "D": "A762",
+        "C": "AK94"
+      },
+      "E": {
+        "S": "AQJT92",
+        "H": "64",
+        "D": "9",
+        "C": "J753"
+      },
+      "S": {
+        "S": "73",
+        "H": "AKJ95",
+        "D": "K84",
+        "C": "Q62"
+      },
+      "W": {
+        "S": "864",
+        "H": "T72",
+        "D": "QJT53",
+        "C": "T8"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Compare directly with Board 16! Over 2S: 4 hearts = Negative Double (X); 5+ hearts with 12+ HCP = 3H directly (forcing to game)!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "2S"
+        ],
+        "alerts": {
+          "2S": "Weak Jump Overcall (6+ S, 5\u201310 HCP)"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 NATURAL 3-LEVEL SUIT \u2014 13 HCP, FIVE Hearts!",
+        "partnerClue": "Partner opened 1C and East preempted 2S. This time you hold FIVE strong hearts (HAKJ95) and 13 HCP. Double or 3H?",
+        "best": [
+          "3H"
+        ],
+        "acceptable": [],
+        "explain": "3H! With 5+ hearts and game-forcing values (12+ HCP), bid 3H directly! Now partner raises to 4H even with 3-card support (HQ83).",
+        "traps": {
+          "X": "Double suggests only 4 hearts \u2014 partner with 3 hearts (HQ83) won't realize you have an 8-card heart fit! Bid 3H with 5+ hearts and 13 HCP.",
+          "4H": "3H is forcing and leaves room for partner to bid 3NT or cue-bid if slam is on \u2014 bid 3H first.",
+          "3NT": "You have S73 wide open AND a 5-card heart suit! Bid 3H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-neg-14",
+    "topic": "negdbl",
+    "badge": "Contrast \u00b7 Bid 1NT",
+    "title": "1D \u2013 (1S) \u2013 ? Spade Stopper, Only 2 Hearts",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "63",
+        "H": "AK85",
+        "D": "AQ742",
+        "C": "94"
+      },
+      "E": {
+        "S": "A7542",
+        "H": "Q2",
+        "D": "JT8",
+        "C": "QT7"
+      },
+      "S": {
+        "S": "KQ8",
+        "H": "74",
+        "D": "963",
+        "C": "KJ852"
+      },
+      "W": {
+        "S": "JT9",
+        "H": "JT963",
+        "D": "K5",
+        "C": "A63"
+      }
+    },
+    "par": "1NT / 2NT by S",
+    "tableNote": "Never Negative Double without the unbid major! Over 1D \u2013 (1S), X promises 4+ hearts. With SKQ8 and only 2 hearts (9 HCP), bid 1NT (6\u201310 HCP with a spade stopper).",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "1S"
+        ],
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 NO-TRUMP STOPPER \u2014 9 HCP, SKQ8, Only 2 Hearts",
+        "partnerClue": "Partner opened 1D and East overcalled 1S. You have 9 HCP, a great spade stopper (SKQ8), and only TWO hearts. What's your bid?",
+        "best": [
+          "1NT"
+        ],
+        "acceptable": [],
+        "explain": "1NT! In competition, 1NT shows 6\u201310 HCP, a stopper in East's suit (SKQ8), and denies 4 hearts. Perfect description!",
+        "traps": {
+          "X": "A Negative Double over 1D \u2013 (1S) promises 4+ hearts! You only have H74 \u2014 bid 1NT instead.",
+          "2C": "2C at the 2-level requires 10+ HCP (and you have a clean 1NT bid protecting SKQ8!).",
+          "2D": "With SKQ8 sitting over the 1S overcaller, 1NT scores better at Matchpoints and describes your strength & stopper cleanly."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-01",
+    "topic": "upline",
+    "badge": "T24902 Bd 18 \u00b7 Up the Line",
+    "isReplay": true,
+    "title": "Partner's Takeout Double of 1C \u2014 4\u20134 Majors (Stronger Spades)",
+    "dealer": "E",
+    "vul": "NS",
+    "hands": {
+      "W": {
+        "S": "K32",
+        "H": "874",
+        "D": "KQT",
+        "C": "KJT5"
+      },
+      "N": {
+        "S": "T96",
+        "H": "AKJ5",
+        "D": "A863",
+        "C": "86"
+      },
+      "E": {
+        "S": "854",
+        "H": "93",
+        "D": "J754",
+        "C": "AQ72"
+      },
+      "S": {
+        "S": "AQJ7",
+        "H": "QT62",
+        "D": "92",
+        "C": "943"
+      }
+    },
+    "par": "2H +1 / 3H = by S (+140)",
+    "tableNote": "Always bid 4\u20134 suits UP THE LINE (cheaper suit first: 2H before 2S), even when your spades (SAQJ7) look prettier than your hearts (HQT62)! That finds the 4\u20134 heart fit (+140, 65.22%) instead of a 4\u20133 spade fit (-100, 0.00%).",
+    "orig": {
+      "calls": [
+        "P",
+        "P",
+        "1C",
+        "X",
+        "2C",
+        "2S",
+        "P",
+        "P",
+        "P"
+      ],
+      "result": "2S -1 by S (-100, 0.00%). Bidding 2H up the line finds the 4\u20134 heart fit for +140 (65.22%)."
+    },
+    "steps": [
+      {
+        "prefix": [
+          "P",
+          "P",
+          "1C",
+          "X",
+          "2C"
+        ],
+        "alerts": {
+          "X": "Takeout Double of 1C (short clubs, support for unbid suits)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 BID UP THE LINE \u2014 9 HCP, 4\u20134 in Both Majors",
+        "partnerClue": "Partner made a Takeout Double of 1C and East raised to 2C. You have 9 HCP and 4\u20134 in the majors (SAQJ7, HQT62). Which major FIRST?",
+        "best": [
+          "2H"
+        ],
+        "acceptable": [],
+        "explain": "2H! Always bid 4-card suits UP THE LINE \u2014 hearts before spades, regardless of honour strength! Partner has 4 hearts (HAKJ5) and only 3 spades (ST96), so 2H lands in the 4\u20134 fit for +140!",
+        "traps": {
+          "2S": "This was the exact Board 18 trap! Bidding 2S skips hearts \u2014 partner has 4 hearts and only 3 spades, leaving you in a 4\u20133 spade fit (-100) while 2H/3H makes +140! Always bid 4\u20134 majors UP THE LINE (2H first).",
+          "P": "Don't sell out to 2C with 9 HCP and 4\u20134 in the majors opposite partner's Takeout Double! Bid 2H.",
+          "3H": "You're already a passed hand with 9 HCP \u2014 2H is plenty; if EW bid 3C, you can compete to 3H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-02",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 Takeout Dbl",
+    "title": "1D \u2013 X \u2013 P \u2013 ? With SAK63 & HJ852",
+    "dealer": "W",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "Q94",
+        "H": "AQ73",
+        "D": "7",
+        "C": "KQ852"
+      },
+      "E": {
+        "S": "J8752",
+        "H": "964",
+        "D": "A653",
+        "C": "J"
+      },
+      "S": {
+        "S": "AK63",
+        "H": "J852",
+        "D": "84",
+        "C": "974"
+      },
+      "W": {
+        "S": "T",
+        "H": "KT",
+        "D": "KQJT92",
+        "C": "AT63"
+      }
+    },
+    "par": "2H / 3H by S",
+    "tableNote": "Even when your spades are AK63 and your hearts are J852, bid 1H FIRST (up the line)! If partner has 4 spades and only 3 hearts, they can still bid 1S \u2014 or you avoid missing a 4\u20134 heart fit!",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "X",
+          "P"
+        ],
+        "alerts": {
+          "X": "Takeout Double of 1D (opening values, short diamonds)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 BID UP THE LINE \u2014 8 HCP, 4\u20134 Majors",
+        "partnerClue": "West opened 1D, Partner made a Takeout Double, East passed. You hold SAK63 and HJ852 (8 HCP). Resist the temptation of SAK \u2014 bid up the line!",
+        "best": [
+          "1H"
+        ],
+        "acceptable": [],
+        "explain": "1H! With 4\u20134 in the majors, ALWAYS bid the cheaper suit (1H) first \u2014 suit quality does not change up-the-line bidding. Partner has HAQ73 and only 3 spades!",
+        "traps": {
+          "1S": "Don't be seduced by SAK63! With 4\u20134 majors, bidding 1S skips past hearts and misses a 4\u20134 heart fit when partner is 3\u20134 in the majors. Bid 1H first!",
+          "2H": "A jump to 2H shows 9\u201311 HCP (invitational). With 8 HCP and flat 4-4-2-3 shape, a simple 1H is right.",
+          "P": "Never pass a Takeout Double (unless you have a massive stack in their suit)!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-03",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 Jump Invite",
+    "title": "1C \u2013 X \u2013 P \u2013 ? With 11 HCP & 4\u20134 Majors",
+    "dealer": "W",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "A85",
+        "H": "KT96",
+        "D": "AQ73",
+        "C": "84"
+      },
+      "E": {
+        "S": "T63",
+        "H": "842",
+        "D": "T6",
+        "C": "Q9753"
+      },
+      "S": {
+        "S": "KJ94",
+        "H": "AQ73",
+        "D": "J84",
+        "C": "62"
+      },
+      "W": {
+        "S": "Q72",
+        "H": "J5",
+        "D": "K952",
+        "C": "AKJT"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Advancing a Takeout Double: 0\u20138 HCP = cheapest bid; 9\u201311 HCP = JUMP one level (invitational)! And with 4\u20134 majors, still jump UP THE LINE (2H, not 2S)!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "X",
+          "P"
+        ],
+        "alerts": {
+          "X": "Takeout Double of 1C"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 INVITATIONAL JUMP UP THE LINE \u2014 11 HCP, 4\u20134 Majors",
+        "partnerClue": "West opened 1C, Partner doubled for takeout, East passed. You have 11 HCP and 4\u20134 majors. Show BOTH your strength (9\u201311 jump) AND bid up the line!",
+        "best": [
+          "2H"
+        ],
+        "acceptable": [],
+        "explain": "2H! Jumping a level over partner's Takeout Double shows 9\u201311 HCP (invitational), and choosing 2H over 2S follows the Up-the-Line rule with 4\u20134 majors!",
+        "traps": {
+          "1H": "1H only shows 0\u20138 HCP \u2014 partner will pass with a 13\u201314 count and miss a cold 4H game! Jump to 2H with 11 HCP.",
+          "2S": "Right strength (jump), wrong major! With 4\u20134 majors, always jump UP THE LINE to 2H first.",
+          "1S": "Wrong on both counts: too weak (0\u20138) AND skipped hearts! Jump to 2H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-04",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 1C Response",
+    "title": "1C \u2013 P \u2013 ? Holding SAK85 & HQ973",
+    "dealer": "N",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "J62",
+        "H": "AJ84",
+        "D": "K85",
+        "C": "AK9"
+      },
+      "E": {
+        "S": "Q",
+        "H": "T65",
+        "D": "AT63",
+        "C": "QJT43"
+      },
+      "S": {
+        "S": "AK85",
+        "H": "Q973",
+        "D": "74",
+        "C": "862"
+      },
+      "W": {
+        "S": "T9743",
+        "H": "K2",
+        "D": "QJ92",
+        "C": "75"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Responding to 1C or 1D with 4\u20134 in the majors: ALWAYS bid 1H first (up the line)! If opener has 4 spades and not 4 hearts, opener will bid 1S next \u2014 so you NEVER miss a 4\u20134 spade fit, whereas bidding 1S first misses every 4\u20134 heart fit!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "P"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 UP THE LINE RESPONSE \u2014 9 HCP, 4\u20134 Majors",
+        "partnerClue": "Partner opened 1C and East passed. You have 9 HCP with SAK85 and HQ973. Why must you bid 1H before 1S?",
+        "best": [
+          "1H"
+        ],
+        "acceptable": [],
+        "explain": "1H! With 4\u20134 in the majors, ALWAYS bid 1H first \u2014 even though spades are AK85! If partner has 4 spades (and not 4H), partner rebids 1S and you find spades anyway. Bidding 1S skips hearts forever!",
+        "traps": {
+          "1S": "Bidding 1S skips right over hearts \u2014 now partner (with 4 hearts and 3 spades) will rebid 1NT and you completely miss your 4\u20134 heart fit! Bid 1H up the line.",
+          "1NT": "Never bid 1NT over 1C when you have a 4-card major! Bid 1H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2H",
+      "P",
+      "3H",
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-05",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 1D Response",
+    "title": "1D \u2013 P \u2013 ? Holding SAQ74 & HJT82 (10 HCP)",
+    "dealer": "N",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "K83",
+        "H": "AQ74",
+        "D": "AQ952",
+        "C": "6"
+      },
+      "E": {
+        "S": "JT95",
+        "H": "K653",
+        "D": "J",
+        "C": "QJ82"
+      },
+      "S": {
+        "S": "AQ74",
+        "H": "JT82",
+        "D": "63",
+        "C": "K95"
+      },
+      "W": {
+        "S": "62",
+        "H": "9",
+        "D": "KT874",
+        "C": "AT743"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Suit quality NEVER overrides Up-the-Line with 4\u20134 majors! Even with AQ74 in spades and JT82 in hearts, respond 1H first.",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "P"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 UP THE LINE RESPONSE \u2014 10 HCP, 4\u20134 Majors",
+        "partnerClue": "Partner opened 1D. You hold SAQ74 and HJT82 (10 HCP). Don't judge by honours \u2014 follow the 4\u20134 rule!",
+        "best": [
+          "1H"
+        ],
+        "acceptable": [],
+        "explain": "1H! Up the line with 4\u20134 majors \u2014 1H first, every time. Partner has HAQ74 and raises right to 3H (or 2H), landing in the 4\u20134 heart game!",
+        "traps": {
+          "1S": "Never pick the 'prettier' 4-card suit! Bidding 1S misses the 4\u20134 heart fit whenever partner holds 4 hearts and 3 spades. Bid 1H!",
+          "1NT": "Never bypass a 4-card major to bid 1NT! Bid 1H.",
+          "2NT": "2NT denies a 4-card major! Always search for a 4\u20134 major fit first with 1H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3H",
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-06",
+    "topic": "upline",
+    "badge": "Contrast \u00b7 5\u20134 Majors",
+    "title": "1C \u2013 P \u2013 ? Holding FIVE Spades & FOUR Hearts!",
+    "dealer": "N",
+    "vul": "Both",
+    "hands": {
+      "N": {
+        "S": "AQ3",
+        "H": "75",
+        "D": "KJ64",
+        "C": "KQ93"
+      },
+      "E": {
+        "S": "85",
+        "H": "J3",
+        "D": "AQT92",
+        "C": "A642"
+      },
+      "S": {
+        "S": "KJ974",
+        "H": "AQ82",
+        "D": "73",
+        "C": "85"
+      },
+      "W": {
+        "S": "T62",
+        "H": "KT964",
+        "D": "85",
+        "C": "JT7"
+      }
+    },
+    "par": "4S by S",
+    "tableNote": "CRITICAL EXCEPTION: 'Up the Line' ONLY applies to EQUAL-length (4\u20134) suits! With 5\u20134 (5 spades, 4 hearts), ALWAYS bid your LONGER 5-card suit first (1S)!",
+    "steps": [
+      {
+        "prefix": [
+          "1C",
+          "P"
+        ],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 LENGTH BEATS UP-THE-LINE \u2014 10 HCP, 5 Spades & 4 Hearts",
+        "partnerClue": "Count carefully! Partner opened 1C. You hold SKJ974 (5 spades!) and HAQ82 (4 hearts). Which major first with 5\u20134?",
+        "best": [
+          "1S"
+        ],
+        "acceptable": [],
+        "explain": "1S! Up-the-Line is ONLY for 4\u20134 suits. With 5 spades and 4 hearts, ALWAYS bid the 5-card suit (1S) first \u2014 and if partner doesn't support spades, you can bid 2H next!",
+        "traps": {
+          "1H": "Careful! You have FIVE spades and only FOUR hearts! Up-the-line is ONLY for equal-length (4\u20134) suits \u2014 with 5\u20134, always bid the longer suit (1S) first!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2S",
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-07",
+    "topic": "upline",
+    "badge": "Contrast \u00b7 5\u20134 Takeout",
+    "title": "1D \u2013 X \u2013 P \u2013 ? Holding FIVE Spades & FOUR Hearts",
+    "dealer": "W",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "AJ7",
+        "H": "Q83",
+        "D": "8",
+        "C": "AK9752"
+      },
+      "E": {
+        "S": "953",
+        "H": "T9",
+        "D": "T9542",
+        "C": "QJT"
+      },
+      "S": {
+        "S": "QT864",
+        "H": "AK52",
+        "D": "73",
+        "C": "64"
+      },
+      "W": {
+        "S": "K2",
+        "H": "J764",
+        "D": "AKQJ6",
+        "C": "83"
+      }
+    },
+    "par": "4S by S",
+    "tableNote": "Same rule over a Takeout Double: 4\u20134 = up the line (1H); 5\u20134 = longer suit first (1S)! Even though your hearts are AK52, your 5-card spade suit finds the 5\u20133 fit immediately.",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "X",
+          "P"
+        ],
+        "alerts": {
+          "X": "Takeout Double of 1D"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 LONGER SUIT FIRST \u2014 9 HCP, 5 Spades & 4 Hearts",
+        "partnerClue": "West opened 1D, Partner doubled for takeout. You hold SQT864 (5 spades!) and HAK52 (4 hearts). Remember: 4\u20134 vs 5\u20134!",
+        "best": [
+          "1S",
+          "2S"
+        ],
+        "acceptable": [],
+        "explain": "1S (or invitational 2S with 9 HCP + 1 length pt = 10 pts)! With 5 spades and 4 hearts, ALWAYS bid the 5-card major first, even though hearts have AK!",
+        "traps": {
+          "1H": "Count your spades! You have FIVE spades and FOUR hearts. Up-the-line is only for 4\u20134 \u2014 with 5\u20134, bid your 5-card suit (1S/2S) first!",
+          "2H": "Hearts is only a 4-card suit \u2014 bid your 5-card spade suit (1S or 2S) first!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-08",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 Opener Rebid",
+    "title": "1D \u2013 1H \u2013 ? Don't Hide 4 Spades Behind 1NT!",
+    "dealer": "S",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "AT95",
+        "H": "KJ74",
+        "D": "74",
+        "C": "Q85"
+      },
+      "E": {
+        "S": "732",
+        "H": "T65",
+        "D": "82",
+        "C": "AKT96"
+      },
+      "S": {
+        "S": "KQ84",
+        "H": "82",
+        "D": "AK95",
+        "C": "J73"
+      },
+      "W": {
+        "S": "J6",
+        "H": "AQ93",
+        "D": "QJT63",
+        "C": "42"
+      }
+    },
+    "par": "3S / 4S by S",
+    "tableNote": "Remember WHY responder bids 1H up the line with 4\u20134 majors? Because opener promises to bid 1S with 4 spades! Never hide a 4-card spade suit by rebidding 1NT.",
+    "steps": [
+      {
+        "prefix": [],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 OPENING BID \u2014 13 HCP, 4\u20132\u20134\u20133",
+        "partnerClue": "You are Dealer with 13 HCP and 4\u20134 in spades & diamonds. Open your longest minor!",
+        "best": [
+          "1D"
+        ],
+        "acceptable": [],
+        "explain": "1D! Too weak for 1NT (15\u201317), and with 4 diamonds and 3 clubs, open 1D.",
+        "traps": {
+          "1S": "SAYC requires 5+ cards to open 1S or 1H! Open 1D.",
+          "1NT": "1NT is 15\u201317 HCP \u2014 you have 13 HCP. Open 1D."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "1H",
+          "P"
+        ],
+        "alerts": {
+          "1H": "4+ hearts, 6+ HCP (could ALSO have 4 spades!)"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 OPENER REBID UP THE LINE \u2014 Show 4 Spades!",
+        "partnerClue": "Partner responded 1H (remember: partner could be 4\u20134 in majors!). You have SKQ84. Bid 1S or 1NT?",
+        "best": [
+          "1S"
+        ],
+        "acceptable": [],
+        "explain": "1S! Always show your 4-card spade suit at the 1-level! Partner actually held 4\u20134 majors (SAT95, HKJ74) and bid 1H up the line \u2014 your 1S rebid hits the 4\u20134 spade fit on the nose!",
+        "traps": {
+          "1NT": "1NT denies 4 spades! Partner bid 1H up the line with 4\u20134 majors \u2014 if you bid 1NT, you miss your 4\u20134 spade fit! Bid 1S.",
+          "2D": "Never rebid a 4-card diamond suit when you can show 4 spades at the 1-level!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3S",
+      "P",
+      "4S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-09",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 Opener 4\u20134",
+    "title": "1C \u2013 1D \u2013 ? Opener With 4\u20134 Majors",
+    "dealer": "S",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "T73",
+        "H": "Q964",
+        "D": "AJ862",
+        "C": "5"
+      },
+      "E": {
+        "S": "K9652",
+        "H": "AT",
+        "D": "43",
+        "C": "Q743"
+      },
+      "S": {
+        "S": "AQ84",
+        "H": "KJ73",
+        "D": "5",
+        "C": "KJ62"
+      },
+      "W": {
+        "S": "J",
+        "H": "852",
+        "D": "KQT97",
+        "C": "AT98"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Opener bids 4-card suits UP THE LINE too! After 1C \u2013 1D, rebid 1H before 1S with 4\u20134 in the majors.",
+    "steps": [
+      {
+        "prefix": [],
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 OPENING BID \u2014 14 HCP, 4\u20134\u20131\u20134",
+        "partnerClue": "You are Dealer with 14 HCP and 4\u20134\u20131\u20134 shape (short diamonds). Open your 4-card minor!",
+        "best": [
+          "1C"
+        ],
+        "acceptable": [],
+        "explain": "1C! With 4\u20134\u20131\u20134 and 14 HCP, open your 4-card club suit.",
+        "traps": {
+          "1H": "1H promises 5+ hearts in SAYC! Open 1C.",
+          "1S": "1S promises 5+ spades in SAYC! Open 1C."
+        }
+      },
+      {
+        "prefix": [
+          "P",
+          "1D",
+          "P"
+        ],
+        "alerts": {
+          "1D": "4+ diamonds, 6+ HCP"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 OPENER REBID UP THE LINE \u2014 4\u20134 Majors",
+        "partnerClue": "Partner responded 1D. You hold SAQ84 and HKJ73 (4\u20134 majors). Which 4-card major do you rebid first?",
+        "best": [
+          "1H"
+        ],
+        "acceptable": [],
+        "explain": "1H! Opener bids 4-card suits UP THE LINE just like responder \u2014 1H first, even though spades are AQ84! Partner has 4 hearts (HQ964) and raises straight away.",
+        "traps": {
+          "1S": "Bidding 1S skips hearts and misses the 4\u20134 heart fit! Always bid 4\u20134 suits UP THE LINE (1H first).",
+          "1NT": "Never bid 1NT with a singleton diamond AND two unbid 4-card majors! Bid 1H."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2H",
+      "P",
+      "3H",
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-utl-10",
+    "topic": "upline",
+    "badge": "Up the Line \u00b7 Bd 18 Twin",
+    "title": "1D \u2013 X \u2013 2D \u2013 ? Competing With 4\u20134 Majors",
+    "dealer": "W",
+    "vul": "Both",
+    "hands": {
+      "N": {
+        "S": "T84",
+        "H": "AQ72",
+        "D": "6",
+        "C": "AK954"
+      },
+      "E": {
+        "S": "J75",
+        "H": "K5",
+        "D": "Q942",
+        "C": "JT63"
+      },
+      "S": {
+        "S": "KQ93",
+        "H": "J864",
+        "D": "75",
+        "C": "Q82"
+      },
+      "W": {
+        "S": "A62",
+        "H": "T93",
+        "D": "AKJT83",
+        "C": "7"
+      }
+    },
+    "par": "3H / 4H by S",
+    "tableNote": "Exact same Board 18 pattern over 1D \u2013 X \u2013 2D! When competing at the 2-level with 4\u20134 majors, ALWAYS bid 2H before 2S \u2014 ignore that SKQ93 looks stronger than HJ864!",
+    "steps": [
+      {
+        "prefix": [
+          "1D",
+          "X",
+          "2D"
+        ],
+        "alerts": {
+          "X": "Takeout Double of 1D (short diamonds, major support)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 COMPETITIVE UP-THE-LINE \u2014 8 HCP, 4\u20134 Majors",
+        "partnerClue": "West opened 1D, Partner doubled for takeout, East raised to 2D. You have 8 HCP with SKQ93 and HJ864. Which 2-level major FIRST?",
+        "best": [
+          "2H"
+        ],
+        "acceptable": [],
+        "explain": "2H! Just like Board 18, bid your 4\u20134 majors UP THE LINE (2H before 2S). Partner holds HAQ72 and only 3 spades \u2014 2H lands squarely in your 4\u20134 heart fit!",
+        "traps": {
+          "2S": "Same Board 18 trap! Bidding 2S skips hearts and puts you in a 4\u20133 spade fit while partner holds HAQ72! Bid 2H up the line.",
+          "P": "Don't pass with 8 HCP and 4\u20134 in the majors opposite partner's Takeout Double! Compete with 2H.",
+          "3C": "Always look for a 4\u20134 major fit (2H) before bidding a 3-card minor at the 3-level!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "3H",
+      "P",
+      "P",
+      "P"
+    ]
+  }
+];
+
+const STORAGE_KEY = "sayc_weak_spots_v1";
+const TARGET_MASTERY = 2;
+
+let stats = { correct: 0, total: 0, streak: 0, bestPct: null, missedIds: [], mastery: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved) {
+    stats = Object.assign(stats, saved);
+    if (!stats.mastery || typeof stats.mastery !== "object") stats.mastery = {};
+    if (!Array.isArray(stats.missedIds)) stats.missedIds = [];
+  }
+} catch (e) {}
+
+let currentFilter = "all";
+let masteryMode = true;
+let queue = [];
+let currentIdx = 0;
+let stepIdx = 0;
+let auctionCalls = [];
+let handDone = false;
+let revealed = false;
+let showOrig = false;
+let firstAttemptOnStep = true;
+let handCleanSoFar = true;
+
+function getMastery(id) {
+  return Math.min(TARGET_MASTERY, Math.max(0, Number(stats.mastery[id] || 0)));
+}
+
+function getDeckPool(filter) {
+  if (filter === "negdbl") return HANDS_DATA.filter(h => h.topic === "negdbl");
+  if (filter === "upline") return HANDS_DATA.filter(h => h.topic === "upline");
+  if (filter === "replays") return HANDS_DATA.filter(h => h.isReplay);
+  return [...HANDS_DATA];
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function rebuildQueue(doShuffle) {
+  const pool = getDeckPool(currentFilter);
+  if (masteryMode) {
+    queue = pool.filter(h => getMastery(h.id) < TARGET_MASTERY);
+  } else {
+    queue = [...pool];
+  }
+  if (doShuffle) shuffleArray(queue);
+  currentIdx = 0;
+  updateMasteryUI();
+  if (queue.length === 0) {
+    showVictoryScreen();
+  } else {
+    hideVictoryScreen();
+    loadHand(0);
+  }
+}
+
+function showVictoryScreen() {
+  document.getElementById("trainerWorkspace").style.display = "none";
+  const vc = document.getElementById("victoryCard");
+  const pool = getDeckPool(currentFilter);
+  const pct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 100;
+  document.getElementById("victoryMsg").textContent =
+    `All ${pool.length} deals in this deck reached 2/2 Mastery! Overall first-try accuracy: ${pct}%.`;
+  vc.classList.add("show");
+}
+
+function hideVictoryScreen() {
+  document.getElementById("victoryCard").classList.remove("show");
+  document.getElementById("trainerWorkspace").style.display = "block";
+}
+
+function saveStats() {
+  // Keep missedIds aligned with unmastered deals that were missed
+  if (stats.total > 0) {
+    const pct = Math.round((stats.correct / stats.total) * 100);
+    if (stats.bestPct === null || pct > stats.bestPct) stats.bestPct = pct;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+  updateStatsUI();
+  updateMasteryUI();
+}
+
+function updateStatsUI() {
+  document.getElementById("statScore").textContent = `${stats.correct} / ${stats.total}`;
+  document.getElementById("statPct").textContent = stats.total ? `${Math.round((stats.correct / stats.total) * 100)}%` : "—";
+  document.getElementById("statStreak").textContent = stats.streak;
+}
+
+function updateMasteryUI() {
+  const pool = getDeckPool(currentFilter);
+  const masteredCount = pool.filter(h => getMastery(h.id) >= TARGET_MASTERY).length;
+  const pct = pool.length ? Math.round((masteredCount / pool.length) * 100) : 0;
+  document.getElementById("masteryLabel").textContent = `Mastered: ${masteredCount} / ${pool.length}`;
+  document.getElementById("masteryPct").textContent = `${pct}%`;
+  document.getElementById("masteryBarFill").style.width = `${pct}%`;
+  if (masteryMode) {
+    const remaining = pool.length - masteredCount;
+    document.getElementById("queueLabel").textContent = remaining
+      ? `Active Queue: ${remaining} left to graduate`
+      : `Active Queue: Complete!`;
+  } else {
+    document.getElementById("queueLabel").textContent = `Browse Mode: ${pool.length} deals`;
+  }
+}
+
+function calcHCP(hand) {
+  const vals = { A: 4, K: 3, Q: 2, J: 1 };
+  let pts = 0;
+  ["S", "H", "D", "C"].forEach(s => { for (const c of hand[s]) pts += (vals[c] || 0); });
+  return pts;
+}
+
+function calcDist(hand) {
+  return [hand.S.length, hand.H.length, hand.D.length, hand.C.length].join("–");
+}
+
+function fmtBidHTML(code) {
+  if (code === "P") return `<span style="color:#86efac;font-weight:700;">Pass</span>`;
+  if (code === "X") return `<span style="color:#fca5a5;font-weight:800;">X</span>`;
+  if (code === "XX") return `<span style="color:#93c5fd;font-weight:800;">XX</span>`;
+  const lvl = code[0], suit = code.slice(1);
+  if (suit === "NT") return `<strong>${lvl}NT</strong>`;
+  return `<span class="${SUIT_CLASS[suit]}">${lvl}${SUIT_SVG[suit]}</span>`;
+}
+
+function formatExplainText(txt) {
+  return String(txt)
+    .replace(/\b([1-7])([SHDC])\b/g, (_, l, s) => `<span class="${SUIT_CLASS[s]}">${l}${SUIT_SVG[s]}</span>`)
+    .replace(/\b([SHDC])([AKQJT98765432]+)\b/g, (_, s, r) => `<span class="${SUIT_CLASS[s]}">${SUIT_SVG[s]}${r.replace(/T/g, "10")}</span>`)
+    .replace(/\b([1-7])NT\b/g, (_, l) => `<strong>${l}NT</strong>`);
+}
+
+function renderHandCard(seat, label, hand, isVisible, showHcp, extraClass) {
+  if (!isVisible) {
+    return `<div class="hand-card hidden-hand">
+      <div style="font-weight:700;margin-bottom:3px;color:#e5e7eb;">${label}</div>
+      <div>Hidden during auction</div>
+    </div>`;
+  }
+  const hcp = calcHCP(hand);
+  const meta = showHcp ? `<div class="hcp-meta"><span><strong>${hcp} HCP</strong></span><span>${calcDist(hand)}</span></div>` : "";
+  const isCompact = seat !== "S";
+  const cards = [];
+  let prevSuit = null;
+  ["S", "H", "D", "C"].forEach(s => {
+    const ranks = hand[s] || "";
+    for (let i = 0; i < ranks.length; i++) {
+      const rankDisp = ranks[i] === "T" ? "10" : ranks[i];
+      const gap = prevSuit !== null && prevSuit !== s ? " suit-gap" : "";
+      cards.push(`<div class="fan-card ${SUIT_CLASS[s]}${gap}">
+        <div class="fc-top"><span class="fc-rank">${rankDisp}</span>${SUIT_SVG[s]}</div>
+        <div class="fc-bot">${SUIT_SVG[s]}</div>
+      </div>`);
+      prevSuit = s;
+    }
+  });
+  return `<div class="hand-card ${extraClass || ""}">
+    <div class="hand-header"><span>${label}</span><span>${showHcp ? hcp + " HCP" : ""}</span></div>
+    <div class="card-fan-row${isCompact ? " compact-fan" : ""}">${cards.join("")}</div>
+    ${meta}
+  </div>`;
+}
+
+function bidRank(code) {
+  if (code === "P" || code === "X" || code === "XX") return -1;
+  return (parseInt(code[0], 10) - 1) * 5 + LEVEL_SUITS.indexOf(code.slice(1));
+}
+
+function buildBiddingGrid() {
+  const grid = document.getElementById("bidGrid");
+  grid.innerHTML = "";
+  for (let lvl = 1; lvl <= 7; lvl++) {
+    LEVEL_SUITS.forEach(s => {
+      const code = `${lvl}${s}`;
+      const btn = document.createElement("button");
+      btn.className = "bid-btn";
+      btn.dataset.bid = code;
+      btn.innerHTML = s === "NT" ? `<span>${lvl}NT</span>` : `<span class="${SUIT_CLASS[s]}">${lvl}${SUIT_SVG[s]}</span>`;
+      btn.addEventListener("click", () => handleBid(code));
+      grid.appendChild(btn);
+    });
+  }
+  document.querySelectorAll(".bid-actions button").forEach(btn => {
+    btn.addEventListener("click", () => handleBid(btn.dataset.bid));
+  });
+}
+
+function updateBiddingButtons() {
+  const h = queue[currentIdx];
+  const dlrIdx = SEATS.indexOf(h.dealer);
+  let maxRank = -1, lastNonPass = null, lastContractSeat = null;
+  auctionCalls.forEach((c, idx) => {
+    const r = bidRank(c);
+    if (r > maxRank) maxRank = r;
+    if (c !== "P") {
+      lastNonPass = c;
+      if (r >= 0) lastContractSeat = SEATS[(dlrIdx + idx) % 4];
+    }
+  });
+  document.querySelectorAll("#bidGrid .bid-btn").forEach(btn => {
+    btn.disabled = handDone || (bidRank(btn.dataset.bid) <= maxRank);
+  });
+  const canDbl = !handDone && maxRank >= 0 && lastNonPass !== "X" && lastNonPass !== "XX" && (lastContractSeat === "E" || lastContractSeat === "W");
+  const canRdbl = !handDone && lastNonPass === "X" && (lastContractSeat === "N" || lastContractSeat === "S");
+  document.querySelector('.bid-actions [data-bid="P"]').disabled = handDone;
+  document.querySelector('.bid-actions [data-bid="X"]').disabled = !canDbl;
+  document.querySelector('.bid-actions [data-bid="XX"]').disabled = !canRdbl;
+}
+
+function hideFeedback() {
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+}
+window.hideFeedback = hideFeedback;
+
+function loadHand(idx) {
+  if (!queue.length) { showVictoryScreen(); return; }
+  currentIdx = ((idx % queue.length) + queue.length) % queue.length;
+  const h = queue[currentIdx];
+  stepIdx = 0;
+  auctionCalls = [...h.steps[0].prefix];
+  handDone = false;
+  revealed = false;
+  showOrig = false;
+  firstAttemptOnStep = true;
+  handCleanSoFar = true;
+  hideFeedback();
+  renderAll();
+}
+window.loadHand = loadHand;
+
+function advanceAfterMastery() {
+  if (!masteryMode) {
+    loadHand(currentIdx + 1);
+    return;
+  }
+  const h = queue[currentIdx];
+  const m = getMastery(h.id);
+  // Remove current occurrence from queue[currentIdx]
+  queue.splice(currentIdx, 1);
+  if (m < TARGET_MASTERY) {
+    // Re-insert ahead: 2-3 hands later if missed (m===0), 4-5 hands later if 1/2
+    const offset = m === 0 ? Math.min(2, queue.length) : Math.min(4, queue.length);
+    const insertAt = Math.min(queue.length, currentIdx + offset);
+    queue.splice(insertAt, 0, h);
+  }
+  if (queue.length === 0) {
+    showVictoryScreen();
+  } else {
+    if (currentIdx >= queue.length) currentIdx = 0;
+    loadHand(currentIdx);
+  }
+}
+window.advanceAfterMastery = advanceAfterMastery;
+
+function renderAll() {
+  if (!queue.length) { showVictoryScreen(); return; }
+  const h = queue[currentIdx];
+  const showHcp = document.getElementById("chkHcp").checked;
+  const showCoach = document.getElementById("chkCoach").checked;
+  const m = getMastery(h.id);
+
+  document.getElementById("handCounter").textContent = masteryMode
+    ? `Queue: ${currentIdx + 1} / ${queue.length}`
+    : `Hand ${currentIdx + 1} / ${queue.length}`;
+
+  const mp = document.getElementById("handMasteryPill");
+  mp.className = `mastery-dots m${m}`;
+  mp.textContent = m === 0 ? "○○ 0/2" : (m === 1 ? "●○ 1/2" : "●● Mastered");
+
+  const badgeEl = document.getElementById("handBadge");
+  badgeEl.textContent = h.badge;
+  badgeEl.className = "badge " + (h.isReplay ? "badge-replay" : (h.topic === "negdbl" ? "badge-neg" : "badge-utl"));
+
+  document.getElementById("handTitle").innerHTML = formatExplainText(h.title);
+  document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
+
+  const btnOrig = document.getElementById("btnOrig");
+  if (h.orig) {
+    btnOrig.style.display = "inline-block";
+    btnOrig.textContent = showOrig ? "Hide Original T24902" : "Show Original T24902";
+  } else {
+    btnOrig.style.display = "none";
+  }
+
+  document.getElementById("seatN").innerHTML = renderHandCard("N", "NORTH (Partner)", h.hands.N, revealed, true, "");
+  document.getElementById("seatS").innerHTML = renderHandCard("S", "SOUTH (You)", h.hands.S, true, showHcp, "south-card");
+  document.getElementById("seatW").innerHTML = renderHandCard("W", "WEST", h.hands.W, revealed, true, "");
+  document.getElementById("seatE").innerHTML = renderHandCard("E", "EAST", h.hands.E, revealed, true, "");
+
+  const vulClass = h.vul === "None" ? "vul-none" : "vul-red";
+  document.getElementById("centerCell").innerHTML = `<div class="center-compass">
+    <div>Dealer: ${h.dealer}</div>
+    <div class="vul-tag ${vulClass}">Vul: ${h.vul}</div>
+    <div style="margin-top:6px;font-size:0.72rem;color:#9ca3af;font-weight:600;">N↑ · W← · E→ · S↓</div>
+  </div>`;
+
+  // Auction table
+  const dlrIdx = SEATS.indexOf(h.dealer);
+  const cells = [];
+  for (let i = 0; i < dlrIdx; i++) cells.push("—");
+  auctionCalls.forEach(c => cells.push(fmtBidHTML(c)));
+  if (!handDone) cells.push("__TURN__");
+  while (cells.length % 4 !== 0) cells.push("");
+
+  let tbl = `<thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="seat-you">South (You)</th></tr></thead><tbody>`;
+  for (let r = 0; r < cells.length; r += 4) {
+    tbl += "<tr>";
+    for (let c = 0; c < 4; c++) {
+      tbl += cells[r + c] === "__TURN__" ? `<td class="your-turn">?</td>` : `<td>${cells[r + c]}</td>`;
+    }
+    tbl += "</tr>";
+  }
+  tbl += "</tbody>";
+  document.getElementById("auctionTable").innerHTML = tbl;
+
+  // Alerts
+  const alerts = {};
+  for (let s = 0; s <= Math.min(stepIdx, h.steps.length - 1); s++) {
+    if (h.steps[s].alerts) Object.assign(alerts, h.steps[s].alerts);
+  }
+  const alertEntries = Object.entries(alerts);
+  document.getElementById("alertArea").innerHTML = alertEntries.length
+    ? `<div class="alert-box"><strong>Alerts:</strong> ${alertEntries.map(([k, v]) => `${fmtBidHTML(k)} = ${formatExplainText(v)}`).join(" &nbsp;|&nbsp; ")}</div>`
+    : "";
+
+  // Original T24902 table record
+  const origArea = document.getElementById("origArea");
+  if (h.orig && showOrig) {
+    const oCells = [];
+    for (let i = 0; i < dlrIdx; i++) oCells.push("—");
+    h.orig.calls.forEach(c => oCells.push(fmtBidHTML(c)));
+    while (oCells.length % 4 !== 0) oCells.push("");
+    let otbl = `<table class="auction-table"><thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="seat-you">South (You)</th></tr></thead><tbody>`;
+    for (let r = 0; r < oCells.length; r += 4) {
+      otbl += "<tr>";
+      for (let c = 0; c < 4; c++) {
+        otbl += `<td class="${c === 3 && oCells[r + c] && oCells[r + c] !== "—" ? "orig-you" : ""}">${oCells[r + c]}</td>`;
+      }
+      otbl += "</tr>";
+    }
+    otbl += "</tbody></table>";
+    origArea.innerHTML = `<div class="orig-box">
+      <div class="orig-box-title">Original T24902 Table Record</div>
+      ${otbl}
+      <div class="orig-meta"><strong>Result:</strong> ${formatExplainText(h.orig.result)}</div>
+    </div>`;
+  } else {
+    origArea.innerHTML = "";
+  }
+
+  document.getElementById("parBanner").innerHTML = (handDone || revealed)
+    ? `Target: <strong>${formatExplainText(h.par)}</strong>` : "";
+
+  const coachEl = document.getElementById("coachBar");
+  if (handDone) {
+    const nsHcp = calcHCP(h.hands.N) + calcHCP(h.hands.S);
+    coachEl.className = "coach-bar light-green";
+    coachEl.innerHTML = `<div class="coach-light-title">✅ Auction Complete — Combined NS HCP: ${nsHcp}</div><div>${formatExplainText(h.tableNote)}</div>`;
+    document.getElementById("stepIndicator").textContent = "Completed";
+  } else {
+    const step = h.steps[stepIdx];
+    document.getElementById("stepIndicator").textContent = `Decision ${stepIdx + 1} of ${h.steps.length}`;
+    if (showCoach) {
+      coachEl.className = `coach-bar light-${step.light}`;
+      coachEl.innerHTML = `<div class="coach-light-title">${formatExplainText(step.lightLabel)}</div><div>${formatExplainText(step.partnerClue)}</div>`;
+    } else {
+      coachEl.className = "coach-bar";
+      coachEl.innerHTML = `<div class="coach-light-title">Exam Mode (Coach Hints OFF)</div><div>Check HCP, 4-card vs 5-card suit length, and competition level — then pick your SAYC bid below.</div>`;
+    }
+  }
+  updateBiddingButtons();
+}
+
+function getSafeTrailing(h, bid) {
+  if (!h.trailing || !h.trailing.length) return [];
+  const r = bidRank(bid);
+  if (r >= 0 && h.trailing.some(t => bidRank(t) >= 0 && bidRank(t) <= r)) return ["P", "P", "P"];
+  return h.trailing;
+}
+
+function finalizeHandMastery(h) {
+  let note = "";
+  if (handCleanSoFar) {
+    const nextM = Math.min(TARGET_MASTERY, getMastery(h.id) + 1);
+    stats.mastery[h.id] = nextM;
+    if (nextM >= TARGET_MASTERY) {
+      stats.missedIds = stats.missedIds.filter(x => x !== h.id);
+      note = masteryMode
+        ? "🏆 2 / 2 MASTERED! Graduated from your active queue."
+        : "🏆 2 / 2 MASTERED!";
+    } else {
+      note = masteryMode
+        ? "🔥 1 / 2 — Clean solve! You'll see this deal again in ~4 hands to lock it in."
+        : "🔥 1 / 2 — Solve cleanly once more to master this deal.";
+    }
+  } else {
+    stats.mastery[h.id] = 0;
+    if (!stats.missedIds.includes(h.id)) stats.missedIds.push(h.id);
+    note = masteryMode
+      ? "🔁 Mastery reset to 0 / 2 — re-queued in 2–3 hands so you can nail it clean."
+      : "🔁 Mastery reset to 0 / 2 — try this one again shortly.";
+  }
+  saveStats();
+  return note;
+}
+
+function handleBid(bid) {
+  if (handDone) return;
+  const h = queue[currentIdx];
+  const step = h.steps[stepIdx];
+  const isBest = step.best.includes(bid);
+  const isAlt = step.acceptable && step.acceptable.includes(bid);
+  const fb = document.getElementById("feedbackBox");
+
+  if (firstAttemptOnStep) {
+    stats.total++;
+    if (isBest || isAlt) {
+      stats.correct++;
+      stats.streak++;
+    } else {
+      stats.streak = 0;
+      handCleanSoFar = false;
+      if (!stats.missedIds.includes(h.id)) stats.missedIds.push(h.id);
+    }
+    firstAttemptOnStep = false;
+    saveStats();
+  }
+
+  if (isBest || isAlt) {
+    auctionCalls.push(bid);
+    const earlyFinish = step.finishOn && step.finishOn.includes(bid);
+    const hasMore = !earlyFinish && (stepIdx + 1 < h.steps.length);
+    if (hasMore) {
+      stepIdx++;
+      firstAttemptOnStep = true;
+      auctionCalls.push(...h.steps[stepIdx].prefix);
+      fb.className = `feedback show ${isBest ? "ok" : "alt"}`;
+      fb.innerHTML = `<h3>${isBest ? "✅ Spot On!" : "🟡 Playable Alternative"} (${fmtBidHTML(bid)})</h3>
+        <div>${formatExplainText(step.explain)}</div>
+        <div style="margin-top:6px;font-weight:700;">Auction continues — make your next call!</div>`;
+    } else {
+      handDone = true;
+      revealed = true;
+      showOrig = true;
+      auctionCalls.push(...getSafeTrailing(h, bid));
+      const mNote = finalizeHandMastery(h);
+      fb.className = `feedback show ${isBest ? "ok" : "alt"}`;
+      fb.innerHTML = `<h3>${isBest ? "✅ Spot On!" : "🟡 Playable Alternative"} (${fmtBidHTML(bid)})</h3>
+        <div>${formatExplainText(step.explain)}</div>
+        <div class="mastery-note">${mNote}</div>
+        <div class="feedback-actions">
+          <button class="btn primary" onclick="advanceAfterMastery()">Next Hand &rarr;</button>
+          <button class="btn" onclick="loadHand(currentIdx)">Replay Now</button>
+        </div>`;
+    }
+    renderAll();
+  } else {
+    handCleanSoFar = false;
+    const trapMsg = (step.traps && step.traps[bid])
+      ? step.traps[bid]
+      : `Not the textbook SAYC call here. Check suit length (4 cards vs 5+ cards), HCP minimum for the level, and up-the-line order — then try again!`;
+    fb.className = "feedback show err";
+    fb.innerHTML = `<h3>❌ Rethink ${fmtBidHTML(bid)}</h3>
+      <div>${formatExplainText(trapMsg)}</div>
+      <div class="feedback-actions">
+        <button class="btn" onclick="hideFeedback()">Try Again</button>
+        <button class="btn primary" onclick="showOptimalAndAdvance()">Show Recommended Bid (${fmtBidHTML(step.best[0])})</button>
+      </div>`;
+  }
+}
+
+window.showOptimalAndAdvance = function() {
+  const h = queue[currentIdx];
+  const step = h.steps[stepIdx];
+  const bestBid = step.best[0];
+  handCleanSoFar = false;
+  auctionCalls.push(bestBid);
+  const fb = document.getElementById("feedbackBox");
+  const earlyFinish = step.finishOn && step.finishOn.includes(bestBid);
+  if (!earlyFinish && stepIdx + 1 < h.steps.length) {
+    stepIdx++;
+    firstAttemptOnStep = true;
+    auctionCalls.push(...h.steps[stepIdx].prefix);
+    fb.className = "feedback show alt";
+    fb.innerHTML = `<h3>💡 Recommended Bid: ${fmtBidHTML(bestBid)}</h3>
+      <div>${formatExplainText(step.explain)}</div>
+      <div style="margin-top:6px;font-weight:700;">Now try the next round of the auction!</div>`;
+  } else {
+    handDone = true;
+    revealed = true;
+    showOrig = true;
+    auctionCalls.push(...getSafeTrailing(h, bestBid));
+    const mNote = finalizeHandMastery(h);
+    fb.className = "feedback show alt";
+    fb.innerHTML = `<h3>💡 Recommended Bid: ${fmtBidHTML(bestBid)}</h3>
+      <div>${formatExplainText(step.explain)}</div>
+      <div class="mastery-note">${mNote}</div>
+      <div class="feedback-actions">
+        <button class="btn primary" onclick="advanceAfterMastery()">Next Hand &rarr;</button>
+        <button class="btn" onclick="loadHand(currentIdx)">Retry Now</button>
+      </div>`;
+  }
+  renderAll();
+};
+
+// Filters & Controls
+document.querySelectorAll("#filterGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll("#filterGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    rebuildQueue(false);
+  });
+});
+
+document.getElementById("chkMasteryMode").addEventListener("change", e => {
+  masteryMode = e.target.checked;
+  rebuildQueue(false);
+});
+document.getElementById("chkCoach").addEventListener("change", renderAll);
+document.getElementById("chkHcp").addEventListener("change", renderAll);
+document.getElementById("btnPrev").addEventListener("click", () => loadHand(currentIdx - 1));
+document.getElementById("btnNext").addEventListener("click", () => handDone ? advanceAfterMastery() : loadHand(currentIdx + 1));
+document.getElementById("btnReveal").addEventListener("click", () => { revealed = !revealed; renderAll(); });
+document.getElementById("btnOrig").addEventListener("click", () => { showOrig = !showOrig; renderAll(); });
+document.getElementById("btnShuffle").addEventListener("click", () => {
+  if (!queue.length) return;
+  shuffleArray(queue);
+  loadHand(0);
+});
+document.getElementById("btnResetStats").addEventListener("click", () => {
+  stats = { correct: 0, total: 0, streak: 0, bestPct: null, missedIds: [], mastery: {} };
+  saveStats();
+  rebuildQueue(false);
+});
+document.getElementById("btnRedrillDeck").addEventListener("click", () => {
+  getDeckPool(currentFilter).forEach(h => { stats.mastery[h.id] = 0; });
+  saveStats();
+  rebuildQueue(true);
+});
+document.getElementById("btnSwitchBrowse").addEventListener("click", () => {
+  masteryMode = false;
+  document.getElementById("chkMasteryMode").checked = false;
+  rebuildQueue(false);
+});
+
+buildBiddingGrid();
+updateStatsUI();
+rebuildQueue(false);
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
