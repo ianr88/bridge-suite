@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defensive Signals Studio — Attitude, Count &amp; Suit Preference (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.42;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 16px 20px 38px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.38rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #374151; border-radius: 999px; padding: 4px 11px; background: #161b22; font-weight: 600; color: #f3f4f6;
+  }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+
+  /* Collapsible 3-Signal Visual Guide */
+  .guide-panel {
+    margin-bottom: 14px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117; overflow: hidden;
+  }
+  .guide-toggle {
+    width: 100%; text-align: left; background: #161b22; border: none; color: #ffffff;
+    padding: 10px 14px; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .guide-toggle:hover { background: #1f2937; }
+  .guide-body { padding: 12px 14px; border-top: 1px solid #2d333b; display: none; }
+  .guide-body.open { display: block; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 11px; }
+  .guide-card {
+    background: #080b10; border: 1px solid #262c36; border-top: 3px solid #3b82f6;
+    border-radius: 7px; padding: 10px 12px; font-size: 0.84rem; color: #d1d5db;
+  }
+  .guide-card.g-att { border-top-color: #4ade80; }
+  .guide-card.g-cnt { border-top-color: #60a5fa; }
+  .guide-card.g-sp  { border-top-color: #f59e0b; }
+  .guide-card h4 { margin: 0 0 5px 0; font-size: 0.9rem; }
+  .guide-card ul { margin: 4px 0 0 16px; padding: 0; }
+  .guide-card li { margin-bottom: 3px; }
+
+  /* Toolbar & Mastery Strip */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .filter-group, .toggle-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  button.btn.active, button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 5px 9px; border: 1px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+  }
+
+  .mastery-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #0d1117; border: 1px solid #2d333b;
+  }
+  .mastery-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.84rem; color: #d1d5db; }
+  .mastery-bar-wrap {
+    flex: 1 1 200px; max-width: 340px; height: 10px; border-radius: 999px;
+    background: #1f2937; border: 1px solid #374151; overflow: hidden;
+  }
+  .mastery-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width 0.25s; }
+  .mastery-dots {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22;
+  }
+  .mastery-dots.m0 { color: #9ca3af; }
+  .mastery-dots.m1 { color: #fcd34d; border-color: #f59e0b; background: #3b2606; }
+  .mastery-dots.m2 { color: #86efac; border-color: #22c55e; background: #072414; }
+
+  .victory-card {
+    display: none; text-align: center; padding: 26px 20px; border-radius: 10px;
+    background: #072414; border: 2px solid #22c55e; margin-bottom: 16px;
+  }
+  .victory-card.show { display: block; }
+  .victory-card h2 { margin: 0 0 8px 0; color: #86efac; }
+  .victory-card p { margin: 0 0 14px 0; color: #dcfce7; }
+
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #d1d5db;
+  }
+  .badge-att { background: #072414; border-color: #22c55e; color: #86efac; }
+  .badge-cnt { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-sp  { background: #451a03; border-color: #f59e0b; color: #fcd34d; }
+  .badge-contract { background: #1e1b4b; border-color: #6366f1; color: #e0e7ff; }
+  .nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  /* Arena Layout */
+  .arena-panel {
+    border: 1px solid #2d333b; border-radius: 10px; padding: 14px; background: #0d1117;
+  }
+  .meta-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 11px; border-radius: 7px; background: #161b22; border: 1px solid #262c36;
+    margin-bottom: 12px; font-size: 0.85rem; color: #d1d5db;
+  }
+  .prompt-box {
+    border: 1px solid #3b82f6; border-left: 5px solid #3b82f6; border-radius: 7px;
+    padding: 10px 13px; background: #0c192e; color: #dbeafe; margin-bottom: 14px; font-size: 0.92rem;
+  }
+  .prompt-box .prompt-head { font-weight: 800; color: #93c5fd; margin-bottom: 3px; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  /* Compass Grid + Green Felt Trick Center */
+  .table-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .span-3 { grid-column: 1 / -1; }
+  @media (max-width: 760px) {
+    .table-grid { grid-template-columns: 1fr; }
+  }
+
+  .hand-card {
+    border: 1.5px solid #2d333b; border-radius: 8px; padding: 8px 10px; background: #080b10; color: #e5e7eb;
+  }
+  .hand-card.dummy-card { border-color: #22c55e; }
+  .hand-card.south-card { border-color: #3b82f6; border-width: 2px; background: #0b1220; }
+  .hand-card.hidden-hand {
+    border-style: dashed; border-color: #374151; text-align: center; padding: 18px 10px; color: #9ca3af; font-size: 0.84rem;
+  }
+  .hand-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 0.78rem; font-weight: 800; border-bottom: 1px solid #262c36; padding-bottom: 4px; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.03em; color: #9ca3af;
+  }
+  .hand-card.dummy-card .hand-header { color: #86efac; }
+  .hand-card.south-card .hand-header { color: #93c5fd; }
+
+  /* Green Felt Center */
+  .felt-arena {
+    background: radial-gradient(circle at center, #0e4a2b 0%, #072b18 100%);
+    border: 2px solid #166534;
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 205px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    align-items: center;
+    justify-items: center;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.55);
+  }
+  .felt-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 62px; justify-content: center; }
+  .felt-slot-label { font-size: 0.68rem; font-weight: 800; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .felt-n { grid-row: 1; grid-column: 2; }
+  .felt-w { grid-row: 2; grid-column: 1; }
+  .felt-center { grid-row: 2; grid-column: 2; text-align: center; font-size: 0.78rem; font-weight: 800; color: #d1fae5; }
+  .felt-e { grid-row: 2; grid-column: 3; }
+  .felt-s { grid-row: 3; grid-column: 2; }
+  .felt-empty {
+    width: 44px; height: 62px; border-radius: 6px; border: 1.5px dashed rgba(167,243,208,0.45);
+    display: flex; align-items: center; justify-content: center; color: #fcd34d; font-weight: 900; font-size: 1rem;
+  }
+
+  /* White Playing Cards */
+  .card-fan-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 2px 4px;
+  }
+  .fan-card {
+    position: relative; flex: 0 0 auto; width: 48px; height: 70px; border-radius: 7px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; color: #111827;
+    box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.65);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+  .fan-card .fc-top { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; }
+  .fan-card .fc-rank { font-size: 0.94rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+
+  .fan-card.suit-s { color: #000000; }
+  .fan-card.suit-h { color: #dc2626; }
+  .fan-card.suit-d { color: #0b28e2; }
+  .fan-card.suit-c { color: #16a34a; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  /* Clickable South Cards */
+  .south-fan { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px 4px; }
+  .south-fan .fan-card { width: 54px; height: 78px; margin-left: 0; }
+  .south-fan .fan-card.suit-gap { margin-left: 10px; }
+  .south-fan .fan-card.playable { cursor: pointer; border-color: #60a5fa; }
+  .south-fan .fan-card.playable:hover {
+    transform: translateY(-8px); box-shadow: 0 8px 18px rgba(59,130,246,0.55); border-color: #2563eb; z-index: 10;
+  }
+  .south-fan .fan-card.dimmed { opacity: 0.28; cursor: not-allowed; filter: grayscale(25%); }
+  .south-fan .fan-card.picked-ok { border: 3px solid #22c55e; box-shadow: 0 0 14px rgba(34,197,94,0.7); transform: translateY(-6px); }
+  .south-fan .fan-card.picked-err { border: 3px solid #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.7); }
+
+  .compact-fan .fan-card { width: 34px; height: 50px; padding: 2px 3px; border-radius: 5px; }
+  .compact-fan .fan-card .fc-rank { font-size: 0.76rem; }
+  .compact-fan .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+  .compact-fan .fan-card .fc-bot .suit-icon { width: 13px; height: 14px; }
+  .felt-card .fan-card { width: 46px; height: 66px; }
+
+  .suit-banner { font-size: 0.82rem; font-weight: 700; color: #fcd34d; }
+
+  /* Feedback */
+  .feedback { margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 0.91rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.alt { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 5px 0; font-size: 1rem; }
+  .rule-pill {
+    display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 5px;
+    background: rgba(0,0,0,0.35); font-size: 0.8rem; font-weight: 700; color: #93c5fd;
+  }
+  .mastery-note {
+    margin-top: 7px; padding: 5px 8px; border-radius: 5px; background: rgba(0,0,0,0.35);
+    font-size: 0.83rem; font-weight: 700;
+  }
+  .feedback-actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 7px; }
+
+  @media (max-width: 540px) {
+    body { padding: 8px 8px 34px; font-size: 14px; }
+    header h1 { font-size: 1.15rem; }
+    .south-fan .fan-card { width: 45px; height: 66px; }
+    .south-fan .fan-card.suit-gap { margin-left: 5px; }
+    .south-fan .fan-card .fc-rank { font-size: 0.82rem; }
+    button.btn { min-height: 38px; }
+  }
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>
+      Defensive Signals Studio
+    </h1>
+    <div class="stats-bar">
+      <a class="hub-back" href="index.html">&larr; Hub</a>
+      <span class="stat-pill">Accuracy: <strong id="statScore">0 / 0</strong> (<span id="statPct">&mdash;</span>)</span>
+      <span class="stat-pill">Streak: <strong id="statStreak">0</strong></span>
+      <button class="btn" id="btnResetStats">Reset Mastery</button>
+    </div>
+  </header>
+
+  <!-- Quick 1-Page Standard Carding Guide -->
+  <div class="guide-panel">
+    <button class="guide-toggle" id="btnGuideToggle">
+      <span>&#128218; Standard Defensive Signals Quick Guide (Attitude &bull; Count &bull; Suit Preference)</span>
+      <span id="guideArrow">Show &#9662;</span>
+    </button>
+    <div class="guide-body" id="guideBody">
+      <div class="guide-grid">
+        <div class="guide-card g-att">
+          <h4>1. ATTITUDE (On Partner's Lead &amp; First Discard)</h4>
+          <div><em>Answers: &ldquo;Do you like this suit?&rdquo;</em></div>
+          <ul>
+            <li><strong>HIGH spot</strong> = <strong>Encourage</strong> (I have a touching honour or a doubleton to ruff &mdash; keep leading!).</li>
+            <li><strong>LOWEST spot</strong> = <strong>Discourage</strong> (I don't like this suit &mdash; switch!).</li>
+            <li><strong>Never signal away a trick:</strong> Third Hand High / winning a trick ALWAYS beats signaling.</li>
+          </ul>
+        </div>
+        <div class="guide-card g-cnt">
+          <h4>2. COUNT (On Declarer's Lead)</h4>
+          <div><em>Answers: &ldquo;How many cards do you hold?&rdquo;</em></div>
+          <ul>
+            <li><strong>HIGH &rarr; LOW</strong> = <strong>EVEN</strong> count (2 or 4 cards).</li>
+            <li><strong>LOW &rarr; HIGH</strong> = <strong>ODD</strong> count (3 or 5 cards).</li>
+            <li>Helps Partner know how many times to hold up an Ace in 3NT or whether Declarer is short!</li>
+          </ul>
+        </div>
+        <div class="guide-card g-sp">
+          <h4>3. SUIT PREFERENCE (Ruffs &amp; Obvious Switches)</h4>
+          <div><em>Answers: &ldquo;Which OTHER suit should you lead?&rdquo;</em></div>
+          <ul>
+            <li>Used when <strong>giving Partner a ruff</strong>, when <strong>Dummy has a singleton</strong>, or when Partner obviously <strong>cannot continue</strong>.</li>
+            <li><strong>HIGH card</strong> = lead the <strong>HIGHER</strong>-ranking remaining side suit.</li>
+            <li><strong>LOW card</strong> = lead the <strong>LOWER</strong>-ranking remaining side suit.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-group" id="filterGroup">
+      <button class="btn active" data-filter="all">All Signals (20)</button>
+      <button class="btn" data-filter="attitude">Attitude (8)</button>
+      <button class="btn" data-filter="count">Count (6)</button>
+      <button class="btn" data-filter="suitpref">Suit Preference (6)</button>
+    </div>
+    <div class="toggle-group">
+      <label class="toggle"><input type="checkbox" id="chkMasteryMode" checked> Mastery Queue (2&times;)</label>
+      <button class="btn" id="btnShuffle">Shuffle Queue</button>
+    </div>
+  </div>
+
+  <div class="mastery-strip">
+    <div class="mastery-meta">
+      <span><strong id="masteryLabel">Mastered: 0 / 20</strong> (<span id="masteryPct">0%</span>)</span>
+      <span id="queueLabel">Active Queue: 20 left</span>
+    </div>
+    <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="masteryBarFill"></div></div>
+  </div>
+
+  <div class="victory-card" id="victoryCard">
+    <h2>&#127942; Signals Deck Mastered!</h2>
+    <p id="victoryMsg"></p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn primary" id="btnRedrillDeck">Reset Deck &amp; Drill Again</button>
+      <button class="btn" id="btnSwitchBrowse">Browse All 20 Deals</button>
+    </div>
+  </div>
+
+  <div id="trainerWorkspace">
+    <div class="hand-banner">
+      <div class="hand-title">
+        <span id="handCounter">Queue: 1 / 20</span>
+        <span id="handMasteryPill" class="mastery-dots m0">○○ 0/2</span>
+        <span id="handBadge" class="badge"></span>
+        <span id="handTitle"></span>
+      </div>
+      <div class="nav-group">
+        <button class="btn" id="btnPrev">&larr; Prev</button>
+        <button class="btn" id="btnReveal">Reveal All 4 Hands</button>
+        <button class="btn primary" id="btnNext">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="arena-panel">
+      <div class="meta-bar">
+        <div><span class="badge badge-contract" id="contractBadge"></span> &nbsp; <span id="vulText"></span></div>
+        <div id="auctionText"></div>
+      </div>
+
+      <div class="prompt-box" id="promptBox"></div>
+
+      <div class="table-grid">
+        <div class="span-3" id="seatN"></div>
+        <div id="seatW"></div>
+        <div class="felt-arena" id="feltArena"></div>
+        <div id="seatE"></div>
+        <div class="span-3" id="seatS"></div>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUIT_SVG = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+const SUIT_CLASS = { S: "suit-s", H: "suit-h", D: "suit-d", C: "suit-c" };
+const SUIT_NAME = { S: "Spades", H: "Hearts", D: "Diamonds", C: "Clubs" };
+
+const HANDS_DATA = [
+  {
+    "id": "sig-att-01",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Encourage",
+    "title": "Partner Leads HK \u2014 Encourage With Your Queen!",
+    "contract": "4S by West",
+    "vul": "None",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 3S \u2013 S: P \u2013 W: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "9652",
+        "H": "AKJ53",
+        "D": "K4",
+        "C": "52"
+      },
+      "E": {
+        "S": "KQ73",
+        "H": "74",
+        "D": "AQ92",
+        "C": "963"
+      },
+      "S": {
+        "S": "84",
+        "H": "Q962",
+        "D": "J853",
+        "C": "K74"
+      },
+      "W": {
+        "S": "AJT",
+        "H": "T8",
+        "D": "T76",
+        "C": "AQJT8"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "HK"
+      },
+      {
+        "seat": "E",
+        "card": "H4"
+      }
+    ],
+    "prompt": "Partner (North) leads HK (from AK) and Dummy plays H4. You hold HQ962. Signal that you WANT Partner to continue hearts \u2014 without wasting your Queen!",
+    "best": [
+      "H9"
+    ],
+    "acceptable": [
+      "H6"
+    ],
+    "ruleTag": "Standard Attitude: HIGH = Encourage, LOW = Discourage",
+    "explain": "Play H9! Partner's HK is already winning the trick, so your spot card is an ATTITUDE signal. Playing your highest spot (H9) screams 'I love hearts \u2014 keep leading them!' (Don't waste HQ under partner's King, and don't play H2 which tells partner to switch!)",
+    "traps": {
+      "HQ": "Don't throw your Queen under partner's winning King! Keep HQ and encourage with your highest spot card (H9).",
+      "H2": "H2 is your LOWEST heart \u2014 that discourages and tells partner to STOP leading hearts! Encourage with H9."
+    }
+  },
+  {
+    "id": "sig-att-02",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Discourage",
+    "title": "Partner Leads CA \u2014 Discourage With Nothing!",
+    "contract": "4H by West",
+    "vul": "EW",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 2H \u2013 S: P \u2013 W: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "QT652",
+        "H": "32",
+        "D": "T53",
+        "C": "AK4"
+      },
+      "E": {
+        "S": "73",
+        "H": "Q974",
+        "D": "AJ82",
+        "C": "QT6"
+      },
+      "S": {
+        "S": "KJ94",
+        "H": "85",
+        "D": "Q96",
+        "C": "8532"
+      },
+      "W": {
+        "S": "A8",
+        "H": "AKJT6",
+        "D": "K74",
+        "C": "J97"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "CA"
+      },
+      {
+        "seat": "E",
+        "card": "C6"
+      }
+    ],
+    "prompt": "Partner leads CA against 4H and Dummy shows CQT6. You hold C8532 (and SKJ94!). Signal DISCOURAGING in clubs so Partner switches!",
+    "best": [
+      "C2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Standard Attitude: LOW = Discourage ('Switch, Partner!')",
+    "explain": "Play C2 (your lowest club)! You have no club honour and Dummy holds CQT \u2014 continuing clubs sets up Dummy's Queen. Playing C2 tells Partner to switch (and with SKJ94 you'd love a spade shift!).",
+    "traps": {
+      "C8": "C8 is your HIGHEST club \u2014 partner will read that as ENCOURAGING (thinking you have CJ or a doubleton) and continue clubs into Dummy's CQT! Play C2 to discourage.",
+      "C5": "C5 looks middling and ambiguous \u2014 when discouraging, always play your absolute LOWEST card (C2) so partner can read it clearly!"
+    }
+  },
+  {
+    "id": "sig-att-03",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Doubleton Ruff",
+    "title": "Partner Leads DA \u2014 Encourage With a Doubleton!",
+    "contract": "4S by West",
+    "vul": "Both",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 3S \u2013 S: P \u2013 W: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "3",
+        "H": "T9632",
+        "D": "AK54",
+        "C": "T92"
+      },
+      "E": {
+        "S": "KJ74",
+        "H": "A85",
+        "D": "JT62",
+        "C": "Q5"
+      },
+      "S": {
+        "S": "962",
+        "H": "Q74",
+        "D": "93",
+        "C": "KJ864"
+      },
+      "W": {
+        "S": "AQT85",
+        "H": "KJ",
+        "D": "Q87",
+        "C": "A73"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "DA"
+      },
+      {
+        "seat": "E",
+        "card": "D2"
+      }
+    ],
+    "prompt": "Partner leads DA (from AK) against 4S. You hold D93 doubleton and 3 little trumps! Tell Partner to keep playing diamonds so you can RUFF Trick 3!",
+    "best": [
+      "D9"
+    ],
+    "acceptable": [],
+    "ruleTag": "Doubleton = HIGH-LOW = Encouraging (Asking for a Ruff!)",
+    "explain": "Play D9! A high-low (D9 then D3) with a doubleton against a suit contract is BOTH encouraging AND shows an even (2-card) holding! Partner cashes DK next and leads a 3rd diamond for you to ruff!",
+    "traps": {
+      "D3": "Playing D3 discourages \u2014 partner may switch at Trick 2 and you'll completely miss your diamond ruff! Play D9 first (high-low from a doubleton)."
+    }
+  },
+  {
+    "id": "sig-att-04",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 First Discard",
+    "title": "3NT Discard \u2014 Tell Partner to Lead Hearts!",
+    "contract": "3NT by West",
+    "vul": "NS",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "A7",
+        "H": "A764",
+        "D": "K963",
+        "C": "985"
+      },
+      "E": {
+        "S": "KQ94",
+        "H": "J52",
+        "D": "AQ7",
+        "C": "K63"
+      },
+      "S": {
+        "S": "T6",
+        "H": "KQ983",
+        "D": "854",
+        "C": "742"
+      },
+      "W": {
+        "S": "J8532",
+        "H": "T",
+        "D": "JT2",
+        "C": "AQJT"
+      }
+    },
+    "playedBefore": {
+      "W": [
+        "S2",
+        "S3"
+      ],
+      "N": [
+        "S7",
+        "SA"
+      ],
+      "E": [
+        "S4",
+        "S9"
+      ],
+      "S": [
+        "S6",
+        "ST"
+      ]
+    },
+    "trickNum": 3,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "SJ"
+      },
+      {
+        "seat": "N",
+        "card": "D3"
+      },
+      {
+        "seat": "E",
+        "card": "SQ"
+      }
+    ],
+    "prompt": "Declarer (West) is cashing a 3rd spade and you are VOID in spades! You hold HKQ983 and want Partner to lead HEARTS when they win an Ace. Make an ENCOURAGING first discard!",
+    "best": [
+      "H9"
+    ],
+    "acceptable": [
+      "H8"
+    ],
+    "ruleTag": "First Discard = Standard Attitude (High = 'Lead This Suit!')",
+    "explain": "Discard H9! Your first discard is Attitude: pitching a HIGH heart (H9) tells Partner 'Lead hearts when you get in!' Don't throw H3 (looks discouraging) and never throw an honour (HK/HQ)!",
+    "traps": {
+      "H3": "H3 is your LOWEST heart \u2014 partner will read that as 'Don't lead hearts!' Discard your highest affordable heart (H9).",
+      "HK": "Never pitch a high honour winner when you have H9 to signal with!",
+      "HQ": "Never pitch your Queen when H9 sends the exact same encouraging message for free!"
+    }
+  },
+  {
+    "id": "sig-att-05",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Discourage Discard",
+    "title": "3NT Discard \u2014 Protect Diamonds, Discourage Clubs!",
+    "contract": "3NT by West",
+    "vul": "None",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "94",
+        "H": "AQT75",
+        "D": "A986",
+        "C": "T3"
+      },
+      "E": {
+        "S": "AQ75",
+        "H": "KJ4",
+        "D": "742",
+        "C": "AQ5"
+      },
+      "S": {
+        "S": "83",
+        "H": "962",
+        "D": "KQJT",
+        "C": "9742"
+      },
+      "W": {
+        "S": "KJT62",
+        "H": "83",
+        "D": "53",
+        "C": "KJ86"
+      }
+    },
+    "playedBefore": {
+      "W": [
+        "S2",
+        "S6"
+      ],
+      "N": [
+        "S4",
+        "S9"
+      ],
+      "E": [
+        "S5",
+        "S7"
+      ],
+      "S": [
+        "S3",
+        "S8"
+      ]
+    },
+    "trickNum": 3,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "SK"
+      },
+      {
+        "seat": "N",
+        "card": "H5"
+      },
+      {
+        "seat": "E",
+        "card": "SQ"
+      }
+    ],
+    "prompt": "Declarer runs spades and you are out of spades. You hold DKQJT (you can't afford to throw a diamond honour!) and C9742. Signal DISCOURAGING in clubs!",
+    "best": [
+      "C2"
+    ],
+    "acceptable": [
+      "H2"
+    ],
+    "ruleTag": "Can't Spare a High Card in Your Good Suit? Pitch LOW From a Bad Suit!",
+    "explain": "Discard C2 (or H2)! You can't afford to throw any diamond from DKQJT, so pitch your LOWEST card from a suit you DON'T want (C2 says 'No clubs!'). Never pitch C9 \u2014 partner would think you want clubs!",
+    "traps": {
+      "C9": "C9 is a HIGH club \u2014 partner will read that as ENCOURAGING clubs right into Dummy's CAQ5! Pitch C2 to discourage.",
+      "DT": "Don't throw away a solid diamond winner from DKQJT when you have useless low clubs to discard!"
+    }
+  },
+  {
+    "id": "sig-att-06",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Supporting Honour",
+    "title": "Partner Leads DK \u2014 Encourage With DJ94!",
+    "contract": "4S by West",
+    "vul": "NS",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 2S \u2013 S: P \u2013 W: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "653",
+        "H": "T6",
+        "D": "KQ75",
+        "C": "9842"
+      },
+      "E": {
+        "S": "KJ84",
+        "H": "A72",
+        "D": "862",
+        "C": "KJ5"
+      },
+      "S": {
+        "S": "T7",
+        "H": "Q853",
+        "D": "J94",
+        "C": "Q763"
+      },
+      "W": {
+        "S": "AQ92",
+        "H": "KJ94",
+        "D": "AT3",
+        "C": "AT"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "DK"
+      },
+      {
+        "seat": "E",
+        "card": "D2"
+      }
+    ],
+    "prompt": "Partner leads DK (from KQ) against 4S and Dummy plays D2. You hold DJ94. Encourage diamonds so Partner knows your Jack backs up their KQ!",
+    "best": [
+      "D9"
+    ],
+    "acceptable": [],
+    "ruleTag": "Encourage With the Missing Honour (J Backing Up KQ)!",
+    "explain": "Play D9! Partner led DK from KQ and needs to know whether you have the Jack (or Ace). Playing D9 encourages \u2014 even if Declarer wins DA, Partner knows diamonds are running!",
+    "traps": {
+      "D4": "D4 discourages! Partner will think Declarer has DAJ and may abandon diamonds. Encourage with D9!",
+      "DJ": "Don't waste DJ on Trick 1 when D9 encourages and keeps DJ protected!"
+    }
+  },
+  {
+    "id": "sig-att-07",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Warning Off Q",
+    "title": "Partner Leads SA With SQ75 in Dummy \u2014 Discourage!",
+    "contract": "4H by West",
+    "vul": "EW",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 2H \u2013 S: P \u2013 W: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "A963",
+        "H": "T962",
+        "D": "A2",
+        "C": "632"
+      },
+      "E": {
+        "S": "Q75",
+        "H": "KJ84",
+        "D": "T74",
+        "C": "A74"
+      },
+      "S": {
+        "S": "842",
+        "H": "73",
+        "D": "KQ96",
+        "C": "JT85"
+      },
+      "W": {
+        "S": "KJT",
+        "H": "AQ5",
+        "D": "J853",
+        "C": "KQ9"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "SA"
+      },
+      {
+        "seat": "E",
+        "card": "S5"
+      }
+    ],
+    "prompt": "Partner leads SA and Dummy hits with SQ75! You hold S842 (and DKQ96!). Warn Partner OFF spades immediately!",
+    "best": [
+      "S2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Play Lowest Spot (S2) to Prevent Partner Leading Into Dummy's Queen!",
+    "explain": "Play S2! You don't have SK or a doubleton, so continuing spades hands Dummy's SQ a free trick! S2 screams 'STOP spades \u2014 switch!' (and Partner will find the winning diamond switch!).",
+    "traps": {
+      "S8": "S8 encourages \u2014 Partner will lead another spade right into Dummy's SQ (or Declarer's SK)! Play S2 to discourage!"
+    }
+  },
+  {
+    "id": "sig-att-08",
+    "topic": "attitude",
+    "badge": "Attitude \u00b7 Exception!",
+    "title": "Partner Leads Low C4 \u2014 Third Hand High, Not a Signal!",
+    "contract": "3NT by West",
+    "vul": "Both",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "JT6",
+        "H": "752",
+        "D": "J8",
+        "C": "QJ742"
+      },
+      "E": {
+        "S": "AQ7",
+        "H": "Q83",
+        "D": "KQ62",
+        "C": "965"
+      },
+      "S": {
+        "S": "853",
+        "H": "J94",
+        "D": "974",
+        "C": "KT83"
+      },
+      "W": {
+        "S": "K942",
+        "H": "AKT6",
+        "D": "AT53",
+        "C": "A"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "C4"
+      },
+      {
+        "seat": "E",
+        "card": "C5"
+      }
+    ],
+    "prompt": "Partner leads 4th-best C4 against 3NT and Dummy plays C5. You hold CKT83. Play a card \u2014 remember Priority #1!",
+    "best": [
+      "CK"
+    ],
+    "acceptable": [],
+    "ruleTag": "Rule #1: Winning Tricks / Forcing Honours ALWAYS Beats Signaling!",
+    "explain": "Play CK (Third Hand High)! You only give an attitude spot signal when Partner is ALREADY winning the trick (like leading an Ace/King) or when you can't beat Dummy. On a low lead, play CK to win or force Declarer's CA!",
+    "traps": {
+      "C8": "Never signal attitude when you need to play Third Hand High! Playing C8 lets Declarer win cheaply \u2014 play CK to win or force out CA!",
+      "C3": "Playing C3 lets Declarer win a cheap trick when CK forces the Ace and unblocks Partner's club suit!"
+    }
+  },
+  {
+    "id": "sig-cnt-01",
+    "topic": "count",
+    "badge": "Count \u00b7 Even (2 Cards)",
+    "title": "Declarer Attacks Dummy's Diamonds \u2014 Show EVEN Count!",
+    "contract": "3NT by West",
+    "vul": "None",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "",
+        "H": "QJT853",
+        "D": "A95",
+        "C": "QJ74"
+      },
+      "E": {
+        "S": "85",
+        "H": "742",
+        "D": "KQJ74",
+        "C": "853"
+      },
+      "S": {
+        "S": "QJ74",
+        "H": "K96",
+        "D": "83",
+        "C": "T962"
+      },
+      "W": {
+        "S": "AKT9632",
+        "H": "A",
+        "D": "T62",
+        "C": "AK"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "D2"
+      },
+      {
+        "seat": "N",
+        "card": "D5"
+      },
+      {
+        "seat": "E",
+        "card": "DK"
+      }
+    ],
+    "prompt": "Declarer (West) leads D2 toward Dummy's strong diamonds (no side entries!). Partner (North) ducks with D5, Dummy wins DK. You hold D83 \u2014 give COUNT so Partner knows how many times to hold up DA!",
+    "best": [
+      "D8"
+    ],
+    "acceptable": [],
+    "ruleTag": "Declarer's Suit = COUNT! High-Low = EVEN (2 or 4), Low-High = ODD (3)",
+    "explain": "Play D8 (High-Low = EVEN count: 2 diamonds)! Partner counts 5 in Dummy + 3 in Partner's hand + 2 in yours = Declarer has 3 diamonds! So Partner holds up DA until Round 3 and locks Dummy out completely!",
+    "traps": {
+      "D3": "D3 starts Low-High (ODD count \u2014 3 cards)! Partner would think Declarer only has 2 diamonds, win DA on Round 2, and let Dummy run the rest of the suit! Play D8 first to show EVEN count."
+    }
+  },
+  {
+    "id": "sig-cnt-02",
+    "topic": "count",
+    "badge": "Count \u00b7 Odd (3 Cards)",
+    "title": "Declarer Attacks Dummy's Clubs \u2014 Show ODD Count!",
+    "contract": "3NT by West",
+    "vul": "EW",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "J9",
+        "H": "JT964",
+        "D": "J83",
+        "C": "AT6"
+      },
+      "E": {
+        "S": "63",
+        "H": "852",
+        "D": "74",
+        "C": "KQJ853"
+      },
+      "S": {
+        "S": "KT84",
+        "H": "Q73",
+        "D": "965",
+        "C": "972"
+      },
+      "W": {
+        "S": "AQ752",
+        "H": "AK",
+        "D": "AKQT2",
+        "C": "4"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "C4"
+      },
+      {
+        "seat": "N",
+        "card": "C6"
+      },
+      {
+        "seat": "E",
+        "card": "CK"
+      }
+    ],
+    "prompt": "Declarer leads C4 to Dummy's CK (Partner plays C6). You hold C972 (3 cards = ODD). Give accurate COUNT!",
+    "best": [
+      "C2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Standard Count: LOW-HIGH = ODD Number of Cards (3 or 5)",
+    "explain": "Play C2 (lowest first = ODD count: 3 cards)! Partner counts 6 in Dummy + 3 in Partner's hand + 3 in yours = Declarer has a SINGLETON club! Partner won't duck blindly and knows the exact club layout.",
+    "traps": {
+      "C9": "C9 starts High-Low (EVEN count)! That misleads Partner into thinking you have 2 clubs and Declarer has 2 \u2014 play C2 (Low-High) for ODD count!",
+      "C7": "Start with your LOWEST card (C2) to show ODD count unmistakably!"
+    }
+  },
+  {
+    "id": "sig-cnt-03",
+    "topic": "count",
+    "badge": "Count \u00b7 Even (4 Cards)",
+    "title": "Declarer Leads Hearts \u2014 Show EVEN Count (4 Cards)!",
+    "contract": "3NT by West",
+    "vul": "None",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "J84",
+        "H": "A85",
+        "D": "J3",
+        "C": "Q9642"
+      },
+      "E": {
+        "S": "A75",
+        "H": "KQJ7",
+        "D": "962",
+        "C": "K73"
+      },
+      "S": {
+        "S": "963",
+        "H": "9642",
+        "D": "K84",
+        "C": "J85"
+      },
+      "W": {
+        "S": "KQT2",
+        "H": "T3",
+        "D": "AQT75",
+        "C": "AT"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "H3"
+      },
+      {
+        "seat": "N",
+        "card": "H5"
+      },
+      {
+        "seat": "E",
+        "card": "HK"
+      }
+    ],
+    "prompt": "Declarer leads H3 toward Dummy's HKQJ7. Partner plays H5 and Dummy wins HK. You hold H9642 (4 cards = EVEN). Signal EVEN count!",
+    "best": [
+      "H9",
+      "H6"
+    ],
+    "acceptable": [],
+    "ruleTag": "Even Count (4 Cards): Play a HIGH Spot First (High-Low!)",
+    "explain": "Play H9 (or H6 \u2014 High-Low = EVEN count, 4 cards)! Partner now sees 4 in Dummy + 3 in Partner's hand + 4 in yours = Declarer has only 2 hearts, so Partner knows to win HA on Round 2!",
+    "traps": {
+      "H2": "H2 shows ODD count (3 cards)! With 4 cards (EVEN), play a higher spot (H9 or H6) first, then a lower spot next round!"
+    }
+  },
+  {
+    "id": "sig-cnt-04",
+    "topic": "count",
+    "badge": "Count \u00b7 Suit Contract",
+    "title": "4H Defense \u2014 Show ODD Count in Spades!",
+    "contract": "4H by West",
+    "vul": "NS",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "JT4",
+        "H": "62",
+        "D": "AQ632",
+        "C": "AT7"
+      },
+      "E": {
+        "S": "KQ973",
+        "H": "AJ85",
+        "D": "84",
+        "C": "85"
+      },
+      "S": {
+        "S": "862",
+        "H": "94",
+        "D": "KJ75",
+        "C": "Q964"
+      },
+      "W": {
+        "S": "A5",
+        "H": "KQT73",
+        "D": "T9",
+        "C": "KJ32"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "SA"
+      },
+      {
+        "seat": "N",
+        "card": "S4"
+      },
+      {
+        "seat": "E",
+        "card": "S3"
+      }
+    ],
+    "prompt": "Declarer cashes SA in 4H (Partner plays S4, Dummy plays S3). You hold S862 (3 cards = ODD). Give COUNT on Declarer's suit!",
+    "best": [
+      "S2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Always Give COUNT When Declarer Leads a Suit!",
+    "explain": "Play S2 (Low-High = ODD count: 3 spades)! Partner counts 5 in Dummy + 3 in Partner's hand + 3 in yours = Declarer has only 2 spades, so Partner knows to guard spades or prepare to ruff if needed!",
+    "traps": {
+      "S8": "S8 starts High-Low (EVEN count)! That tells Partner you have a doubleton (2 spades) when you actually have 3. Play S2!"
+    }
+  },
+  {
+    "id": "sig-cnt-05",
+    "topic": "count",
+    "badge": "Count \u00b7 Doubleton",
+    "title": "3NT Defense \u2014 Show Doubleton Count (C73)!",
+    "contract": "3NT by West",
+    "vul": "Both",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "JT42",
+        "H": "Q6",
+        "D": "T853",
+        "C": "A85"
+      },
+      "E": {
+        "S": "85",
+        "H": "72",
+        "D": "964",
+        "C": "KQJ964"
+      },
+      "S": {
+        "S": "K963",
+        "H": "J854",
+        "D": "Q72",
+        "C": "73"
+      },
+      "W": {
+        "S": "AQ7",
+        "H": "AKT93",
+        "D": "AKJ",
+        "C": "T2"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "C2"
+      },
+      {
+        "seat": "N",
+        "card": "C5"
+      },
+      {
+        "seat": "E",
+        "card": "CK"
+      }
+    ],
+    "prompt": "Declarer leads C2 toward Dummy's long clubs (Partner ducks C5, Dummy wins CK). You hold C73 (2 cards = EVEN). Signal EVEN count!",
+    "best": [
+      "C7"
+    ],
+    "acceptable": [],
+    "ruleTag": "High-Low (C7 then C3) = EVEN Count (2 Cards)",
+    "explain": "Play C7! High-Low shows your doubleton (EVEN). Partner adds 6 in Dummy + 3 in hand + 2 with you = 11 clubs, so Declarer has exactly 2 clubs \u2014 Partner knows to win CA on Round 2!",
+    "traps": {
+      "C3": "Playing C3 shows ODD count! Partner would miscount Declarer's clubs and duck Round 2, letting Dummy's entire club suit run! Play C7 first."
+    }
+  },
+  {
+    "id": "sig-cnt-06",
+    "topic": "count",
+    "badge": "Count \u00b7 Exception!",
+    "title": "Don't Signal Count When You Can Win the Trick!",
+    "contract": "3NT by West",
+    "vul": "None",
+    "auction": "W: 1NT \u2013 N: P \u2013 E: 3NT (All Pass)",
+    "hands": {
+      "N": {
+        "S": "3",
+        "H": "AJT62",
+        "D": "A76",
+        "C": "9653"
+      },
+      "E": {
+        "S": "KJ8",
+        "H": "853",
+        "D": "QT84",
+        "C": "K72"
+      },
+      "S": {
+        "S": "962",
+        "H": "Q74",
+        "D": "K93",
+        "C": "JT84"
+      },
+      "W": {
+        "S": "AQT754",
+        "H": "K9",
+        "D": "J52",
+        "C": "AQ"
+      }
+    },
+    "trickNum": 2,
+    "trick": [
+      {
+        "seat": "W",
+        "card": "D5"
+      },
+      {
+        "seat": "N",
+        "card": "D6"
+      },
+      {
+        "seat": "E",
+        "card": "DQ"
+      }
+    ],
+    "prompt": "Declarer leads D5, Partner plays D6, and Dummy finesses DQ! You hold DK93. Don't get hypnotized by Count signals \u2014 what do you play?",
+    "best": [
+      "DK"
+    ],
+    "acceptable": [],
+    "ruleTag": "Taking Your Trick ALWAYS Overrides Giving Count!",
+    "explain": "Play DK! Never play D3 'to give odd count' when Dummy's DQ is about to steal a cheap trick! Take DK immediately.",
+    "traps": {
+      "D3": "Wait \u2014 Dummy played DQ! Ducking with D3 hands Declarer a free trick! Always win your DK!",
+      "D9": "Don't duck Dummy's DQ \u2014 win your DK right now!"
+    }
+  },
+  {
+    "id": "sig-sp-01",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Ruff High",
+    "title": "Lead a Club for Partner to Ruff \u2014 Ask for SPADES!",
+    "contract": "4H by West",
+    "vul": "None",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 3H \u2013 S: P \u2013 W: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "T98532",
+        "H": "63",
+        "D": "9532",
+        "C": "2"
+      },
+      "E": {
+        "S": "K64",
+        "H": "KJ74",
+        "D": "QT8",
+        "C": "KQ4"
+      },
+      "S": {
+        "S": "AQ7",
+        "H": "85",
+        "D": "764",
+        "C": "AJ953"
+      },
+      "W": {
+        "S": "J",
+        "H": "AQT92",
+        "D": "AKJ",
+        "C": "T876"
+      }
+    },
+    "playedBefore": {
+      "N": [
+        "C2"
+      ],
+      "E": [
+        "C4"
+      ],
+      "S": [
+        "CA"
+      ],
+      "W": [
+        "C6"
+      ]
+    },
+    "trickNum": 2,
+    "trick": [],
+    "prompt": "Trick 1: Partner led C2 (clearly a singleton!), Dummy played C4, and you won CA! Now you lead a club for Partner to RUFF. Holding SAQ7 and D764, which club tells Partner to return SPADES?",
+    "best": [
+      "CJ"
+    ],
+    "acceptable": [],
+    "ruleTag": "Suit Preference: HIGH = Higher Side Suit (S), LOW = Lower Side Suit (D)",
+    "explain": "Lead CJ (your HIGHEST club)! When giving Partner a ruff, the size of the card you lead tells Partner which suit to return: HIGH (CJ) = the HIGHER-ranking side suit (SPADES, where you hold SAQ7)!",
+    "traps": {
+      "C5": "C5 is your lowest club \u2014 that asks Partner to return the LOWER side suit (Diamonds, where you have nothing)! Lead CJ to ask for SPADES!",
+      "C9": "Lead your clearest HIGH club (CJ) so Partner immediately switches to SPADES after ruffing!"
+    }
+  },
+  {
+    "id": "sig-sp-02",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Ruff Low",
+    "title": "Lead a Club for Partner to Ruff \u2014 Ask for DIAMONDS!",
+    "contract": "4H by West",
+    "vul": "NS",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 3H \u2013 S: P \u2013 W: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "8532",
+        "H": "63",
+        "D": "Q97643",
+        "C": "3"
+      },
+      "E": {
+        "S": "KQ9",
+        "H": "KJ74",
+        "D": "JT5",
+        "C": "KQ4"
+      },
+      "S": {
+        "S": "764",
+        "H": "85",
+        "D": "AK8",
+        "C": "AT962"
+      },
+      "W": {
+        "S": "AJT",
+        "H": "AQT92",
+        "D": "2",
+        "C": "J875"
+      }
+    },
+    "playedBefore": {
+      "N": [
+        "C3"
+      ],
+      "E": [
+        "C4"
+      ],
+      "S": [
+        "CA"
+      ],
+      "W": [
+        "C5"
+      ]
+    },
+    "trickNum": 2,
+    "trick": [],
+    "prompt": "Trick 1: Partner led singleton C3, Dummy played C4, and you won CA! Now give Partner a club ruff. You hold DAK8 (and S764). Which club asks Partner to return DIAMONDS?",
+    "best": [
+      "C2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Suit Preference: LOW = Lower Side Suit (Diamonds over Spades)",
+    "explain": "Lead C2 (your LOWEST club)! Between the two remaining side suits (Spades vs. Diamonds), Diamonds is the LOWER-ranking suit \u2014 so C2 tells Partner 'Ruff this and lead back a DIAMOND!'",
+    "traps": {
+      "CT": "CT is your HIGHEST club \u2014 that asks for the HIGHER side suit (Spades, right into Dummy's SKQ)! Lead C2 to ask for DIAMONDS!",
+      "C9": "C9 looks high (asking for Spades)! Lead your absolute lowest club (C2) to ask for DIAMONDS!"
+    }
+  },
+  {
+    "id": "sig-sp-03",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Singleton Dummy",
+    "title": "Singleton Club in Dummy \u2014 Signal for HEARTS!",
+    "contract": "4S by West",
+    "vul": "EW",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "63",
+        "H": "JT63",
+        "D": "T64",
+        "C": "AKQ3"
+      },
+      "E": {
+        "S": "KJ95",
+        "H": "9742",
+        "D": "KQ98",
+        "C": "5"
+      },
+      "S": {
+        "S": "84",
+        "H": "AQ8",
+        "D": "7532",
+        "C": "9742"
+      },
+      "W": {
+        "S": "AQT72",
+        "H": "K5",
+        "D": "AJ",
+        "C": "JT86"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "CA"
+      },
+      {
+        "seat": "E",
+        "card": "C5"
+      }
+    ],
+    "prompt": "Partner leads CA against 4S and Dummy hits with a SINGLETON C5! Attitude is meaningless (clubs won't cash again!). Your card is SUIT PREFERENCE (Hearts vs. Diamonds). You hold HAQ8!",
+    "best": [
+      "C9"
+    ],
+    "acceptable": [],
+    "ruleTag": "Singleton in Dummy = Automatic SUIT PREFERENCE!",
+    "explain": "Play C9 (your HIGHEST club)! Because Dummy has a singleton club, Partner knows clubs can't cash \u2014 so your signal automatically becomes Suit Preference between Hearts and Diamonds. C9 = HIGHER suit (HEARTS)!",
+    "traps": {
+      "C2": "With a singleton in Dummy, Partner reads your card as Suit Preference! C2 asks for the LOWER suit (Diamonds \u2014 right into Dummy's DKQ98!). Play C9 for HEARTS!"
+    }
+  },
+  {
+    "id": "sig-sp-04",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Singleton Dummy",
+    "title": "Singleton Club in Dummy \u2014 Signal for DIAMONDS!",
+    "contract": "4S by West",
+    "vul": "None",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "632",
+        "H": "JT",
+        "D": "J63",
+        "C": "AKQ43"
+      },
+      "E": {
+        "S": "KJ95",
+        "H": "KQ98",
+        "D": "9742",
+        "C": "5"
+      },
+      "S": {
+        "S": "84",
+        "H": "7532",
+        "D": "AQ8",
+        "C": "T862"
+      },
+      "W": {
+        "S": "AQT7",
+        "H": "A64",
+        "D": "KT5",
+        "C": "J97"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "CA"
+      },
+      {
+        "seat": "E",
+        "card": "C5"
+      }
+    ],
+    "prompt": "Same spot: Partner leads CA against 4S and Dummy shows a SINGLETON C5! This time you hold DAQ8 (and H7532). Ask Partner to switch to DIAMONDS!",
+    "best": [
+      "C2"
+    ],
+    "acceptable": [],
+    "ruleTag": "Singleton in Dummy: LOW = Lower Side Suit (Diamonds over Hearts)",
+    "explain": "Play C2 (your LOWEST club)! With a singleton club in Dummy, your card is Suit Preference between Hearts and Diamonds. C2 says 'Switch to the LOWER suit \u2014 DIAMONDS!'",
+    "traps": {
+      "CT": "CT is your HIGHEST club \u2014 Partner will read Suit Preference for HEARTS right into Dummy's HKQ98! Play C2 for DIAMONDS!"
+    }
+  },
+  {
+    "id": "sig-sp-05",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Obvious Switch",
+    "title": "Dummy Has CKQT4 \u2014 Signal Suit Preference for SPADES!",
+    "contract": "4H by West",
+    "vul": "Both",
+    "auction": "W: 1H \u2013 N: P \u2013 E: 3H \u2013 S: P \u2013 W: 4H (All Pass)",
+    "hands": {
+      "N": {
+        "S": "T832",
+        "H": "9632",
+        "D": "72",
+        "C": "A95"
+      },
+      "E": {
+        "S": "964",
+        "H": "KJ74",
+        "D": "QJ",
+        "C": "KQT4"
+      },
+      "S": {
+        "S": "AK7",
+        "H": "85",
+        "D": "9653",
+        "C": "8632"
+      },
+      "W": {
+        "S": "QJ5",
+        "H": "AQT",
+        "D": "AKT84",
+        "C": "J7"
+      }
+    },
+    "trickNum": 1,
+    "trick": [
+      {
+        "seat": "N",
+        "card": "CA"
+      },
+      {
+        "seat": "E",
+        "card": "C4"
+      }
+    ],
+    "prompt": "Partner leads CA and Dummy puts down CKQT4! Partner obviously CANNOT continue clubs (that would set up Dummy's clubs!). Your card is SUIT PREFERENCE (Spades vs. Diamonds). You hold SAK7!",
+    "best": [
+      "C8"
+    ],
+    "acceptable": [],
+    "ruleTag": "Partner Obviously Must Switch \u2192 Signal SUIT PREFERENCE!",
+    "explain": "Play C8 (your HIGHEST club)! Nobody needs attitude when Dummy holds CKQT behind Partner's CA \u2014 Partner MUST switch! C8 tells Partner: 'Switch to the HIGHER suit \u2014 SPADES!'",
+    "traps": {
+      "C2": "Partner ALREADY knows not to continue clubs into CKQT4 \u2014 so C2 isn't 'discouraging clubs', it asks for DIAMONDS (the lower suit)! Play C8 to demand a SPADE switch!"
+    }
+  },
+  {
+    "id": "sig-sp-06",
+    "topic": "suitpref",
+    "badge": "Suit Pref \u00b7 Ruff High",
+    "title": "Give Partner a Diamond Ruff \u2014 Ask for HEARTS!",
+    "contract": "4S by West",
+    "vul": "NS",
+    "auction": "W: 1S \u2013 N: P \u2013 E: 3S \u2013 S: P \u2013 W: 4S (All Pass)",
+    "hands": {
+      "N": {
+        "S": "763",
+        "H": "965432",
+        "D": "3",
+        "C": "964"
+      },
+      "E": {
+        "S": "KJ95",
+        "H": "QT8",
+        "D": "KJ6",
+        "C": "KQ7"
+      },
+      "S": {
+        "S": "84",
+        "H": "AK7",
+        "D": "AQ952",
+        "C": "853"
+      },
+      "W": {
+        "S": "AQT2",
+        "H": "J",
+        "D": "T874",
+        "C": "AJT2"
+      }
+    },
+    "playedBefore": {
+      "N": [
+        "D3"
+      ],
+      "E": [
+        "D6"
+      ],
+      "S": [
+        "DA"
+      ],
+      "W": [
+        "D4"
+      ]
+    },
+    "trickNum": 2,
+    "trick": [],
+    "prompt": "Trick 1: Partner led singleton D3, Dummy played D6, you won DA! Now lead a diamond for Partner to RUFF. Holding HAK7 and C853, which diamond asks for HEARTS (higher than clubs)?",
+    "best": [
+      "DQ"
+    ],
+    "acceptable": [
+      "D9"
+    ],
+    "ruleTag": "Suit Preference on a Ruff: HIGH = Hearts (Higher), LOW = Clubs (Lower)",
+    "explain": "Lead DQ (your HIGHEST diamond)! Trump is Spades, so the two remaining side suits are Hearts (higher) and Clubs (lower). Leading DQ screams 'Ruff and return a HEART!'",
+    "traps": {
+      "D2": "D2 is your lowest diamond \u2014 Partner will ruff and return a CLUB right into Dummy's CKQ7! Lead DQ to ask for HEARTS!",
+      "D5": "Lead your clearest high diamond (DQ) so Partner has zero doubt about returning HEARTS!"
+    }
+  }
+];
+const STORAGE_KEY = "sayc_signals_v1";
+const TARGET_MASTERY = 2;
+
+let stats = { correct: 0, total: 0, streak: 0, bestPct: null, missedIds: [], mastery: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved) {
+    stats = Object.assign(stats, saved);
+    if (!stats.mastery || typeof stats.mastery !== "object") stats.mastery = {};
+    if (!Array.isArray(stats.missedIds)) stats.missedIds = [];
+  }
+} catch (e) {}
+
+let currentFilter = "all";
+let masteryMode = true;
+let queue = [];
+let currentIdx = 0;
+let handDone = false;
+let revealed = false;
+let pickedCard = null;
+let firstAttempt = true;
+let handClean = true;
+
+function getMastery(id) {
+  return Math.min(TARGET_MASTERY, Math.max(0, Number(stats.mastery[id] || 0)));
+}
+
+function getDeckPool(f) {
+  if (f === "all") return [...HANDS_DATA];
+  return HANDS_DATA.filter(h => h.topic === f);
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function saveStats() {
+  if (stats.total > 0) {
+    const pct = Math.round((stats.correct / stats.total) * 100);
+    if (stats.bestPct === null || pct > stats.bestPct) stats.bestPct = pct;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+  updateStatsUI();
+  updateMasteryUI();
+}
+
+function updateStatsUI() {
+  document.getElementById("statScore").textContent = `${stats.correct} / ${stats.total}`;
+  document.getElementById("statPct").textContent = stats.total ? `${Math.round((stats.correct / stats.total) * 100)}%` : "—";
+  document.getElementById("statStreak").textContent = stats.streak;
+}
+
+function updateMasteryUI() {
+  const pool = getDeckPool(currentFilter);
+  const mastered = pool.filter(h => getMastery(h.id) >= TARGET_MASTERY).length;
+  const pct = pool.length ? Math.round((mastered / pool.length) * 100) : 0;
+  document.getElementById("masteryLabel").textContent = `Mastered: ${mastered} / ${pool.length}`;
+  document.getElementById("masteryPct").textContent = `${pct}%`;
+  document.getElementById("masteryBarFill").style.width = `${pct}%`;
+  document.getElementById("queueLabel").textContent = masteryMode
+    ? (pool.length - mastered ? `Active Queue: ${pool.length - mastered} left to graduate` : `Active Queue: Complete!`)
+    : `Browse Mode: ${pool.length} deals`;
+}
+
+function formatText(txt) {
+  return String(txt)
+    .replace(/\b([1-7])([SHDC])\b/g, (_, l, s) => `<span class="${SUIT_CLASS[s]}">${l}${SUIT_SVG[s]}</span>`)
+    .replace(/\b([SHDC])([AKQJT98765432]+)\b/g, (_, s, r) => `<span class="${SUIT_CLASS[s]}">${SUIT_SVG[s]}${r.replace(/T/g, "10")}</span>`)
+    .replace(/\b([1-7])NT\b/g, (_, l) => `<strong>${l}NT</strong>`);
+}
+
+function renderSingleCard(code, extraCls) {
+  const s = code[0];
+  const r = code.slice(1) === "T" ? "10" : code.slice(1);
+  return `<div class="fan-card ${SUIT_CLASS[s]} ${extraCls || ""}" data-card="${code}">
+    <div class="fc-top"><span class="fc-rank">${r}</span>${SUIT_SVG[s]}</div>
+    <div class="fc-bot">${SUIT_SVG[s]}</div>
+  </div>`;
+}
+
+function getRemainingHand(deal, seat) {
+  const played = new Set((deal.playedBefore && deal.playedBefore[seat]) ? deal.playedBefore[seat] : []);
+  deal.trick.forEach(t => { if (t.seat === seat) played.add(t.card); });
+  if (seat === "S" && pickedCard && handDone) played.add(pickedCard);
+  const out = {};
+  ["S", "H", "D", "C"].forEach(s => {
+    out[s] = [...deal.hands[seat][s]].filter(r => !played.has(s + r)).join("");
+  });
+  return out;
+}
+
+function renderStaticHand(label, hand, isVisible, extraCls) {
+  if (!isVisible) {
+    return `<div class="hand-card hidden-hand"><strong>${label}</strong><div>Hidden until played</div></div>`;
+  }
+  const cards = [];
+  ["S", "H", "D", "C"].forEach(s => {
+    for (const r of hand[s]) cards.push(renderSingleCard(s + r, ""));
+  });
+  return `<div class="hand-card ${extraCls || ""}">
+    <div class="hand-header"><span>${label}</span><span>${Object.values(hand).join("").length} cards</span></div>
+    <div class="card-fan-row compact-fan">${cards.join("")}</div>
+  </div>`;
+}
+
+function rebuildQueue(doShuffle) {
+  const pool = getDeckPool(currentFilter);
+  queue = masteryMode ? pool.filter(h => getMastery(h.id) < TARGET_MASTERY) : [...pool];
+  if (doShuffle) shuffleArray(queue);
+  currentIdx = 0;
+  updateMasteryUI();
+  if (!queue.length) showVictory();
+  else { hideVictory(); loadHand(0); }
+}
+
+function showVictory() {
+  document.getElementById("trainerWorkspace").style.display = "none";
+  const pool = getDeckPool(currentFilter);
+  const pct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 100;
+  document.getElementById("victoryMsg").textContent =
+    `All ${pool.length} defensive signal deals hit 2/2 Mastery! Overall accuracy: ${pct}%.`;
+  document.getElementById("victoryCard").classList.add("show");
+}
+
+function hideVictory() {
+  document.getElementById("victoryCard").classList.remove("show");
+  document.getElementById("trainerWorkspace").style.display = "block";
+}
+
+function hideFeedback() {
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+}
+window.hideFeedback = hideFeedback;
+
+function loadHand(idx) {
+  if (!queue.length) { showVictory(); return; }
+  currentIdx = ((idx % queue.length) + queue.length) % queue.length;
+  handDone = false;
+  revealed = false;
+  pickedCard = null;
+  firstAttempt = true;
+  handClean = true;
+  hideFeedback();
+  renderAll();
+}
+window.loadHand = loadHand;
+
+function advanceAfterMastery() {
+  if (!masteryMode) { loadHand(currentIdx + 1); return; }
+  const h = queue[currentIdx];
+  const m = getMastery(h.id);
+  queue.splice(currentIdx, 1);
+  if (m < TARGET_MASTERY) {
+    const offset = m === 0 ? Math.min(2, queue.length) : Math.min(4, queue.length);
+    queue.splice(Math.min(queue.length, currentIdx + offset), 0, h);
+  }
+  if (!queue.length) showVictory();
+  else { if (currentIdx >= queue.length) currentIdx = 0; loadHand(currentIdx); }
+}
+window.advanceAfterMastery = advanceAfterMastery;
+
+function renderAll() {
+  if (!queue.length) { showVictory(); return; }
+  const h = queue[currentIdx];
+  const m = getMastery(h.id);
+
+  document.getElementById("handCounter").textContent = masteryMode
+    ? `Queue: ${currentIdx + 1} / ${queue.length}`
+    : `Deal ${currentIdx + 1} / ${queue.length}`;
+
+  const mp = document.getElementById("handMasteryPill");
+  mp.className = `mastery-dots m${m}`;
+  mp.textContent = m === 0 ? "○○ 0/2" : (m === 1 ? "●○ 1/2" : "●● Mastered");
+
+  const badgeEl = document.getElementById("handBadge");
+  badgeEl.textContent = h.badge;
+  badgeEl.className = "badge " + (h.topic === "attitude" ? "badge-att" : (h.topic === "count" ? "badge-cnt" : "badge-sp"));
+
+  document.getElementById("handTitle").innerHTML = formatText(h.title);
+  document.getElementById("btnReveal").textContent = revealed ? "Hide Declarer & Partner" : "Reveal All 4 Hands";
+  document.getElementById("contractBadge").innerHTML = formatText(h.contract);
+  document.getElementById("vulText").textContent = `Vul: ${h.vul} · Trick ${h.trickNum}`;
+  document.getElementById("auctionText").innerHTML = formatText(h.auction);
+
+  document.getElementById("promptBox").innerHTML = `<div class="prompt-head">Defensive Decision &mdash; Click Your Card Below</div><div>${formatText(h.prompt)}</div>`;
+
+  // Render North (Partner), West (Declarer), East (Dummy - Always Visible!)
+  document.getElementById("seatN").innerHTML = renderStaticHand("NORTH (Partner)", getRemainingHand(h, "N"), revealed || handDone, "");
+  document.getElementById("seatW").innerHTML = renderStaticHand("WEST (Declarer)", getRemainingHand(h, "W"), revealed || handDone, "");
+  document.getElementById("seatE").innerHTML = renderStaticHand("EAST (Dummy — Visible)", getRemainingHand(h, "E"), true, "dummy-card");
+
+  // Render Green Felt Trick Arena
+  const playedMap = {};
+  h.trick.forEach(t => { playedMap[t.seat] = t.card; });
+  if (pickedCard) playedMap["S"] = pickedCard;
+
+  const slotHTML = (seat, label) => {
+    if (playedMap[seat]) {
+      return `<div class="felt-slot felt-${seat.toLowerCase()} felt-card">
+        <div class="felt-slot-label">${label}</div>
+        ${renderSingleCard(playedMap[seat], "")}
+      </div>`;
+    }
+    if (seat === "S") {
+      return `<div class="felt-slot felt-s">
+        <div class="felt-slot-label">YOU</div>
+        <div class="felt-empty">?</div>
+      </div>`;
+    }
+    return `<div class="felt-slot felt-${seat.toLowerCase()}"><div class="felt-slot-label" style="opacity:0.45;">${label}</div></div>`;
+  };
+
+  document.getElementById("feltArena").innerHTML =
+    slotHTML("N", "Partner (N)") +
+    slotHTML("W", "Declarer (W)") +
+    `<div class="felt-center">TRICK ${h.trickNum}<br>${formatText(h.contract)}</div>` +
+    slotHTML("E", "Dummy (E)") +
+    slotHTML("S", "YOU (S)");
+
+  // Render Clickable South Hand (enforce legal suit-following!)
+  const sHand = getRemainingHand(h, "S");
+  const leadSuit = h.trick.length ? h.trick[0].card[0] : null;
+  const mustFollow = leadSuit && sHand[leadSuit] && sHand[leadSuit].length > 0;
+  const actionHint = mustFollow
+    ? `Follow suit: Click a ${SUIT_SVG[leadSuit]} ${SUIT_NAME[leadSuit]} card`
+    : (h.trick.length ? "Void in suit led: Click any card to discard" : "You are on lead: Click any card to lead");
+
+  const sCards = [];
+  let prevS = null;
+  ["S", "H", "D", "C"].forEach(s => {
+    for (const r of sHand[s]) {
+      const code = s + r;
+      const legal = !handDone && (!mustFollow || s === leadSuit);
+      const gap = prevS !== null && prevS !== s ? "suit-gap" : "";
+      let cls = gap + " " + (legal ? "playable" : "dimmed");
+      if (handDone && h.best.includes(code)) cls = gap + " picked-ok";
+      else if (pickedCard === code && !handDone) cls = gap + " picked-err";
+      sCards.push(renderSingleCard(code, cls));
+      prevS = s;
+    }
+  });
+
+  document.getElementById("seatS").innerHTML = `<div class="hand-card south-card">
+    <div class="hand-header"><span>SOUTH (You — Defender)</span><span class="suit-banner">${handDone ? "Trick Complete" : actionHint}</span></div>
+    <div class="south-fan" id="southFan">${sCards.join("")}</div>
+  </div>`;
+
+  if (!handDone) {
+    document.querySelectorAll("#southFan .fan-card.playable").forEach(el => {
+      el.addEventListener("click", () => handleCardClick(el.dataset.card));
+    });
+  }
+}
+
+function finalizeMastery(h, clean) {
+  if (clean) {
+    const nextM = Math.min(TARGET_MASTERY, getMastery(h.id) + 1);
+    stats.mastery[h.id] = nextM;
+    if (nextM >= TARGET_MASTERY) {
+      stats.missedIds = stats.missedIds.filter(x => x !== h.id);
+      saveStats();
+      return masteryMode ? "🏆 2 / 2 MASTERED! Graduated from your queue." : "🏆 2 / 2 MASTERED!";
+    }
+    saveStats();
+    return masteryMode ? "🔥 1 / 2 — Clean! You'll see this signal again in ~4 hands to lock it in." : "🔥 1 / 2 — Solve cleanly once more to master.";
+  } else {
+    stats.mastery[h.id] = 0;
+    if (!stats.missedIds.includes(h.id)) stats.missedIds.push(h.id);
+    saveStats();
+    return masteryMode ? "🔁 Reset to 0 / 2 — re-queued in 2–3 hands for another shot." : "🔁 Reset to 0 / 2.";
+  }
+}
+
+function handleCardClick(card) {
+  if (handDone) return;
+  const h = queue[currentIdx];
+  const isBest = h.best.includes(card);
+  const isAlt = h.acceptable && h.acceptable.includes(card);
+  const fb = document.getElementById("feedbackBox");
+  pickedCard = card;
+
+  if (firstAttempt) {
+    stats.total++;
+    if (isBest || isAlt) {
+      stats.correct++;
+      stats.streak++;
+    } else {
+      stats.streak = 0;
+      handClean = false;
+      if (!stats.missedIds.includes(h.id)) stats.missedIds.push(h.id);
+    }
+    firstAttempt = false;
+    saveStats();
+  } else if (!(isBest || isAlt)) {
+    handClean = false;
+  }
+
+  if (isBest || isAlt) {
+    handDone = true;
+    revealed = true;
+    const mNote = finalizeMastery(h, handClean);
+    fb.className = `feedback show ${isBest ? "ok" : "alt"}`;
+    fb.innerHTML = `<h3>${isBest ? "✅ Textbook Signal!" : "🟡 Playable Spot"} (${formatText(card)})</h3>
+      <div>${formatText(h.explain)}</div>
+      <div class="rule-pill">${formatText(h.ruleTag)}</div>
+      <div class="mastery-note">${mNote}</div>
+      <div class="feedback-actions">
+        <button class="btn primary" onclick="advanceAfterMastery()">Next Deal &rarr;</button>
+        <button class="btn" onclick="loadHand(currentIdx)">Replay Now</button>
+      </div>`;
+    renderAll();
+  } else {
+    const msg = (h.traps && h.traps[card])
+      ? h.traps[card]
+      : `Not the clearest signal card here. Remember: Standard Carding = HIGH encourages / even count / higher suit; LOWEST discourages / odd count / lower suit!`;
+    fb.className = "feedback show err";
+    fb.innerHTML = `<h3>❌ Rethink ${formatText(card)}</h3>
+      <div>${formatText(msg)}</div>
+      <div class="feedback-actions">
+        <button class="btn" onclick="pickedCard=null; hideFeedback(); renderAll();">Try Another Card</button>
+        <button class="btn primary" onclick="showBestSignal()">Show Textbook Card (${formatText(h.best[0])})</button>
+      </div>`;
+    renderAll();
+  }
+}
+
+window.showBestSignal = function() {
+  const h = queue[currentIdx];
+  pickedCard = h.best[0];
+  handDone = true;
+  revealed = true;
+  const mNote = finalizeMastery(h, false);
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback show alt";
+  fb.innerHTML = `<h3>💡 Textbook Card: ${formatText(h.best[0])}</h3>
+    <div>${formatText(h.explain)}</div>
+    <div class="rule-pill">${formatText(h.ruleTag)}</div>
+    <div class="mastery-note">${mNote}</div>
+    <div class="feedback-actions">
+      <button class="btn primary" onclick="advanceAfterMastery()">Next Deal &rarr;</button>
+      <button class="btn" onclick="loadHand(currentIdx)">Retry Now</button>
+    </div>`;
+  renderAll();
+};
+
+// Guide toggle
+document.getElementById("btnGuideToggle").addEventListener("click", () => {
+  const b = document.getElementById("guideBody");
+  const open = b.classList.toggle("open");
+  document.getElementById("guideArrow").innerHTML = open ? "Hide &#9652;" : "Show &#9662;";
+});
+
+// Filters & Controls
+document.querySelectorAll("#filterGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll("#filterGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    rebuildQueue(false);
+  });
+});
+
+document.getElementById("chkMasteryMode").addEventListener("change", e => {
+  masteryMode = e.target.checked;
+  rebuildQueue(false);
+});
+document.getElementById("btnPrev").addEventListener("click", () => loadHand(currentIdx - 1));
+document.getElementById("btnNext").addEventListener("click", () => handDone ? advanceAfterMastery() : loadHand(currentIdx + 1));
+document.getElementById("btnReveal").addEventListener("click", () => { revealed = !revealed; renderAll(); });
+document.getElementById("btnShuffle").addEventListener("click", () => { if (queue.length) { shuffleArray(queue); loadHand(0); } });
+document.getElementById("btnResetStats").addEventListener("click", () => {
+  stats = { correct: 0, total: 0, streak: 0, bestPct: null, missedIds: [], mastery: {} };
+  saveStats();
+  rebuildQueue(false);
+});
+document.getElementById("btnRedrillDeck").addEventListener("click", () => {
+  getDeckPool(currentFilter).forEach(h => { stats.mastery[h.id] = 0; });
+  saveStats();
+  rebuildQueue(true);
+});
+document.getElementById("btnSwitchBrowse").addEventListener("click", () => {
+  masteryMode = false;
+  document.getElementById("chkMasteryMode").checked = false;
+  rebuildQueue(false);
+});
+
+updateStatsUI();
+rebuildQueue(false);
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>

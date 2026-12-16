@@ -113,6 +113,7 @@
   }
   .badge-neg { background: #3b0a0a; border-color: #ef4444; color: #fca5a5; }
   .badge-utl { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .badge-lnd { background: #072414; border-color: #22c55e; color: #86efac; }
   .badge-replay { background: #451a03; border-color: #f59e0b; color: #fcd34d; }
   .nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
@@ -314,9 +315,10 @@
 
   <div class="toolbar">
     <div class="filter-group" id="filterGroup">
-      <button class="btn active" data-filter="all">All Topics (24)</button>
+      <button class="btn active" data-filter="all">All Topics (32)</button>
       <button class="btn" data-filter="negdbl">Negative Doubles (14)</button>
       <button class="btn" data-filter="upline">Bid Up the Line (10)</button>
+      <button class="btn" data-filter="landy">Landy 2C vs 1NT (8)</button>
       <button class="btn" data-filter="replays">T24902 Originals (2)</button>
     </div>
     <div class="toggle-group">
@@ -331,8 +333,8 @@
 
   <div class="mastery-strip">
     <div class="mastery-meta">
-      <span><strong id="masteryLabel">Mastered: 0 / 24</strong> (<span id="masteryPct">0%</span>)</span>
-      <span id="queueLabel">Queue: 24 remaining</span>
+      <span><strong id="masteryLabel">Mastered: 0 / 32</strong> (<span id="masteryPct">0%</span>)</span>
+      <span id="queueLabel">Queue: 32 remaining</span>
     </div>
     <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="masteryBarFill"></div></div>
   </div>
@@ -349,7 +351,7 @@
   <div id="trainerWorkspace">
     <div class="hand-banner">
       <div class="hand-title">
-        <span id="handCounter">Queue: 1 / 24</span>
+        <span id="handCounter">Queue: 1 / 32</span>
         <span id="handMasteryPill" class="mastery-dots m0">○○ 0/2</span>
         <span id="handBadge" class="badge"></span>
         <span id="handTitle"></span>
@@ -422,6 +424,12 @@
         &bull; With <strong>4&ndash;4 in two suits</strong> (responding OR advancing a Takeout Double OR opener rebidding), ALWAYS bid the <strong>cheaper suit first</strong> (<code>1H/2H</code> before <code>1S/2S</code>) &mdash; ignore honour quality!<br>
         &bull; <strong>Critical Exception (5&ndash;4):</strong> With 5 spades and 4 hearts, ALWAYS bid the <strong>5-card suit first</strong>!<br>
         &rarr; <a href="t24902_bidding_trainer.html">Full T24902 Tournament Replay Trainer</a>
+      </div>
+      <div class="cheat-item" style="border-left-color:#22c55e;">
+        <strong>3. Landy (<code>2C</code> Over Opponent's <code>1NT</code>):</strong><br>
+        &bull; Partner opens <code>1NT</code> &rarr; <code>2C</code> = <strong>Stayman</strong>; <strong>Opponent</strong> opens <code>1NT</code> &rarr; <code>2C</code> = <strong>Landy (BOTH majors, 4&ndash;4+)</strong>!<br>
+        &bull; <code>2D/2H/2S</code> = natural (6+ cards); <code>X</code> = Penalty (16+ balanced).<br>
+        &bull; Partner's reply to <code>2C</code>: bid longer major (<code>2H/2S</code>), or <strong><code>2D</code> relay</strong> if equal length, or <strong>jump <code>3M</code></strong> with 10&ndash;12 pts!
       </div>
     </div>
   </div>
@@ -2212,6 +2220,530 @@ const HANDS_DATA = [
       "P",
       "P"
     ]
+  },
+  {
+    "id": "ws-lnd-01",
+    "topic": "landy",
+    "badge": "Landy \u00b7 2C Majors",
+    "title": "(1NT) \u2013 ? Classic Landy With 5\u20134 Majors!",
+    "dealer": "E",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "J83",
+        "H": "Q742",
+        "D": "K85",
+        "C": "Q63"
+      },
+      "E": {
+        "S": "A6",
+        "H": "KT5",
+        "D": "AQ4",
+        "C": "AT982"
+      },
+      "S": {
+        "S": "KQ974",
+        "H": "AJ83",
+        "D": "62",
+        "C": "75"
+      },
+      "W": {
+        "S": "T52",
+        "H": "96",
+        "D": "JT973",
+        "C": "KJ4"
+      }
+    },
+    "par": "2H / 2S by N/S",
+    "tableNote": "Over OPPONENT'S 1NT, 2C is LANDY (NOT Stayman!): it shows BOTH majors (4+ H and 4+ S, usually 5\u20134 or 5\u20135) and asks partner to pick their better major!",
+    "steps": [
+      {
+        "prefix": [
+          "1NT"
+        ],
+        "alerts": {
+          "1NT": "15\u201317 HCP, balanced (by East!)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 LANDY OVERCALL \u2014 10 HCP, 5 Spades & 4 Hearts",
+        "partnerClue": "East (OPPONENT!) opened 1NT. You hold SKQ974 and HAJ83 (10 HCP, 5\u20134 majors). Which bid shows BOTH majors over opponent's 1NT?",
+        "best": [
+          "2C"
+        ],
+        "acceptable": [],
+        "explain": "2C (Landy)! Remember: Partner opens 1NT -> 2C is Stayman; OPPONENT opens 1NT -> 2C is Landy (showing BOTH majors, asking partner to pick 2H or 2S)!",
+        "traps": {
+          "2S": "2S over 1NT is natural (single-suited 6+ spades) and hides your 4-card heart suit (HAJ83)! Bid 2C Landy to show BOTH majors.",
+          "X": "Double of 1NT is Penalty (16+ balanced)! With 10 HCP and 5\u20134 majors, bid 2C Landy.",
+          "P": "Non-vulnerable with 5\u20134 majors (10 HCP), get in there with 2C Landy!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2H",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-02",
+    "topic": "landy",
+    "badge": "Landy \u00b7 5\u20135 Majors",
+    "title": "(1NT) \u2013 ? Dream 5\u20135 Majors Shape!",
+    "dealer": "E",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "T72",
+        "H": "J54",
+        "D": "K964",
+        "C": "Q73"
+      },
+      "E": {
+        "S": "Q95",
+        "H": "A6",
+        "D": "AQ732",
+        "C": "KT6"
+      },
+      "S": {
+        "S": "AJ863",
+        "H": "KQ972",
+        "D": "5",
+        "C": "84"
+      },
+      "W": {
+        "S": "K4",
+        "H": "T83",
+        "D": "JT8",
+        "C": "AJ952"
+      }
+    },
+    "par": "2S / 3S by S",
+    "tableNote": "5\u20135 in the majors is the ultimate Landy hand \u2014 even with just 10 HCP, 2C Landy disrupts their 1NT auction and guarantees at least an 8-card major fit!",
+    "steps": [
+      {
+        "prefix": [
+          "1NT"
+        ],
+        "alerts": {
+          "1NT": "15\u201317 HCP, balanced"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 DREAM LANDY \u2014 10 HCP, 5\u20135 Majors + Singleton D",
+        "partnerClue": "East opened 1NT. You hold SAJ863 and HKQ972 (5\u20135 majors, favorable vul!). Show BOTH majors in one bid!",
+        "best": [
+          "2C"
+        ],
+        "acceptable": [],
+        "explain": "2C (Landy)! With 5\u20135 majors over opponent's 1NT, 2C shows both majors at once and lets partner choose between hearts and spades!",
+        "traps": {
+          "2S": "2S hides your 5-card heart suit (HKQ972)! Always bid 2C Landy with both majors.",
+          "2H": "2H hides your 5-card spade suit (SAJ863)! Bid 2C Landy.",
+          "P": "Never pass with 5\u20135 majors at favorable vulnerability over 1NT! Bid 2C Landy."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2D",
+      "P",
+      "2S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-03",
+    "topic": "landy",
+    "badge": "Contrast \u00b7 Natural 2S",
+    "title": "(1NT) \u2013 ? Six Spades, Only TWO Hearts!",
+    "dealer": "E",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "Q73",
+        "H": "K65",
+        "D": "J962",
+        "C": "Q73"
+      },
+      "E": {
+        "S": "T8",
+        "H": "AJ83",
+        "D": "AKT",
+        "C": "A865"
+      },
+      "S": {
+        "S": "AKJ964",
+        "H": "72",
+        "D": "Q85",
+        "C": "94"
+      },
+      "W": {
+        "S": "52",
+        "H": "QT94",
+        "D": "743",
+        "C": "KJT2"
+      }
+    },
+    "par": "2S by S",
+    "tableNote": "Landy 2C promises BOTH majors (at least 4\u20134)! With a single-suited 6-card major (SAKJ964, H72), bid 2S NATURALLY!",
+    "steps": [
+      {
+        "prefix": [
+          "1NT"
+        ],
+        "alerts": {
+          "1NT": "15\u201317 HCP, balanced"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 SINGLE-SUITED OVERCALL \u2014 10 HCP, 6 Spades, Only 2 Hearts",
+        "partnerClue": "East opened 1NT. You hold SAKJ964 and ONLY TWO hearts (H72). Do you bid 2C Landy or natural 2S?",
+        "best": [
+          "2S"
+        ],
+        "acceptable": [],
+        "explain": "2S (Natural)! Under Landy, 2D/2H/2S over 1NT are all NATURAL single-suited overcalls (6+ cards). Never bid 2C Landy without hearts!",
+        "traps": {
+          "2C": "2C Landy promises BOTH majors! If you bid 2C with H72, partner will bid 2H and you'll crash into a 4\u20132 or 5\u20132 heart fit! Bid 2S naturally."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-04",
+    "topic": "landy",
+    "badge": "Contrast \u00b7 Penalty X",
+    "title": "(1NT) \u2013 ? Strong Balanced 17 HCP!",
+    "dealer": "E",
+    "vul": "EW",
+    "hands": {
+      "N": {
+        "S": "963",
+        "H": "952",
+        "D": "8742",
+        "C": "963"
+      },
+      "E": {
+        "S": "JT2",
+        "H": "AJ6",
+        "D": "QT3",
+        "C": "AKQ5"
+      },
+      "S": {
+        "S": "AK8",
+        "H": "KQ74",
+        "D": "AJ5",
+        "C": "T84"
+      },
+      "W": {
+        "S": "Q754",
+        "H": "T83",
+        "D": "K96",
+        "C": "J72"
+      }
+    },
+    "par": "1NTX -1/-2 by E",
+    "tableNote": "Under Landy, Double of opponent's 1NT is PENALTY (16+ HCP balanced \u2014 as strong or stronger than the 1NT opener, sitting right behind them!).",
+    "steps": [
+      {
+        "prefix": [
+          "1NT"
+        ],
+        "alerts": {
+          "1NT": "15\u201317 HCP, balanced"
+        },
+        "light": "green",
+        "lightLabel": "\ud83d\udfe2 PENALTY DOUBLE \u2014 17 HCP Balanced Behind 1NT!",
+        "partnerClue": "East opened 1NT (vulnerable!) and you sit directly over them with 17 HCP balanced (3\u20134\u20133\u20133). What's the call under Landy?",
+        "best": [
+          "X"
+        ],
+        "acceptable": [],
+        "explain": "Double (Penalty)! Under Landy, X of 1NT shows a strong balanced hand (16+ HCP) ready to punish 1NT \u2014 especially sweet when East is vulnerable!",
+        "traps": {
+          "2C": "2C Landy promises BOTH majors (at least 4\u20134) \u2014 you only have 3 spades (SAK8) AND 17 balanced HCP! Double for penalty.",
+          "P": "Don't let a vulnerable 1NT off the hook when you hold 17 HCP right behind them! Double!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-05",
+    "topic": "landy",
+    "badge": "Contrast \u00b7 Pass",
+    "title": "(1NT) \u2013 ? Flat 9 HCP, Only 3 Spades \u2014 Discipline!",
+    "dealer": "E",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "9742",
+        "H": "Q5",
+        "D": "A863",
+        "C": "J94"
+      },
+      "E": {
+        "S": "AJ",
+        "H": "AT963",
+        "D": "T2",
+        "C": "AKT7"
+      },
+      "S": {
+        "S": "Q85",
+        "H": "KJ74",
+        "D": "K94",
+        "C": "863"
+      },
+      "W": {
+        "S": "KT63",
+        "H": "82",
+        "D": "QJ75",
+        "C": "Q52"
+      }
+    },
+    "par": "Pass (Defend 1NT)",
+    "tableNote": "Don't overcall over 1NT with a flat 3\u20134\u20133\u20133 9-count! You don't have both majors (Landy), you don't have a 6-card suit, and you're vulnerable.",
+    "steps": [
+      {
+        "prefix": [
+          "1NT"
+        ],
+        "alerts": {
+          "1NT": "15\u201317 HCP, balanced"
+        },
+        "light": "red",
+        "lightLabel": "\ud83d\udd34 RED LIGHT \u2014 9 HCP Balanced (3\u20134\u20133\u20133), Vulnerable",
+        "partnerClue": "East opened 1NT. You hold 9 HCP, flat 3\u20134\u20133\u20133 shape (only 3 spades!), vulnerable. Stay safe!",
+        "best": [
+          "P"
+        ],
+        "acceptable": [],
+        "explain": "Pass! You have neither both majors (needs 4\u20134+ for Landy), nor a 6-card suit, nor 16+ HCP for Penalty Double. Defend 1NT quietly!",
+        "traps": {
+          "2C": "2C Landy promises BOTH 4+ card majors \u2014 you only have 3 spades (SQ85) and flat vulnerable shape! Pass.",
+          "2H": "Never overcall a 4-card suit at the 2-level vulnerable over 1NT! Pass.",
+          "X": "Double of 1NT promises 16+ HCP! You only have 9 HCP \u2014 Pass."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-06",
+    "topic": "landy",
+    "badge": "Landy \u00b7 Advancer Pick",
+    "title": "W: 1NT \u2013 Partner: 2C* (Landy) \u2013 E: P \u2013 ? (3 HCP, 4 Spades)",
+    "dealer": "W",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "AK863",
+        "H": "AQ95",
+        "D": "74",
+        "C": "92"
+      },
+      "E": {
+        "S": "J5",
+        "H": "KJT4",
+        "D": "852",
+        "C": "Q763"
+      },
+      "S": {
+        "S": "Q974",
+        "H": "82",
+        "D": "J963",
+        "C": "T84"
+      },
+      "W": {
+        "S": "T2",
+        "H": "763",
+        "D": "AKQT",
+        "C": "AKJ5"
+      }
+    },
+    "par": "2S by S",
+    "tableNote": "NEVER pass partner's 2C Landy (unless you have 6+ solid clubs and zero major tolerance)! Even with 0\u20133 HCP, ALWAYS pick your longer major (2S with 4 spades vs 2 hearts)!",
+    "steps": [
+      {
+        "prefix": [
+          "1NT",
+          "2C",
+          "P"
+        ],
+        "alerts": {
+          "2C": "Landy: BOTH majors (4+ H and 4+ S)"
+        },
+        "light": "red",
+        "lightLabel": "\ud83d\udd34 FORCED RESPONSE TO LANDY \u2014 3 HCP, 4 Spades vs 2 Hearts",
+        "partnerClue": "Partner overcalled 2C Landy (BOTH majors!). You only have 3 HCP \u2014 NEVER pass 2C! Pick your longer major!",
+        "best": [
+          "2S"
+        ],
+        "acceptable": [],
+        "explain": "2S! Partner's 2C is artificial (may only have 2 clubs!) and forces you to choose a major. With 4 spades and 2 hearts, immediately bid 2S \u2014 even with 3 HCP!",
+        "traps": {
+          "P": "NEVER pass partner's artificial 2C Landy with 3 little clubs! Partner holds BOTH majors and may only have 2 clubs! Bid 2S!",
+          "2D": "Save 2D for EQUAL length in the majors (like 3\u20133 or 2\u20132)! With 4 spades vs 2 hearts, pick 2S yourself right away.",
+          "2H": "You have 4 spades and only 2 hearts \u2014 pick your longer major (2S)!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-07",
+    "topic": "landy",
+    "badge": "Landy \u00b7 2D Relay",
+    "title": "W: 1NT \u2013 Partner: 2C* (Landy) \u2013 E: P \u2013 ? Equal 3\u20133 Majors!",
+    "dealer": "W",
+    "vul": "NS",
+    "hands": {
+      "N": {
+        "S": "AQ974",
+        "H": "KJ83",
+        "D": "6",
+        "C": "963"
+      },
+      "E": {
+        "S": "T",
+        "H": "AT62",
+        "D": "T43",
+        "C": "AJT52"
+      },
+      "S": {
+        "S": "853",
+        "H": "974",
+        "D": "KQ852",
+        "C": "74"
+      },
+      "W": {
+        "S": "KJ62",
+        "H": "Q5",
+        "D": "AJ97",
+        "C": "KQ8"
+      }
+    },
+    "par": "2S by N",
+    "tableNote": "Over partner's 2C Landy, bidding 2D is an ARTIFICIAL RELAY saying: 'My majors are equal length (e.g., 3\u20133 or 2\u20132) \u2014 YOU pick your longer/better major!'",
+    "steps": [
+      {
+        "prefix": [
+          "1NT",
+          "2C",
+          "P"
+        ],
+        "alerts": {
+          "2C": "Landy: BOTH majors (4+ H and 4+ S)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 LANDY 2D RELAY \u2014 5 HCP, Equal 3\u20133 Majors",
+        "partnerClue": "Partner bid 2C Landy (both majors). You have EQUAL length in hearts and spades (S853, H974)! How do you ask Partner to bid their LONGER major?",
+        "best": [
+          "2D"
+        ],
+        "acceptable": [],
+        "explain": "2D (Relay)! With equal length in both majors (3\u20133), don't guess between 2H and 2S \u2014 bid 2D asking Partner to pick their longer major! Partner bids 2S (5\u20133 fit instead of 4\u20133!).",
+        "traps": {
+          "2H": "With 3\u20133 majors, guessing 2H might land in a 4\u20133 fit when Partner has 5 spades! Bid 2D to let Partner pick their longer major!",
+          "2S": "With 3\u20133 majors, don't guess \u2014 bid 2D so Partner picks their 5-card major (and plays it from the strong side)!",
+          "P": "Never pass 2C Landy with C74! Bid 2D."
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "2S",
+      "P",
+      "P",
+      "P"
+    ]
+  },
+  {
+    "id": "ws-lnd-08",
+    "topic": "landy",
+    "badge": "Landy \u00b7 Jump Invite",
+    "title": "W: 1NT \u2013 Partner: 2C* (Landy) \u2013 E: P \u2013 ? 10 HCP & 4 Hearts!",
+    "dealer": "W",
+    "vul": "None",
+    "hands": {
+      "N": {
+        "S": "AJ85",
+        "H": "AJ762",
+        "D": "84",
+        "C": "K4"
+      },
+      "E": {
+        "S": "964",
+        "H": "T",
+        "D": "QT65",
+        "C": "T9732"
+      },
+      "S": {
+        "S": "73",
+        "H": "KQ94",
+        "D": "AJ72",
+        "C": "865"
+      },
+      "W": {
+        "S": "KQT2",
+        "H": "853",
+        "D": "K93",
+        "C": "AQJ"
+      }
+    },
+    "par": "4H by S",
+    "tableNote": "Advancing Landy with strength: 2M = 0\u20139 pts (sign-off); 3M (jump) = 10\u201312 pts invitational with 4-card support; 4M = game!",
+    "steps": [
+      {
+        "prefix": [
+          "1NT",
+          "2C",
+          "P"
+        ],
+        "alerts": {
+          "2C": "Landy: BOTH majors (4+ H and 4+ S)"
+        },
+        "light": "amber",
+        "lightLabel": "\ud83d\udfe0 INVITATIONAL JUMP \u2014 10 HCP + 1 Doubleton = 11 Pts, 4 Hearts",
+        "partnerClue": "Partner overcalled 2C Landy! You have 10 HCP + 1 for the spade doubleton (11 Dummy Points) and 4 strong hearts (HKQ94). Don't just sign off in 2H!",
+        "best": [
+          "3H"
+        ],
+        "acceptable": [],
+        "explain": "3H (Invitational Jump)! 2H shows 0\u20139 points and partner will pass \u2014 jumping to 3H shows 10\u201312 support points and invites game! Partner holds 13 HCP and bids 4H!",
+        "traps": {
+          "2H": "2H only shows 0\u20139 points \u2014 Partner will pass and miss a cold 4H game! Jump to 3H to invite.",
+          "4H": "Slightly aggressive opposite a possible 9\u201310 HCP Landy overcall \u2014 invite with 3H and let Partner bid 4H with extras.",
+          "2NT": "Save 2NT as artificial game-try/inquiry if agreed, or simply jump to 3H directly with a great 4-card heart fit!"
+        }
+      }
+    ],
+    "trailing": [
+      "P",
+      "4H",
+      "P",
+      "P",
+      "P"
+    ]
   }
 ];
 
@@ -2247,6 +2779,7 @@ function getMastery(id) {
 function getDeckPool(filter) {
   if (filter === "negdbl") return HANDS_DATA.filter(h => h.topic === "negdbl");
   if (filter === "upline") return HANDS_DATA.filter(h => h.topic === "upline");
+  if (filter === "landy") return HANDS_DATA.filter(h => h.topic === "landy");
   if (filter === "replays") return HANDS_DATA.filter(h => h.isReplay);
   return [...HANDS_DATA];
 }
@@ -2494,7 +3027,7 @@ function renderAll() {
 
   const badgeEl = document.getElementById("handBadge");
   badgeEl.textContent = h.badge;
-  badgeEl.className = "badge " + (h.isReplay ? "badge-replay" : (h.topic === "negdbl" ? "badge-neg" : "badge-utl"));
+  badgeEl.className = "badge " + (h.isReplay ? "badge-replay" : (h.topic === "negdbl" ? "badge-neg" : (h.topic === "landy" ? "badge-lnd" : "badge-utl")));
 
   document.getElementById("handTitle").innerHTML = formatExplainText(h.title);
   document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
