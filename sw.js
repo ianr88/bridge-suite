@@ -1,4 +1,4 @@
-const CACHE_NAME = "sayc-bridge-suite-v9";
+const CACHE_NAME = "sayc-bridge-suite-v10";
 const PRECACHE_URLS = [
   "./",
   "./audrey_grant_planner.html",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "./bridge_bidding_traffic_lights.html",
   "./bridge_chat_lingo_guide.html",
   "./bridge_length_vs_shortness_points.html",
+  "./bridge_mistake_playbook_guide.html",
   "./bridge_negative_doubles_guide.html",
   "./bridge_nt_ladder_guide.html",
   "./bridge_opening_leads_guide.html",
@@ -26,6 +27,7 @@ const PRECACHE_URLS = [
   "./t24902_bidding_trainer.html",
   "./traffic_light_exam.html",
   "./weak_spots_mastery_trainer.html",
+  "./zero_board_buster_trainer.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -50,13 +52,28 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(resp => {
+  const req = event.request;
+  const isHTML = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html") || req.url.endsWith(".html");
+  if (isHTML) {
+    // Network-First for HTML so fresh GitHub Pages updates appear immediately, falling back to cache offline
+    event.respondWith(
+      fetch(req).then(resp => {
         if (resp && resp.status === 200 && resp.type === "basic") {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
+          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then(c => c || caches.match("./index.html")))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(cached => {
+      if (cached) return cached;
+      return fetch(req).then(resp => {
+        if (resp && resp.status === 200 && resp.type === "basic") {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }
         return resp;
       }).catch(() => caches.match("./index.html"));

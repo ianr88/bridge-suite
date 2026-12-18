@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero-Board Buster — Rebid, Competitive &amp; Play Mastery (4-Colour)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.5cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 16px 20px 40px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Canonical 4-colour suits on dark bg */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .stat-pill {
+    border: 1px solid #374151; border-radius: 999px; padding: 4px 11px; background: #161b22; font-weight: 600; color: #f3f4f6;
+  }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+
+  /* Toolbar & Mastery Strip */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding: 10px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+  }
+  .filter-group, .toggle-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  button.btn.active, button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn.danger { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+  button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; padding: 5px 9px; border: 1px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+  }
+
+  .mastery-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+    margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: #0d1117; border: 1px solid #2d333b;
+  }
+  .mastery-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 0.84rem; color: #d1d5db; }
+  .mastery-bar-wrap {
+    flex: 1 1 200px; max-width: 340px; height: 10px; border-radius: 999px;
+    background: #1f2937; border: 1px solid #374151; overflow: hidden;
+  }
+  .mastery-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #4ade80);
+    transition: width 0.25s ease;
+  }
+  .mastery-dots {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; border: 1px solid #374151; background: #161b22;
+  }
+  .mastery-dots.m0 { color: #9ca3af; }
+  .mastery-dots.m1 { color: #fcd34d; border-color: #f59e0b; background: #3b2606; }
+  .mastery-dots.m2 { color: #86efac; border-color: #22c55e; background: #072414; }
+
+  .victory-card {
+    display: none; text-align: center; padding: 28px 20px; border-radius: 10px;
+    background: #072414; border: 2px solid #22c55e; margin-bottom: 16px;
+  }
+  .victory-card.show { display: block; }
+  .victory-card h2 { margin: 0 0 8px 0; color: #86efac; font-size: 1.4rem; }
+  .victory-card p { margin: 0 0 16px 0; color: #dcfce7; font-size: 0.94rem; }
+
+  /* Deal Banner & Layout */
+  .hand-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hand-title { font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #ffffff; }
+  .badge {
+    display: inline-block; font-size: 0.73rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #d1d5db;
+  }
+  .badge-rebid  { background: #3b0a0a; border-color: #ef4444; color: #fca5a5; }
+  .badge-comp   { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+  .badge-majnt  { background: #2e1065; border-color: #a855f7; color: #e9d5ff; }
+  .badge-play   { background: #072414; border-color: #22c55e; color: #86efac; }
+  .badge-replay { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+
+  .main-grid {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start;
+  }
+  .main-grid.single-col { grid-template-columns: 1fr; }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px; padding: 14px 16px;
+  }
+
+  /* Meta + Prompt */
+  .meta-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 11px; border-radius: 7px; background: #161b22; border: 1px solid #262c36;
+    margin-bottom: 12px; font-size: 0.84rem; color: #d1d5db;
+  }
+  .vul-pill { font-weight: 800; padding: 2px 8px; border-radius: 5px; font-size: 0.76rem; }
+  .vul-none { background: #072414; color: #86efac; border: 1px solid #22c55e; }
+  .vul-ns   { background: #3b0a0a; color: #fca5a5; border: 1px solid #ef4444; }
+  .vul-ew   { background: #3b2606; color: #fcd34d; border: 1px solid #f59e0b; }
+  .vul-all  { background: #450a0a; color: #fecaca; border: 1px solid #dc2626; }
+
+  .prompt-box {
+    border: 1px solid #3b82f6; border-left: 5px solid #3b82f6; border-radius: 7px;
+    padding: 9px 13px; background: #0c192e; color: #dbeafe; margin-bottom: 12px; font-size: 0.9rem;
+  }
+  .prompt-box .prompt-head { font-weight: 800; color: #93c5fd; margin-bottom: 2px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Hand Display & White Cards */
+  .hand-box {
+    border: 1.5px solid #3b82f6; border-radius: 9px; padding: 10px 12px; background: #0b1220; margin-bottom: 12px;
+  }
+  .hand-box.dummy-box { border-color: #22c55e; background: #071912; }
+  .hand-box-head {
+    display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;
+    font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid #1e293b; padding-bottom: 5px; margin-bottom: 8px;
+  }
+  .hand-box.dummy-box .hand-box-head { color: #86efac; border-bottom-color: #14532d; }
+
+  .card-fan { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 0; }
+  .fan-card {
+    position: relative; flex: 0 0 auto; width: 48px; height: 70px; border-radius: 7px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; color: #111827;
+    box-shadow: -2px 2px 6px rgba(0,0,0,0.65);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+  .fan-card.suit-gap { margin-left: 8px; }
+  .fan-card .fc-top { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; }
+  .fan-card .fc-rank { font-size: 0.94rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+
+  .fan-card.suit-s { color: #000000; }
+  .fan-card.suit-h { color: #dc2626; }
+  .fan-card.suit-d { color: #0b28e2; }
+  .fan-card.suit-c { color: #16a34a; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  .fan-card.playable { cursor: pointer; border-color: #60a5fa; }
+  .fan-card.playable:hover {
+    transform: translateY(-8px); box-shadow: 0 8px 18px rgba(59,130,246,0.55); border-color: #2563eb; z-index: 10;
+  }
+  .fan-card.picked-ok  { border: 3px solid #22c55e; box-shadow: 0 0 14px rgba(34,197,94,0.75); transform: translateY(-6px); }
+  .fan-card.picked-err { border: 3px solid #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.75); }
+
+  /* Auction Table */
+  table.auction {
+    width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 10px;
+  }
+  table.auction th, table.auction td {
+    border: 1px solid #262c36; padding: 6px 8px; text-align: center; width: 25%;
+  }
+  table.auction th { background: #161b22; color: #9ca3af; font-size: 0.78rem; text-transform: uppercase; }
+  table.auction th.you-col { background: #172554; color: #93c5fd; }
+  table.auction td { background: #080b10; font-weight: 700; }
+  table.auction td.next-cell { background: #3b2606; color: #fcd34d; border-color: #f59e0b; }
+  .alert-note {
+    font-size: 0.8rem; color: #93c5fd; background: #0c192e; border: 1px solid #1d4ed8;
+    border-radius: 6px; padding: 6px 10px; margin-bottom: 10px;
+  }
+
+  /* Bidding Box */
+  .bid-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px;
+  }
+  .bid-btn {
+    border: 1px solid #30363d; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 8px 4px; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    transition: all 0.1s;
+  }
+  .bid-btn:hover:not(:disabled) { background: #1f2937; border-color: #60a5fa; transform: translateY(-1px); }
+  .bid-btn:disabled { opacity: 0.22; cursor: not-allowed; }
+  .special-bids { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 7px; }
+  .bid-pass { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .bid-pass:hover:not(:disabled) { background: #166534; }
+  .bid-dbl  { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .bid-dbl:hover:not(:disabled) { background: #7f1d1d; }
+  .bid-rdbl { background: #172554; border-color: #3b82f6; color: #dbeafe; }
+
+  /* Green Felt Play Arena */
+  .felt-wrap {
+    background: radial-gradient(circle at center, #0e4a2b 0%, #072b18 100%);
+    border: 2px solid #166534; border-radius: 12px; padding: 14px;
+    margin-bottom: 12px; box-shadow: inset 0 0 24px rgba(0,0,0,0.55);
+  }
+  .felt-summary {
+    font-size: 0.84rem; color: #d1fae5; background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(167,243,208,0.28); border-radius: 7px; padding: 8px 11px; margin-bottom: 12px;
+  }
+  .felt-slot-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; min-height: 82px;
+  }
+  .felt-spot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .felt-lbl { font-size: 0.72rem; font-weight: 800; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .felt-empty {
+    width: 48px; height: 70px; border-radius: 7px; border: 1.5px dashed rgba(252,211,77,0.7);
+    display: flex; align-items: center; justify-content: center; color: #fcd34d; font-weight: 900; font-size: 1.1rem;
+  }
+
+  /* Hint & Feedback */
+  .hint-box {
+    display: none; margin-top: 10px; padding: 9px 12px; border-radius: 7px;
+    background: #1c1917; border: 1px solid #f59e0b; color: #fde68a; font-size: 0.86rem;
+  }
+  .hint-box.show { display: block; }
+
+  .feedback { margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.alt { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 6px 0; font-size: 1rem; }
+  .rule-tag {
+    display: inline-block; margin-top: 8px; font-size: 0.78rem; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);
+  }
+  .next-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+
+  @media (max-width: 540px) {
+    body { padding: 12px 10px 36px; }
+    .fan-card { width: 42px; height: 62px; }
+    .fan-card.suit-gap { margin-left: 4px; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      Zero-Board Buster — Mastery Trainer
+    </h1>
+    <div class="stats-bar">
+      <span class="stat-pill" id="scorePill">Score: 0 / 0</span>
+      <span class="stat-pill" id="streakPill">Streak: 0</span>
+      <a class="hub-back" href="bridge_mistake_playbook_guide.html">Playbook Guide</a>
+      <a class="hub-back" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="filter-group" id="catFilters">
+      <button class="btn active" data-cat="all">All (28)</button>
+      <button class="btn" data-cat="rebid">Opener's Rebid (8)</button>
+      <button class="btn" data-cat="comp">Competitive (7)</button>
+      <button class="btn" data-cat="majnt">Major vs NT (6)</button>
+      <button class="btn" data-cat="play">Defense &amp; Unblock (7)</button>
+    </div>
+    <div class="toggle-group">
+      <label class="toggle"><input type="checkbox" id="hintToggle"> Coach Hints</label>
+      <button class="btn" id="shuffleBtn">Shuffle Queue</button>
+      <button class="btn danger" id="resetBtn">Reset Mastery</button>
+    </div>
+  </div>
+
+  <div class="mastery-strip">
+    <div class="mastery-meta">
+      <strong id="masteryCountText">0 / 28 Mastered (2&times; Clean)</strong>
+      <span id="queueRemainText">28 remaining in queue</span>
+    </div>
+    <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="masteryBar"></div></div>
+  </div>
+
+  <div class="victory-card" id="victoryCard">
+    <h2>Deck Mastered! (2&times; Clean on Every Deal)</h2>
+    <p id="victoryMsg">You graduated every hand in this filter twice cleanly without a slip. Switch categories or reset for a fresh timed run.</p>
+    <button class="btn primary" id="victoryResetBtn">Practice Deck Again</button>
+  </div>
+
+  <div id="dealWorkspace">
+    <div class="hand-banner">
+      <div class="hand-title">
+        <span id="dealTitle">Deal</span>
+        <span class="badge" id="catBadge"></span>
+        <span class="badge badge-replay" id="originBadge" style="display:none;">Session Replay</span>
+        <span class="mastery-dots m0" id="dealMasteryDot">0/2 Mastery</span>
+      </div>
+      <div class="filter-group">
+        <button class="btn" id="skipBtn">Skip to Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="main-grid" id="mainGrid">
+      <!-- Left: Hand + Auction OR Green Felt -->
+      <div class="panel" id="leftPanel">
+        <div class="meta-bar" id="metaBar"></div>
+        <div class="prompt-box" id="promptBox">
+          <div class="prompt-head" id="promptHead">Your Decision</div>
+          <div id="promptText"></div>
+        </div>
+        <div id="dummyWrap" style="display:none;"></div>
+        <div id="feltWrap" style="display:none;"></div>
+        <div id="southHandWrap"></div>
+        <div id="auctionWrap" style="display:none;"></div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+
+      <!-- Right: Bidding Box (hidden for card-play deals, feedback sits cleanly) -->
+      <div class="panel" id="rightPanel">
+        <div id="biddingBoxWrap">
+          <div style="font-size:0.8rem;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">SAYC Bidding Box — Click Your Call</div>
+          <div class="bid-grid" id="bidGrid"></div>
+          <div class="special-bids">
+            <button class="bid-btn bid-pass" data-bid="PASS">PASS</button>
+            <button class="bid-btn bid-dbl" data-bid="X">DBL (X)</button>
+            <button class="bid-btn bid-rdbl" data-bid="XX">RDBL</button>
+          </div>
+        </div>
+        <div id="playHintNote" style="display:none;font-size:0.86rem;color:#93c5fd;margin-bottom:8px;">
+          <strong>Card-Play Mode:</strong> Click the exact card directly from your hand on the left to play it onto the green felt.
+        </div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="next-row" id="nextRow" style="display:none;">
+          <button class="btn primary" id="nextBtn">Next Hand &rarr;</button>
+          <button class="btn" id="hintBtn" style="display:none;">Show Hint</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "sayc_zero_buster_v1";
+
+const SUIT_SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+function fmtBid(b) {
+  if (!b || b === "—") return "—";
+  if (b === "PASS") return `<span style="color:#86efac;">Pass</span>`;
+  if (b === "X") return `<span style="color:#fca5a5;">X</span>`;
+  if (b === "XX") return `<span style="color:#93c5fd;">XX</span>`;
+  const m = b.match(/^([1-7])(C|D|H|S|NT)(\*?)$/);
+  if (!m) return b;
+  const lvl = m[1], st = m[2], star = m[3];
+  if (st === "NT") return `<span>${lvl}NT${star}</span>`;
+  return `<span class="suit-${st.toLowerCase()}">${lvl}${SUIT_SVGS[st]}${star}</span>`;
+}
+function fmtCard(code) {
+  const st = code[0], rk = code.slice(1) === "T" ? "10" : code.slice(1);
+  return `<span class="suit-${st.toLowerCase()}">${SUIT_SVGS[st]}${rk}</span>`;
+}
+function calcHCP(pbn) {
+  const vals = { A:4, K:3, Q:2, J:1 };
+  let s = 0;
+  for (const ch of pbn) if (vals[ch]) s += vals[ch];
+  return s;
+}
+function calcShape(pbn) {
+  return pbn.split(".").map(s => (s === "-" ? 0 : s.length)).join("-");
+}
+function renderCardsHTML(pbn, clickable, pickedCode, isOk) {
+  const suits = ["S", "H", "D", "C"];
+  const parts = pbn.split(".");
+  let html = "";
+  parts.forEach((cards, si) => {
+    if (!cards || cards === "-") return;
+    const st = suits[si];
+    for (let ci = 0; ci < cards.length; ci++) {
+      const ch = cards[ci];
+      const rk = ch === "T" ? "10" : ch;
+      const code = st + ch;
+      const gapCls = (ci === 0 && html !== "") ? " suit-gap" : "";
+      let cls = `fan-card suit-${st.toLowerCase()}${gapCls}`;
+      if (clickable) cls += " playable";
+      if (pickedCode === code) cls += isOk ? " picked-ok" : " picked-err";
+      const attrs = clickable ? `data-card="${code}" role="button" tabindex="0"` : "";
+      html += `<div class="${cls}" ${attrs}>
+        <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[st]}</div>
+        <div class="fc-bot">${SUIT_SVGS[st]}</div>
+      </div>`;
+    }
+  });
+  return html;
+}
+
+const DEALS = [
+  /* ===== 1. OPENER'S REBID DISCIPLINE (8) ===== */
+  {
+    id: "r1", cat: "rebid", mode: "bid", replay: true,
+    title: "Minimum Flat 12 Over 1NT",
+    dealer: "S", vul: "EW",
+    south: "KQ972.T82.K3.A92",
+    auction: ["1S", "PASS", "1NT", "PASS"],
+    alerts: "1NT = 6–9 HCP, non-forcing (denies 3+ spades)",
+    prompt: "You opened 1♠ and Partner responded 1NT (6–9 HCP). What is your rebid?",
+    hint: "Jumping to 2NT over 1NT promises 18–19 HCP balanced! Count your HCP and shape carefully.",
+    best: ["PASS"], alt: [],
+    rule: "🔴 Red Light: 1M – 1NT – Pass with 12–14 balanced (2NT jump = 18–19!).",
+    explain: "Pass 1NT! Partner has 6–9 HCP and denied spade support. You have a dead-minimum 12 HCP flat 5-3-2-3. Bidding 2NT promises 18–19 HCP and catapults your side into a hopeless 3NT -4."
+  },
+  {
+    id: "r2", cat: "rebid", mode: "bid", replay: false,
+    title: "Contrast: Real 19-HCP Jump to 2NT",
+    dealer: "S", vul: "None",
+    south: "AKJ82.KJ4.Q7.AJ3",
+    auction: ["1S", "PASS", "1NT", "PASS"],
+    alerts: "1NT = 6–9 HCP, non-forcing",
+    prompt: "Same auction (1♠ – 1NT), different hand! What is your rebid now?",
+    hint: "Count your HCP carefully — this is NOT a minimum opener!",
+    best: ["2NT"], alt: ["3NT"],
+    rule: "🟠 Amber Light: 1M – 1NT – 2NT shows 18–19 HCP balanced (invitational to 3NT).",
+    explain: "Bid 2NT! With 19 HCP balanced (5-3-2-3), THIS is the exact hand that jumps to 2NT over 1NT (inviting partner to bid 3NT with 7–9 HCP or pass with 6)."
+  },
+  {
+    id: "r3", cat: "rebid", mode: "bid", replay: true,
+    title: "Flat 14 & 3 Trumps — Don't Jump to 3♠!",
+    dealer: "E", vul: "All",
+    south: "AQ8.A54.J643.K65",
+    auction: ["PASS", "1D", "PASS", "1S", "PASS"],
+    alerts: "1♠ = 6+ HCP, 4+ spades, forcing 1 round",
+    prompt: "You opened 1♦ and Partner responded 1♠. What is your disciplined rebid?",
+    hint: "Opener's jump raise to 3♠ requires BOTH 16–18 pts AND 4-card trump support. Check your HCP and spade count.",
+    best: ["1NT"], alt: ["2S"],
+    rule: "🔴 Red Light: 1NT rebid = 12–14 balanced (or simple 2♠). Jump 3♠ = 16–18 + 4 trumps!",
+    explain: "Rebid 1NT (showing 12–14 balanced; a simple 2♠ is also acceptable). Jumping to 3♠ overstates BOTH your strength (14 flat, not 16–18) and trump length (3 spades, not 4), pushing partner into 4♠ -3."
+  },
+  {
+    id: "r4", cat: "rebid", mode: "bid", replay: false,
+    title: "Contrast: Real 17-HCP Jump Raise to 3♠",
+    dealer: "S", vul: "NS",
+    south: "KQ84.A5.AK76.J63",
+    auction: ["1D", "PASS", "1S", "PASS"],
+    alerts: "1♠ = 6+ HCP, 4+ spades",
+    prompt: "Partner responded 1♠ to your 1♦ opening. What is your rebid with this powerhouse?",
+    hint: "You have 4-card spade support, 17 HCP + 1 doubleton = 18 support points.",
+    best: ["3S"], alt: [],
+    rule: "🟠 Amber Light: 1♦ – 1♠ – 3♠ shows 16–18 support points AND 4-card spade support.",
+    explain: "Bid 3♠! Now you have the exact textbook requirements for Opener's jump raise: 4-card trump support plus 17 HCP (18 support points with the doubleton heart)."
+  },
+  {
+    id: "r5", cat: "rebid", mode: "bid", replay: true,
+    title: "Passing Partner's 3♦ Misfit (Discipline!)",
+    dealer: "N", vul: "None",
+    south: "QJ75.K.J6.AKQ942",
+    auction: ["PASS", "PASS", "1C", "PASS", "1D", "1S", "2C", "PASS", "3D", "PASS"],
+    alerts: "3♦ = Non-forcing sign-off / preference, 6+ diamonds",
+    prompt: "Partner ignored your clubs and rebid 3♦. You have a misfit with no heart stopper. Your call?",
+    hint: "When both hands have long suits and no fit, stop bidding at the lowest level!",
+    best: ["PASS"], alt: [],
+    rule: "🔴 Red Light: Pass a repeated minor at the 3-level in a misfit — never chase 3NT/5♦ without a fit.",
+    explain: "PASS 3♦! Your bare ♥K and doubleton ♦J6 scream misfit. Passing 3♦ takes a tiny minus/plus while players who bid on into 4♦/5♦/3NT crash for -200 to -500."
+  },
+  {
+    id: "r6", cat: "rebid", mode: "bid", replay: true,
+    title: "Rebid Your 7-Card Spade Suit Over 1NT",
+    dealer: "E", vul: "NS",
+    south: "JT97542.AK7.AT.7",
+    auction: ["PASS", "1S", "X", "PASS", "1NT"],
+    alerts: "X = Takeout double; 1NT = ~7–10 HCP with spade stopper",
+    prompt: "West doubled your 1♠ and East responded 1NT. Should you sell out or bid again?",
+    hint: "Look at your distribution: 7 spades and a singleton club! Hands with 7-card suits are meant to declare, not defend 1NT.",
+    best: ["2S"], alt: [],
+    rule: "Distribution Rule: Rebid a 7-card suit cheaply (2♠) instead of defending 1NT.",
+    explain: "Bid 2♠! With 7 spades, 2 aces, and a singleton club, defending 1NT lets East run minors for 1NT +3 (-180). Rebidding 2♠ either makes or goes -1 (-100) for a huge Matchpoint win."
+  },
+  {
+    id: "r7", cat: "rebid", mode: "bid", replay: false,
+    title: "Simple 2♦ Rebid with 6 Diamonds & 13 HCP",
+    dealer: "S", vul: "None",
+    south: "84.K73.AQJ962.K5",
+    auction: ["1D", "PASS", "1S", "PASS"],
+    alerts: "1♠ = 6+ HCP, 4+ spades",
+    prompt: "You opened 1♦ with 13 HCP and a 6-card suit. Partner bid 1♠. Your rebid?",
+    hint: "With 12–15 HCP and 6+ diamonds, show your 6th diamond at the cheapest level.",
+    best: ["2D"], alt: [],
+    rule: "🔴 Red Light: 1♦ – 1♠ – 2♦ = 12–15 pts, 6+ diamonds (non-forcing).",
+    explain: "Rebid 2♦! Never jump to 2NT (18–19) or 3♦ (16–18) with a 13-HCP minimum. Simple 2♦ paints an exact picture of 12–15 pts and 6+ diamonds."
+  },
+  {
+    id: "r8", cat: "rebid", mode: "bid", replay: false,
+    title: "Simple Raise to 2♥ (Not 3♥) with 13 Flat",
+    dealer: "S", vul: "EW",
+    south: "K84.Q962.A73.KJ5",
+    auction: ["1C", "PASS", "1H", "PASS"],
+    alerts: "1♥ = 6+ HCP, 4+ hearts",
+    prompt: "You have 13 HCP flat (3-4-3-3) and 4-card heart support. What is your rebid?",
+    hint: "Support partner's major right away — at the MINIMUM level!",
+    best: ["2H"], alt: [],
+    rule: "🔴 Red Light: 1♣ – 1♥ – 2♥ = 12–15 support points with 4 trumps.",
+    explain: "Bid 2♥! You have a great 4-card fit, but only 13 support points (flat 4-3-3-3). Save the jump raise to 3♥ for 16–18 points."
+  },
+
+  /* ===== 2. COMPETITIVE DOUBLES & DISCIPLINE (7) ===== */
+  {
+    id: "c1", cat: "comp", mode: "bid", replay: true,
+    title: "Pull Partner's Competitive Double with Singleton Trump!",
+    dealer: "S", vul: "All",
+    south: "AT7.4.QJ874.KJ94",
+    auction: ["1D", "1H", "1S", "3H", "PASS", "PASS", "X", "PASS"],
+    alerts: "North's balancing X = Takeout / Competitive (extras, short hearts)",
+    prompt: "Partner reopened with a Double of 3♥. You have singleton ♥4 and ♠AT7 support. Your call?",
+    hint: "NEVER pass a competitive double for penalty holding a singleton in the opponents' trump suit!",
+    best: ["3S"], alt: ["4S"],
+    rule: "Competitive Double Rule: Pull to your fit with a singleton trump — passing risks -730!",
+    explain: "Pull to 3♠ (or 4♠)! Partner's balancing double is competitive/takeout. Sitting with singleton ♥4 lets 3♥X make (-730), whereas pulling to spades reaches an easy 4♠ = (+620) — a 1,350-point swing!"
+  },
+  {
+    id: "c2", cat: "comp", mode: "bid", replay: false,
+    title: "Contrast: Convert Double to Penalty with Trump Stack!",
+    dealer: "S", vul: "EW",
+    south: "82.KQJ9.AJ84.Q63",
+    auction: ["1D", "1H", "1S", "3H", "PASS", "PASS", "X", "PASS"],
+    alerts: "North's balancing X = Takeout / Competitive",
+    prompt: "Same auction — but NOW look at your hearts (♥KQJ9) and doubleton spade! Your call?",
+    hint: "You have 4 strong trump tricks in hearts and no spade fit. Punish them!",
+    best: ["PASS"], alt: [],
+    rule: "Penalty Conversion: Pass partner's takeout double when you hold 4+ strong trumps & no fit.",
+    explain: "PASS for penalty! Unlike the singleton-heart hand, here your ♥KQJ9 sitting behind West's 1♥ overcall is a trap waiting to spring. Defend 3♥X for +500 or +800!"
+  },
+  {
+    id: "c3", cat: "comp", mode: "bid", replay: true,
+    title: "Stay Quiet Vulnerable with 5 Flat HCP",
+    dealer: "N", vul: "NS",
+    south: "Q72.J93.Q854.963",
+    auction: ["1C", "1H", "PASS", "2C*", "3C", "X"],
+    alerts: "2♣* = Unassuming Cue-Bid (strong heart raise); X = Values",
+    prompt: "You are vulnerable with 5 HCP and flat 3-3-4-3 shape. East doubled 3♣. Your call?",
+    hint: "You already showed nothing by passing 1♥. Do you have extra trumps or shape to bid 4♣ vulnerable?",
+    best: ["PASS"], alt: [],
+    rule: "Vulnerability Discipline: Never push to the 4-level vulnerable on a flat 5-count.",
+    explain: "PASS! With 5 flat HCP and only 3 tiny clubs, bidding 4♣ vulnerable risks a huge penalty or pushes the opponents into a making slam (6♠). Trust your first pass."
+  },
+  {
+    id: "c4", cat: "comp", mode: "bid", replay: true,
+    title: "Don't Overcall 2♥ Vulnerable on a Weak 5-Card Suit Over 1NT",
+    dealer: "E", vul: "NS",
+    south: "JT8.Q9862.84.AQT",
+    auction: ["1NT"],
+    alerts: "1NT = 15–17 HCP balanced",
+    prompt: "East opens a strong 1NT (15–17). You are vulnerable with 9 HCP and ♥Q9862. Your call?",
+    hint: "Vulnerable over 1NT, natural 2-level overcalls need a quality 6+ card suit (or Landy 2♣ with BOTH majors).",
+    best: ["PASS"], alt: [],
+    rule: "Over 1NT (Vul): Pass weak 5-card single-suiters — save 2M for 6+ suits and 2♣ Landy for 4–4+ majors.",
+    explain: "PASS! Bidding 2♥ vulnerable on ♥Q9862 walks straight into partner's singleton heart and East's 15–17 HCP for -200 or -300 (the Kiss of Death)."
+  },
+  {
+    id: "c5", cat: "comp", mode: "bid", replay: true,
+    title: "Negative Double (X) with 4 Hearts Over 2♠",
+    dealer: "W", vul: "EW",
+    south: "AK.K983.J853.Q74",
+    auction: ["PASS", "1D", "2S"],
+    alerts: "2♠ = Weak Jump Overcall (6+ spades, 5–10 HCP)",
+    prompt: "Partner opened 1♦ and East jumped to 2♠. You have 13 HCP and exactly 4 hearts. Your call?",
+    hint: "Bidding 3♥ promises 5+ hearts! Which call shows 4 hearts and 10+ HCP?",
+    best: ["X"], alt: ["3NT"],
+    rule: "Negative Double (X): Shows 4 cards in the unbid major (3-level new suit promises 5+!).",
+    explain: "Bid Negative Double (X)! Bidding 3♥ lies about a 5th heart and lands in a 4–2 fit. Double finds a 4–4 heart fit if partner has 4♥, and lets you bid 3NT next if partner bids 3♣."
+  },
+  {
+    id: "c6", cat: "comp", mode: "bid", replay: true,
+    title: "Bid Up the Line (2♥ Before 2♠) with 4–4 Majors",
+    dealer: "W", vul: "All",
+    south: "AQJ7.QT62.92.943",
+    auction: ["1C", "X", "2C"],
+    alerts: "X = Takeout double of clubs (short clubs, support for unbid suits)",
+    prompt: "Partner made a Takeout Double of 1♣. You are 4–4 in the majors (♠AQJ7, ♥QT62). Your call?",
+    hint: "Ignore which 4-card major has better honours! Bid the cheaper suit first.",
+    best: ["2H"], alt: [],
+    rule: "Bid Up the Line: With 4–4 majors, always bid ♥ before ♠ regardless of honour quality.",
+    explain: "Bid 2♥! Bidding 2♠ skips past hearts and misses a 4–4 heart fit when partner holds 4 hearts and only 3 spades. Bidding 2♥ keeps BOTH major fits alive."
+  },
+  {
+    id: "c7", cat: "comp", mode: "bid", replay: false,
+    title: "Contrast: Compete to 3♠ with 9-Card Fit + Singleton!",
+    dealer: "N", vul: "None",
+    south: "Q874.6.K9652.843",
+    auction: ["1S", "2H", "2S", "3H", "PASS", "PASS"],
+    alerts: "Partner opened 1♠ (5+ spades); you have 4 trumps = 9-card fit",
+    prompt: "Only 5 HCP, but look at your 4th spade and singleton heart! Opponents stopped in 3♥. Your call?",
+    hint: "Law of Total Tricks: 9 trumps = safe to compete to the 3-level (9 tricks)!",
+    best: ["3S"], alt: [],
+    rule: "Law of Total Tricks: With a 9-card fit + singleton, compete to 3♠ even with 5 HCP.",
+    explain: "Bid 3♠! Unlike the flat 5-count in c3, here you have a 9-card trump fit and a singleton in the opponents' suit. Never let them play 3♥ when you hold 9 spades!"
+  },
+
+  /* ===== 3. MAJOR VS. NO-TRUMP CHOICE OF GAMES (6) ===== */
+  {
+    id: "m1", cat: "majnt", mode: "bid", replay: true,
+    title: "Pull Partner's 3NT to 4♠ After a Transfer (9-Card Fit!)",
+    dealer: "S", vul: "None",
+    south: "AQ62.Q96.KQ3.QJ5",
+    auction: ["1NT", "PASS", "2H*", "PASS", "2S", "PASS", "3NT", "PASS"],
+    alerts: "2♥* = Jacoby Transfer (5+ ♠); 3NT = Choice of Games (exactly 5 ♠, 10+ HCP)",
+    prompt: "Partner transferred to spades then bid 3NT (choice of games). You hold ♠AQ62. Your call?",
+    hint: "Partner has 5 spades and you have FOUR (9-card fit)! Never play 3NT with a 9-card major fit.",
+    best: ["4S"], alt: [],
+    rule: "Transfer + 3NT Rule: Pull to 4M with 3+ card support (Pass ONLY with a doubleton).",
+    explain: "Bid 4♠! Partner's 3NT offers a choice of games showing exactly 5 spades. With 4-card support (9-card spade fit!), pulling to 4♠ protects against weak side suits and outscores 3NT."
+  },
+  {
+    id: "m2", cat: "majnt", mode: "bid", replay: false,
+    title: "Contrast: Pass 3NT with Only a Doubleton Spade",
+    dealer: "S", vul: "None",
+    south: "K4.AQ83.KQ7.QJ62",
+    auction: ["1NT", "PASS", "2H*", "PASS", "2S", "PASS", "3NT", "PASS"],
+    alerts: "2♥* = Jacoby Transfer (5+ ♠); 3NT = Choice of Games (exactly 5 ♠)",
+    prompt: "Same auction (1NT – 2♥* – 2♠ – 3NT), but now you only have ♠K4. Your call?",
+    hint: "5 + 2 = 7 spades (no 8-card major fit). And your side suits are well stopped!",
+    best: ["PASS"], alt: [],
+    rule: "Transfer + 3NT Rule: With only 2 trumps (7-card fit), PASS 3NT!",
+    explain: "PASS 3NT! Since partner has exactly 5 spades and you hold only 2, you have no 8-card major fit. 3NT is the right game with balanced stoppers everywhere."
+  },
+  {
+    id: "m3", cat: "majnt", mode: "bid", replay: true,
+    title: "Pull 3NT to 4♥ with a 7-Card Heart Suit",
+    dealer: "N", vul: "All",
+    south: "42.KQ98765.AJ.T8",
+    auction: ["1D", "PASS", "1H", "PASS", "1S", "PASS", "3H", "PASS", "3NT", "PASS"],
+    alerts: "3♥ = Invitational with 6+ hearts; 3NT = Offer to play NT",
+    prompt: "Partner bid 3NT over your invitational 3♥. You have a 7-card heart suit and two weak doubletons!",
+    hint: "At Matchpoints, 4♥ = (+620) beats 3NT = (+600), and a 7-card suit plays way better as trumps.",
+    best: ["4H"], alt: [],
+    rule: "7-Card Major Rule: Pull 3NT to 4M with a 7-card major suit (especially at Matchpoints).",
+    explain: "Bid 4♥! With ♥KQ98765, hearts are virtually self-sufficient even opposite a singleton heart honour. 4♥ scores +420/+620 over 3NT's +400/+600 and protects your weak club/spade doubletons."
+  },
+  {
+    id: "m4", cat: "majnt", mode: "bid", replay: true,
+    title: "Open 1NT with 16 HCP & 5-Card Spade Suit",
+    dealer: "N", vul: "NS",
+    south: "AKJ87.Q2.Q63.A83",
+    auction: ["PASS", "PASS"],
+    alerts: "SAYC 1NT = 15–17 HCP balanced (may include a 5-card major)",
+    prompt: "Two passes to you. You hold 16 HCP, 5-2-3-3 balanced. What is your opening bid?",
+    hint: "Opening 1♠ creates a messy rebid over partner's 1NT or 2-level response. Describe your hand in ONE bid!",
+    best: ["1NT"], alt: [],
+    rule: "Modern SAYC: Open 1NT with 15–17 HCP 5-3-3-2, even with a 5-card major.",
+    explain: "Open 1NT! Describing your exact 15–17 balanced shape on Round 1 lets partner use Stayman or Transfers cleanly (avoiding awkward 2NT crashes)."
+  },
+  {
+    id: "m5", cat: "majnt", mode: "bid", replay: false,
+    title: "Contrast: Open 1♠ (Never 1NT) with a Singleton!",
+    dealer: "S", vul: "None",
+    south: "AKQ85.4.KJ73.A62",
+    auction: [],
+    alerts: "You are Dealer — evaluate shape before HCP!",
+    prompt: "You have 17 HCP and 5 spades — look at your heart suit! What is your opening bid?",
+    hint: "Is 5-1-4-3 a balanced hand?",
+    best: ["1S"], alt: [],
+    rule: "Shape Rule: Never open 1NT with a singleton or void — open 1♠ (5-card major).",
+    explain: "Open 1♠! A 1NT opening requires balanced shape (4-3-3-3, 4-4-3-2, or 5-3-3-2). With a singleton heart, open 1♠ and rebid 2♦ next."
+  },
+  {
+    id: "m6", cat: "majnt", mode: "bid", replay: false,
+    title: "Pull 3NT to 4♥ with 3-Card Support After Transfer",
+    dealer: "S", vul: "EW",
+    south: "K83.AJ6.A974.KJ2",
+    auction: ["1NT", "PASS", "2D*", "PASS", "2H", "PASS", "3NT", "PASS"],
+    alerts: "2♦* = Jacoby Transfer (5+ ♥); 3NT = Choice of Games (exactly 5 ♥)",
+    prompt: "Partner transferred to hearts and offered 3NT. You hold ♥AJ6 (3-card support = 8-card fit). Your call?",
+    hint: "5 + 3 = 8-card major fit! Which game wins at Matchpoints?",
+    best: ["4H"], alt: [],
+    rule: "8-Card Major Fit: After 1NT – Transfer – 3NT, pull to 4M with 3+ card support.",
+    explain: "Bid 4♥! Three-card heart support guarantees an 8-card major fit. Pull partner's choice-of-games 3NT to 4♥."
+  },
+
+  /* ===== 4. DEFENSE PATIENCE & UNBLOCKING (7 CLICKABLE CARD DEALS) ===== */
+  {
+    id: "p1", cat: "play", mode: "card", replay: true,
+    title: "Sitting OVER Dummy's ♣AQ987 — Don't Break Clubs!",
+    contract: "4♠ by West", vul: "EW", role: "Defense (South — On Lead at Trick 4)",
+    dummyLabel: "Dummy (East — 10 cards left)",
+    dummy: "AQ72.Q.-.AQ987",
+    south: "T6.5.T65.KJ42",
+    trickLog: "Tricks 1–3 won by Defense (3 tricks in the bag!): T1 ♦A (N, East dropped ♦Q); T2 ♥A (N); T3 ♥6–♥9–♥K (won by YOU!).",
+    feltCards: [],
+    prompt: "You are on lead at Trick 4 with 3 tricks already won. Click your card to play onto the felt!",
+    hint: "You sit BEHIND Dummy (East). Your ♣KJ42 sits OVER Dummy's ♣AQ987 — what happens if YOU lead clubs vs if declarer has to lead clubs?",
+    best: ["H5", "DT", "D6", "D5"],
+    alt: ["ST", "S6"],
+    rule: "Golden Defense Rule: NEVER lead away from KJxx into Dummy's AQxxx sitting in front of you!",
+    explain: "Exit with ♥5 or a Diamond (♦T/♦6/♦5)! Because you sit AFTER Dummy (W → N → E → S), your ♣KJ sits OVER Dummy's ♣AQ987. Leading ♣2 gives East a free finesse for ♣Q (4♠ =, 0%). Sit tight and your ♣K automatically wins Trick #4 to defeat 4♠!"
+  },
+  {
+    id: "p2", cat: "play", mode: "card", replay: true,
+    title: "Return Partner's Opening Club Lead!",
+    contract: "1NT by West", vul: "EW", role: "Defense (South — On Lead at Trick 3)",
+    dummyLabel: "Dummy (East — 11 cards left)",
+    dummy: "853.K76.K97.85",
+    south: "AT42.T9542.4.T",
+    trickLog: "T1: Partner (North) led ♣Q (top of sequence!) → East ♣3, You ♣4, West won ♣A. T2: West led ♦6 → North ♦2, East ♦J, You won ♦A!",
+    feltCards: [],
+    prompt: "You won Trick 2 with ♦A. Click your card to lead at Trick 3!",
+    hint: "Partner led ♣Q from a strong club sequence and only has ♣K/♣J left to knock out! Trust partner's opening lead.",
+    best: ["CT"], alt: [],
+    rule: "Partner Trust: Return partner's opening lead suit in NT unless Dummy makes it clearly hopeless.",
+    explain: "Lead ♣T! Partner led ♣Q from ♣QJ972. Returning ♣T clears declarer's last club stopper so partner runs the club suit. Switching to ♥2 abandons partner's suit and lets 1NT make +3 (0%)."
+  },
+  {
+    id: "p3", cat: "play", mode: "card", replay: true,
+    title: "Unblock ♦A Before Crossing to Dummy's ♠Q!",
+    contract: "3NT by South", vul: "EW", role: "Declarer (South — On Lead in Hand at Trick 6)",
+    dummyLabel: "Dummy (North — 8 cards left)",
+    dummy: "Q5.-.QT.KT65",
+    south: "A84.86.A.84",
+    trickLog: "T1: ♥T lead won by ♥K. T2–T3: Cashed ♦J, ♦K (West showed out on T3!). T4: ♠2–♠T lost to East's ♠K. T5: East led ♥Q, you won ♥A!",
+    feltCards: [],
+    prompt: "You are in your hand at Trick 6. Dummy holds ♦QT and the ♠Q entry. Click your Trick-6 card!",
+    hint: "If you cross to Dummy's ♠Q right now, what happens when you try to cash ♦Q?",
+    best: ["DA"], alt: [],
+    rule: "Unblocking Rule: Cash high honours from the SHORT hand (♦A) BEFORE crossing to Dummy's winners!",
+    explain: "Cash ♦A FIRST! Unblocking ♦A right now leaves Dummy's ♦Q (and ♦T!) wide open as instant winners when you cross to ♠Q next — giving you 9–10 easy tricks (+400/+430 instead of stranding ♦Q for 3NT -1!)."
+  },
+  {
+    id: "p4", cat: "play", mode: "card", replay: false,
+    title: "Contrast: Sitting OVER Dummy's ♦AQ84 with ♦KJ6",
+    contract: "4♥ by West", vul: "All", role: "Defense (South — On Lead at Trick 4)",
+    dummyLabel: "Dummy (East — 10 cards left)",
+    dummy: "J84.Q92.AQ84.-",
+    south: "T73.753.KJ6.8",
+    trickLog: "Tricks 1–3 won by Defense (3 tricks in the bag!): T1 ♣K (N), T2 ♣A (N), T3 ♣4 to your ♣Q!",
+    feltCards: [],
+    prompt: "You need just ONE more trick to beat 4♥. Dummy's diamonds are ♦AQ84 and you hold ♦KJ6. Click your exit card!",
+    hint: "Same principle! Don't touch diamonds — let declarer play diamonds into your ♦KJ!",
+    best: ["H5", "H7", "H3", "ST", "S7", "S3"], alt: [],
+    rule: "Wait Behind Dummy's Tenace: Exit passively (♥ or ♠) and let ♦KJ win the setting trick.",
+    explain: "Exit passively with a Heart or Spade! Never break ♦KJ6 into Dummy's ♦AQ84. Waiting forces declarer to lead diamonds from West (W → N → E → S) straight into your ♦K for down one!"
+  },
+  {
+    id: "p5", cat: "play", mode: "card", replay: false,
+    title: "Unblock Doubleton ♣AK Before Crossing to Dummy's ♥A",
+    contract: "3NT by South", vul: "None", role: "Declarer (South — On Lead at Trick 2)",
+    dummyLabel: "Dummy (North — 12 cards left)",
+    dummy: "74.A93.Q64.QJ96",
+    south: "K93.862.AK73.AK",
+    trickLog: "T1: West led ♠5 → Dummy ♠2, East ♠Q, you won ♠A! Count your sure tricks: 2♠ + 1♥ + 3♦ + 4♣ = 10 tricks IF clubs don't block!",
+    feltCards: [],
+    prompt: "Dummy's ♥A is your ONLY side entry to Dummy's ♣QJ96. Click your Trick-2 card!",
+    hint: "Play high honours from the short hand first!",
+    best: ["CA", "CK"], alt: [],
+    rule: "Unblocking Rule: Cash ♣A and ♣K first, THEN cross to Dummy's ♥A to cash ♣Q and ♣J!",
+    explain: "Play ♣A (or ♣K)! Unblocking your doubleton ♣AK before crossing to ♥A lets you cash all 4 club tricks cleanly for 10 tricks. Crossing to ♥A first permanently blocks the club suit!"
+  },
+  {
+    id: "p6", cat: "play", mode: "card", replay: false,
+    title: "Contrast: Switch to ♠KQJT Through Dummy's Weak ♠85!",
+    contract: "3NT by West", vul: "NS", role: "Defense (South — On Lead at Trick 3)",
+    dummyLabel: "Dummy (East — 11 cards left)",
+    dummy: "85.A9.KJT84.Q7",
+    south: "KQJT.7.953.864",
+    trickLog: "T1: Partner led ♥4 → Dummy won ♥Q! (South ♥8, West ♥2). T2: Dummy led ♣3 → you won ♣A!",
+    feltCards: [],
+    prompt: "Partner led hearts (which Dummy won with ♥Q, still holding ♥A9!). Look at Dummy's spades (♠85) and your ♠KQJT. Your lead?",
+    hint: "Usually return partner's lead — EXCEPT when Dummy clearly has partner's suit stopped AND you have a solid sequence through Dummy's weakness!",
+    best: ["SK"], alt: [],
+    rule: "Smart Switch Exception: Lead top of a solid sequence (♠K from KQJT) through Dummy's weak doubleton!",
+    explain: "Switch to ♠K! Partner's heart suit is dead (Dummy still holds ♥A9 and West likely has ♥K). Switching to ♠K from ♠KQJT through Dummy's ♠85 immediately sets up 3+ spade tricks before declarer runs diamonds!"
+  },
+  {
+    id: "p7", cat: "play", mode: "card", replay: false,
+    title: "Cash ♥AK NOW Before Dummy's Clubs Pitch Losers!",
+    contract: "4♠ by West", vul: "All", role: "Defense (South — On Lead at Trick 3)",
+    dummyLabel: "Dummy (East — 11 cards left)",
+    dummy: "Q94.85.-.AKQ974",
+    south: "73.AK64.92.853",
+    trickLog: "T1: North led ♦K → Dummy ♦3, You ♦8, West ♦5. T2: North led ♦Q → Dummy ♦6, You won ♦A! (2 tricks won so far).",
+    feltCards: [],
+    prompt: "Look at Dummy's terrifying ♣AKQ974! You have won 2 tricks already. Click your Trick-3 card!",
+    hint: "Passive defense is fatal when Dummy has a long running side suit for discards!",
+    best: ["HA", "HK"], alt: [],
+    rule: "Active Cash-Out Rule: When Dummy has a running side suit (♣AKQ974), cash your outside winners IMMEDIATELY!",
+    explain: "Cash ♥A (or ♥K) right now! You already have 2 diamond tricks, so cashing ♥AK immediately locks in tricks #3 and #4 to defeat 4♠. Any passive lead lets declarer draw trumps and throw both heart losers on Dummy's clubs!"
+  }
+];
+
+/* ===== STATE & 2× MASTERY QUEUE ===== */
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { mastery: {}, attempts: 0, clean: 0, streak: 0, bestPct: 0, missedIds: [] };
+}
+let state = loadState();
+function saveState() {
+  const missed = DEALS.filter(d => (state.mastery[d.id] || 0) < 2 && state.missedIds.includes(d.id)).map(d => d.id);
+  state.missedIds = missed;
+  if (state.attempts > 0) {
+    const pct = Math.round((state.clean / state.attempts) * 100);
+    if (pct > (state.bestPct || 0)) state.bestPct = pct;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let activeCat = "all";
+let queue = [];
+let currentDeal = null;
+let solved = false;
+let usedHint = false;
+
+function filteredDeals() {
+  return activeCat === "all" ? DEALS.slice() : DEALS.filter(d => d.cat === activeCat);
+}
+function buildQueue(shuffleIt = false) {
+  const pool = filteredDeals().filter(d => (state.mastery[d.id] || 0) < 2);
+  if (shuffleIt) {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  queue = pool.map(d => d.id);
+}
+
+function updateHeaderStats() {
+  const pool = filteredDeals();
+  const masteredCount = pool.filter(d => (state.mastery[d.id] || 0) >= 2).length;
+  const pct = pool.length ? Math.round((masteredCount / pool.length) * 100) : 0;
+  document.getElementById("masteryCountText").textContent = `${masteredCount} / ${pool.length} Mastered (2× Clean)`;
+  document.getElementById("queueRemainText").textContent = `${queue.length} remaining in queue`;
+  document.getElementById("masteryBar").style.width = `${pct}%`;
+  document.getElementById("scorePill").textContent = `Clean: ${state.clean} / ${state.attempts}`;
+  document.getElementById("streakPill").textContent = `Streak: ${state.streak}`;
+}
+
+/* ===== BIDDING BOX ===== */
+const SUIT_ORDER = ["C", "D", "H", "S", "NT"];
+function bidRank(b) {
+  const m = b.match(/^([1-7])(C|D|H|S|NT)$/);
+  if (!m) return -1;
+  return (parseInt(m[1], 10) - 1) * 5 + SUIT_ORDER.indexOf(m[2]);
+}
+function lastContractRank(auction) {
+  let maxR = -1;
+  for (const raw of auction) {
+    const clean = raw.replace("*", "");
+    const r = bidRank(clean);
+    if (r > maxR) maxR = r;
+  }
+  return maxR;
+}
+function buildBiddingBox() {
+  const grid = document.getElementById("bidGrid");
+  let html = "";
+  for (let lvl = 1; lvl <= 7; lvl++) {
+    for (const st of SUIT_ORDER) {
+      const code = `${lvl}${st}`;
+      html += `<button class="bid-btn" data-bid="${code}">${fmtBid(code)}</button>`;
+    }
+  }
+  grid.innerHTML = html;
+  document.querySelectorAll(".bid-btn").forEach(btn => {
+    btn.addEventListener("click", () => handleBidClick(btn.dataset.bid));
+  });
+}
+
+function renderAuctionTable(deal) {
+  const seats = ["W", "N", "E", "S"];
+  const startIdx = seats.indexOf(deal.dealer);
+  const cells = [];
+  for (let i = 0; i < startIdx; i++) cells.push("—");
+  deal.auction.forEach(b => cells.push(b));
+  cells.push("?");
+  let rows = "";
+  for (let i = 0; i < cells.length; i += 4) {
+    rows += "<tr>";
+    for (let j = 0; j < 4; j++) {
+      const c = cells[i + j];
+      if (c === "?") rows += `<td class="next-cell">?</td>`;
+      else if (!c) rows += `<td></td>`;
+      else rows += `<td>${fmtBid(c)}</td>`;
+    }
+    rows += "</tr>";
+  }
+  return `
+    <table class="auction">
+      <thead><tr><th>West</th><th>North (P)</th><th>East</th><th class="you-col">South (You)</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${deal.alerts ? `<div class="alert-note"><strong>Alerts / Context:</strong> ${deal.alerts}</div>` : ""}
+  `;
+}
+
+function renderDeal() {
+  solved = false;
+  usedHint = false;
+  document.getElementById("feedbackBox").className = "feedback";
+  document.getElementById("feedbackBox").innerHTML = "";
+  document.getElementById("nextRow").style.display = "none";
+  document.getElementById("hintBox").className = "hint-box";
+  document.getElementById("hintBox").textContent = "";
+
+  if (queue.length === 0) {
+    document.getElementById("dealWorkspace").style.display = "none";
+    document.getElementById("victoryCard").classList.add("show");
+    updateHeaderStats();
+    return;
+  }
+  document.getElementById("victoryCard").classList.remove("show");
+  document.getElementById("dealWorkspace").style.display = "block";
+
+  currentDeal = DEALS.find(d => d.id === queue[0]);
+  const d = currentDeal;
+  const mLevel = state.mastery[d.id] || 0;
+
+  document.getElementById("dealTitle").textContent = d.title;
+  const catNames = { rebid: "Opener's Rebid", comp: "Competitive", majnt: "Major vs NT", play: "Defense & Unblock" };
+  const catBadge = document.getElementById("catBadge");
+  catBadge.textContent = catNames[d.cat];
+  catBadge.className = `badge badge-${d.cat}`;
+  document.getElementById("originBadge").style.display = d.replay ? "inline-block" : "none";
+
+  const dot = document.getElementById("dealMasteryDot");
+  dot.textContent = `${mLevel}/2 Mastery`;
+  dot.className = `mastery-dots m${mLevel}`;
+
+  const vulCls = { None: "vul-none", NS: "vul-ns", EW: "vul-ew", All: "vul-all" }[d.vul] || "vul-none";
+  if (d.mode === "bid") {
+    document.getElementById("metaBar").innerHTML = `
+      <span><strong>Dealer:</strong> ${d.dealer} &bull; <strong>System:</strong> SAYC</span>
+      <span class="vul-pill ${vulCls}">Vul: ${d.vul}</span>
+    `;
+    document.getElementById("promptHead").textContent = "Bidding Decision (South)";
+    document.getElementById("promptText").textContent = d.prompt;
+    document.getElementById("dummyWrap").style.display = "none";
+    document.getElementById("feltWrap").style.display = "none";
+    document.getElementById("auctionWrap").style.display = "block";
+    document.getElementById("auctionWrap").innerHTML = renderAuctionTable(d);
+
+    document.getElementById("southHandWrap").innerHTML = `
+      <div class="hand-box">
+        <div class="hand-box-head"><span>South (You)</span><span>${calcHCP(d.south)} HCP &bull; ${calcShape(d.south)}</span></div>
+        <div class="card-fan">${renderCardsHTML(d.south, false, null, false)}</div>
+      </div>
+    `;
+
+    document.getElementById("biddingBoxWrap").style.display = "block";
+    document.getElementById("playHintNote").style.display = "none";
+    const minRank = lastContractRank(d.auction);
+    document.querySelectorAll(".bid-btn").forEach(btn => {
+      const b = btn.dataset.bid;
+      if (b === "PASS" || b === "X" || b === "XX") {
+        btn.disabled = false;
+      } else {
+        btn.disabled = bidRank(b) <= minRank;
+      }
+    });
+  } else {
+    document.getElementById("metaBar").innerHTML = `
+      <span><strong>Contract:</strong> ${d.contract} &bull; <strong>${d.role}</strong></span>
+      <span class="vul-pill ${vulCls}">Vul: ${d.vul}</span>
+    `;
+    document.getElementById("promptHead").textContent = "Card-Play Decision — Click Your Card";
+    document.getElementById("promptText").textContent = d.prompt;
+
+    document.getElementById("dummyWrap").style.display = "block";
+    document.getElementById("dummyWrap").innerHTML = `
+      <div class="hand-box dummy-box">
+        <div class="hand-box-head"><span>${d.dummyLabel}</span><span>Visible Dummy</span></div>
+        <div class="card-fan">${renderCardsHTML(d.dummy, false, null, false)}</div>
+      </div>
+    `;
+
+    document.getElementById("feltWrap").style.display = "block";
+    document.getElementById("feltWrap").innerHTML = `
+      <div class="felt-wrap">
+        <div class="felt-summary"><strong>Play So Far:</strong> ${d.trickLog}</div>
+        <div class="felt-slot-row" id="feltSlots">
+          <div class="felt-spot">
+            <span class="felt-lbl">Your Lead (South)</span>
+            <div class="felt-empty" id="southFeltSlot">?</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("auctionWrap").style.display = "none";
+    document.getElementById("southHandWrap").innerHTML = `
+      <div class="hand-box">
+        <div class="hand-box-head"><span>South (You) — Click a Card to Play</span><span>${d.south.replace(/[.-]/g,"").length} Cards Left</span></div>
+        <div class="card-fan" id="southCardFan">${renderCardsHTML(d.south, true, null, false)}</div>
+      </div>
+    `;
+    attachCardClicks();
+
+    document.getElementById("biddingBoxWrap").style.display = "none";
+    document.getElementById("playHintNote").style.display = "block";
+  }
+
+  if (document.getElementById("hintToggle").checked) {
+    document.getElementById("hintBox").textContent = "Coach Hint: " + d.hint;
+    document.getElementById("hintBox").classList.add("show");
+  }
+  updateHeaderStats();
+}
+
+function attachCardClicks() {
+  document.querySelectorAll("#southCardFan .fan-card.playable").forEach(el => {
+    el.addEventListener("click", () => handleCardClick(el.dataset.card));
+  });
+}
+
+function gradeDecision(choice, isBest, isAlt) {
+  solved = true;
+  const d = currentDeal;
+  state.attempts++;
+
+  const hintOn = document.getElementById("hintToggle").checked;
+  const isClean = (isBest || isAlt) && !hintOn;
+
+  queue.shift(); // remove from front
+  if (isBest || isAlt) {
+    state.clean++;
+    state.streak++;
+    const cur = state.mastery[d.id] || 0;
+    const nextM = hintOn ? Math.max(cur, 1) : Math.min(2, cur + 1);
+    state.mastery[d.id] = nextM;
+    if (nextM < 2) {
+      const idx = Math.min(queue.length, 3 + Math.floor(Math.random() * 2));
+      queue.splice(idx, 0, d.id);
+    }
+  } else {
+    state.streak = 0;
+    state.mastery[d.id] = 0;
+    if (!state.missedIds.includes(d.id)) state.missedIds.push(d.id);
+    const idx = Math.min(queue.length, 2 + Math.floor(Math.random() * 2));
+    queue.splice(idx, 0, d.id);
+  }
+  saveState();
+
+  const fb = document.getElementById("feedbackBox");
+  const labelChoice = d.mode === "bid" ? fmtBid(choice) : fmtCard(choice);
+  const bestList = d.best.map(x => d.mode === "bid" ? fmtBid(x) : fmtCard(x)).join(" / ");
+
+  let cls = "err", heading = `Not Quite (${labelChoice}) — Best: ${bestList}`;
+  if (isBest) {
+    cls = "ok";
+    const mNow = state.mastery[d.id];
+    heading = mNow >= 2 ? `Spot On! (${labelChoice}) — Mastered 2/2!` : `Spot On! (${labelChoice}) — ${mNow}/2 Mastery`;
+  } else if (isAlt) {
+    cls = "alt";
+    heading = `Acceptable (${labelChoice}) — Textbook Top Choice: ${bestList}`;
+  }
+
+  fb.className = `feedback show ${cls}`;
+  fb.innerHTML = `
+    <h3>${heading}</h3>
+    <div>${d.explain}</div>
+    <div class="rule-tag">${d.rule}</div>
+  `;
+  document.getElementById("nextRow").style.display = "flex";
+  updateHeaderStats();
+}
+
+function handleBidClick(bid) {
+  if (solved || !currentDeal || currentDeal.mode !== "bid") return;
+  const d = currentDeal;
+  document.querySelectorAll(".bid-btn").forEach(b => b.disabled = true);
+  gradeDecision(bid, d.best.includes(bid), d.alt.includes(bid));
+}
+
+function handleCardClick(code) {
+  if (solved || !currentDeal || currentDeal.mode !== "card") return;
+  const d = currentDeal;
+  const isBest = d.best.includes(code);
+  const isAlt = d.alt.includes(code);
+  // Render played card onto felt
+  const slot = document.getElementById("southFeltSlot");
+  if (slot) {
+    const st = code[0], rk = code.slice(1) === "T" ? "10" : code.slice(1);
+    slot.outerHTML = `<div class="fan-card suit-${st.toLowerCase()} ${isBest || isAlt ? "picked-ok" : "picked-err"}">
+      <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[st]}</div>
+      <div class="fc-bot">${SUIT_SVGS[st]}</div>
+    </div>`;
+  }
+  document.getElementById("southCardFan").innerHTML = renderCardsHTML(d.south, false, code, isBest || isAlt);
+  gradeDecision(code, isBest, isAlt);
+}
+
+/* ===== CONTROLS ===== */
+document.querySelectorAll("#catFilters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#catFilters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeCat = btn.dataset.cat;
+    buildQueue(false);
+    renderDeal();
+  });
+});
+
+document.getElementById("hintToggle").addEventListener("change", () => {
+  if (!currentDeal) return;
+  const box = document.getElementById("hintBox");
+  if (document.getElementById("hintToggle").checked) {
+    box.textContent = "Coach Hint: " + currentDeal.hint;
+    box.classList.add("show");
+  } else {
+    box.classList.remove("show");
+  }
+});
+
+document.getElementById("shuffleBtn").addEventListener("click", () => {
+  buildQueue(true);
+  renderDeal();
+});
+
+document.getElementById("skipBtn").addEventListener("click", () => {
+  if (queue.length > 1) {
+    const first = queue.shift();
+    queue.push(first);
+    renderDeal();
+  }
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => renderDeal());
+
+function resetActiveDeck() {
+  filteredDeals().forEach(d => { state.mastery[d.id] = 0; });
+  state.missedIds = state.missedIds.filter(id => !filteredDeals().some(d => d.id === id));
+  saveState();
+  buildQueue(true);
+  renderDeal();
+}
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("Reset 2× Mastery progress for the current filter?")) resetActiveDeck();
+});
+document.getElementById("victoryResetBtn").addEventListener("click", resetActiveDeck);
+
+/* ===== INIT ===== */
+buildBiddingBox();
+buildQueue(false);
+renderDeal();
+</script>
+</body>
+</html>

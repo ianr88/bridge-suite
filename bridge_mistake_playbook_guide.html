@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero-Board Playbook — Main Mistakes &amp; Pre-Session Checklist (SAYC)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.48;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 18px 20px 44px; }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit icons */
+  .suit-icon { width: 0.94em; height: 1.02em; vertical-align: -0.13em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 12px; margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0; font-size: 1.48rem; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .sub { color: #9ca3af; font-size: 0.86rem; margin-top: 3px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  a.btn-link, button.btn {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    transition: all 0.12s;
+  }
+  a.btn-link:hover, button.btn:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  a.btn-link.primary { background: #14532d; border-color: #22c55e; color: #86efac; }
+  a.btn-link.primary:hover { background: #166534; color: #ffffff; }
+
+  /* Pre-session checklist banner */
+  .checklist-box {
+    background: #071912; border: 1.5px solid #22c55e; border-left: 5px solid #4ade80;
+    border-radius: 10px; padding: 15px 18px; margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+  .checklist-box h2 {
+    margin: 0 0 8px 0; font-size: 1.05rem; color: #86efac;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .check-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 8px 16px; margin: 0; padding: 0; list-style: none;
+  }
+  .check-grid li {
+    font-size: 0.88rem; color: #dcfce7; padding-left: 22px; position: relative;
+  }
+  .check-grid li::before {
+    content: "✓"; position: absolute; left: 0; top: 0; color: #4ade80; font-weight: 900;
+  }
+
+  /* Section cards */
+  .section-card {
+    background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 16px; page-break-inside: avoid;
+  }
+  .section-card.accent-red    { border-top: 4px solid #f87171; }
+  .section-card.accent-amber  { border-top: 4px solid #f59e0b; }
+  .section-card.accent-blue   { border-top: 4px solid #60a5fa; }
+  .section-card.accent-green  { border-top: 4px solid #4ade80; }
+  .section-card.accent-purple { border-top: 4px solid #c084fc; }
+
+  .sec-title {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin: 0 0 10px 0; padding-bottom: 8px; border-bottom: 1px solid #1f2937;
+  }
+  .sec-title h2 { margin: 0; font-size: 1.1rem; }
+  .pill {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 9px;
+    border-radius: 999px; border: 1px solid #374151; background: #161b22; color: #d1d5db;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .pill-red    { background: #3b0a0a; border-color: #ef4444; color: #fca5a5; }
+  .pill-amber  { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+  .pill-green  { background: #072414; border-color: #22c55e; color: #86efac; }
+  .pill-blue   { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+
+  .why-line { font-size: 0.89rem; color: #cbd5e1; margin: 0 0 12px 0; }
+
+  /* Mistake vs Fix Table */
+  table.compare {
+    width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 10px;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid #262c36; padding: 8px 10px; text-align: left; vertical-align: top;
+  }
+  table.compare th {
+    background: #161b22; color: #9ca3af; font-size: 0.76rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.compare td.bad  { background: #1f0a0d; color: #fecaca; }
+  table.compare td.good { background: #071d12; color: #dcfce7; }
+  .hand-inline {
+    display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #161b22; border: 1px solid #30363d; border-radius: 5px;
+    padding: 2px 6px; font-size: 0.83rem; margin: 2px 0; white-space: nowrap;
+  }
+  .bid-seq {
+    font-weight: 800; color: #93c5fd; font-size: 0.86rem; white-space: nowrap;
+  }
+
+  .rule-callout {
+    background: #111827; border-left: 4px solid #60a5fa; border-radius: 6px;
+    padding: 9px 12px; font-size: 0.86rem; color: #e2e8f0; margin-top: 8px;
+  }
+  .drill-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;
+  }
+  .drill-label { font-size: 0.78rem; color: #9ca3af; font-weight: 700; text-transform: uppercase; }
+
+  .footer-bar {
+    margin-top: 22px; padding: 14px 16px; border-radius: 8px;
+    background: #0d1117; border: 1px solid #2d333b; border-left: 5px solid #f59e0b;
+    font-size: 0.86rem; color: #d1d5db; page-break-inside: avoid;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px 10px 36px; }
+    header h1 { font-size: 1.22rem; }
+    table.compare { display: block; overflow-x: auto; }
+  }
+
+  /* Zero-ink clean A4 print mode */
+  @media print {
+    html, body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    h1, h2, h3, strong { color: #111827 !important; }
+    .sub, .why-line, .drill-label { color: #374151 !important; }
+    svg path[fill="#000000"] { fill: #000000 !important; }
+    svg path[fill="#dc2626"] { fill: #dc2626 !important; }
+    svg path[fill="#0b28e2"] { fill: #0b28e2 !important; }
+    svg path[fill="#16a34a"] { fill: #16a34a !important; }
+    .suit-s { color: #000000 !important; }
+    .suit-h { color: #dc2626 !important; }
+    .suit-d { color: #0b28e2 !important; }
+    .suit-c { color: #16a34a !important; }
+    .checklist-box, .section-card, .rule-callout, .footer-bar {
+      background: #ffffff !important; border-color: #9ca3af !important; color: #111827 !important;
+    }
+    .checklist-box h2 { color: #15803d !important; }
+    .check-grid li { color: #111827 !important; }
+    .check-grid li::before { color: #15803d !important; }
+    table.compare th { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
+    table.compare td { border-color: #9ca3af !important; color: #111827 !important; }
+    table.compare td.bad  { background: #fef2f2 !important; color: #7f1d1d !important; }
+    table.compare td.good { background: #f0fdf4 !important; color: #14532d !important; }
+    .hand-inline { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #111827 !important; }
+    .bid-seq { color: #1d4ed8 !important; }
+    .pill { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>
+        <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+        Zero-Board Playbook &amp; Pre-Session Checklist
+      </h1>
+      <div class="sub">SAYC Duplicate Matchpoints &bull; Turn 0% Blowups into Steady 50&ndash;60% Boards</div>
+    </div>
+    <div class="top-actions no-print">
+      <a class="btn-link primary" href="zero_board_buster_trainer.html">Practice These Deals &rarr;</a>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <a class="btn-link" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <div class="checklist-box">
+    <h2>60-Second Pre-Session Mental Checklist (Scan Before Board 1)</h2>
+    <ul class="check-grid">
+      <li><strong>No free jumps as Opener:</strong> <code>1M&ndash;1NT&ndash;2NT</code> = <strong>18&ndash;19</strong>; <code>1X&ndash;1M&ndash;3M</code> = <strong>16&ndash;18 + 4 trumps</strong>. With 12&ndash;14 flat, Pass <code>1NT</code> or bid <code>1NT</code> / <code>2M</code>.</li>
+      <li><strong>Never sit a competitive Double with a singleton trump:</strong> Pull to your fit (especially 3+ cards in partner&rsquo;s major).</li>
+      <li><strong>Use Negative Double with 4 cards:</strong> Bidding a new suit at the 2/3-level over interference promises <strong>5+</strong>.</li>
+      <li><strong>Always Bid Up the Line (4&ndash;4):</strong> Bid <span class="suit-h">♥</span> before <span class="suit-s">♠</span> with 4&ndash;4, regardless of honour quality.</li>
+      <li><strong>Choice of Games (4M vs 3NT):</strong> Pull partner&rsquo;s <code>3NT</code> to <code>4M</code> with a 9-card major fit (4-card support after a transfer) or a 7-card major.</li>
+      <li><strong>Defense &amp; Unblocking Patience:</strong> Return partner&rsquo;s lead; <strong>never</strong> lead from <code>KJxx</code> into Dummy&rsquo;s <code>AQxxx</code>; unblock honours from the short hand first.</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 1 -->
+  <section class="section-card accent-red">
+    <div class="sec-title">
+      <h2>1. Opener&rsquo;s Rebid Discipline (Highest Immediate ROI)</h2>
+      <span class="pill pill-red">Priority #1 &bull; Bidding</span>
+    </div>
+    <p class="why-line">In Matchpoints, a single undisciplined jump on a minimum 12&ndash;14 flat hand turns a calm <code>+110</code> partscore into a <code>-200</code>/<code>-300</code> zero.</p>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th style="width:24%">Auction &amp; Hand</th>
+          <th style="width:26%">Common Leak (0%)</th>
+          <th style="width:50%">Winning SAYC Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-s">♠</span> &ndash; 1NT &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>KQ972 <span class="suit-h">♥</span>T82 <span class="suit-d">♦</span>K3 <span class="suit-c">♣</span>A92</div>
+            <br><small>12 HCP, flat 5-3-2-3</small>
+          </td>
+          <td class="bad"><strong>2NT</strong> (pushed to <code>3NT -4</code>)<br>Treated 2NT as &ldquo;12&ndash;14 balanced.&rdquo;</td>
+          <td class="good"><strong>PASS 1NT</strong> <span class="pill pill-red">Red Light</span><br>Partner&rsquo;s <code>1NT</code> is 6&ndash;9. Jumping to <code>2NT</code> promises <strong>18&ndash;19 HCP</strong>. With 12&ndash;14 flat, stop right in <code>1NT</code>.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-d">♦</span> &ndash; 1<span class="suit-s">♠</span> &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AQ8 <span class="suit-h">♥</span>A543 <span class="suit-d">♦</span>J64 <span class="suit-c">♣</span>K65</div>
+            <br><small>14 HCP, 3-4-3-3, only 3 <span class="suit-s">♠</span></small>
+          </td>
+          <td class="bad"><strong>3<span class="suit-s">♠</span></strong> (pushed to <code>4♠ -3</code>)<br>Overbid flat 14 with only 3 trumps.</td>
+          <td class="good"><strong>1NT</strong> (12&ndash;14 balanced) or <strong>2<span class="suit-s">♠</span></strong> (minimum raise).<br>Opener&rsquo;s jump raise <code>3♠</code> strictly promises <strong>16&ndash;18 pts AND 4-card support</strong>.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-c">♣</span> &ndash; 1<span class="suit-d">♦</span> &ndash; (1<span class="suit-s">♠</span>) &ndash; 2<span class="suit-c">♣</span> &ndash; 3<span class="suit-d">♦</span> &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>QJ75 <span class="suit-h">♥</span>K <span class="suit-d">♦</span>J6 <span class="suit-c">♣</span>AKQ942</div>
+            <br><small>16 HCP, doubleton <span class="suit-d">♦</span> misfit</small>
+          </td>
+          <td class="bad">Chasing <code>3NT</code>/<code>4♦</code>/<code>5♦</code> with no fit or stoppers (<code>-200</code> to <code>-500</code>).</td>
+          <td class="good"><strong>PASS 3<span class="suit-d">♦</span></strong> (Sole Top!) <span class="pill pill-red">Red Light</span><br>When partner repeats a minor at the 3-level in a misfit, take the lowest minus/plus and get out alive.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-s">♠</span> &ndash; (X) &ndash; P &ndash; (1NT) &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>JT97542 <span class="suit-h">♥</span>AK7 <span class="suit-d">♦</span>AT <span class="suit-c">♣</span>7</div>
+            <br><small>12 HCP, 7-card <span class="suit-s">♠</span>, singleton <span class="suit-c">♣</span></small>
+          </td>
+          <td class="bad"><strong>PASS</strong> (defended <code>1NT +3</code>, <code>-180</code>).</td>
+          <td class="good"><strong>2<span class="suit-s">♠</span></strong> &mdash; A 7-card suit + singleton belongs in your suit, not defending <code>1NT</code> where opponents run minors.</td>
+        </tr>
+      </tbody>
+      <div class="rule-callout">
+        <strong>Opener&rsquo;s Jump Rule:</strong> Never jump on your second bid with 12&ndash;14 balanced. Jumps (<code>2NT</code> = 18&ndash;19, <code>3M</code> = 16&ndash;18 w/ 4 trumps, <code>2M</code> reverse/jump shift = 17+) are reserved for <strong>strong hands</strong>.
+      </div>
+    <div class="drill-row no-print">
+      <span class="drill-label">Practice:</span>
+      <a class="btn-link primary" href="zero_board_buster_trainer.html">Zero-Board Buster (Rebids)</a>
+      <a class="btn-link" href="bridge_rebid_2d_vs_2nt_lesson.html">Rebid 2<span class="suit-d">♦</span> vs 2NT &amp; Pass 3<span class="suit-d">♦</span> Lesson</a>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="section-card accent-amber">
+    <div class="sec-title">
+      <h2>2. Competitive Doubles, Negative Doubles &amp; Up the Line</h2>
+      <span class="pill pill-amber">Priority #2 &bull; Competitive</span>
+    </div>
+    <p class="why-line">Competitive auctions create the biggest swings in duplicate (often 700&ndash;1,350 points on one call). Stick to four iron rules:</p>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th style="width:24%">Auction &amp; Hand</th>
+          <th style="width:26%">Common Leak (0%)</th>
+          <th style="width:50%">Winning SAYC Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-d">♦</span> &ndash; (1<span class="suit-h">♥</span>) &ndash; 1<span class="suit-s">♠</span> &ndash; (3<span class="suit-h">♥</span>) &ndash; P &ndash; P &ndash; X &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AT7 <span class="suit-h">♥</span>4 <span class="suit-d">♦</span>QJ874 <span class="suit-c">♣</span>KJ94</div>
+            <br><small>11 HCP, singleton <span class="suit-h">♥</span>, 3-card <span class="suit-s">♠</span></small>
+          </td>
+          <td class="bad"><strong>PASS</strong> (<code>3♥X =</code>, <code>-730</code> — 1,350-pt swing!).</td>
+          <td class="good"><strong>Pull to 3<span class="suit-s">♠</span> / 4<span class="suit-s">♠</span></strong> (made <code>4♠ = +620</code>!).<br>Partner&rsquo;s balancing <code>X</code> is <strong>takeout/competitive</strong>. Never pass for penalty with a <strong>singleton trump</strong> and a known 8-card major fit.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-d">♦</span> &ndash; (2<span class="suit-s">♠</span>) &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AK <span class="suit-h">♥</span>K983 <span class="suit-d">♦</span>J853 <span class="suit-c">♣</span>Q74</div>
+            <br><small>13 HCP, only 4 <span class="suit-h">♥</span>, double stopper</small>
+          </td>
+          <td class="bad"><strong>3<span class="suit-h">♥</span></strong> (promises 5+ <span class="suit-h">♥</span> &rarr; 4&ndash;2 <code>4♥ -2</code>).</td>
+          <td class="good"><strong>Negative Double (X)</strong> &mdash; Shows 4 hearts without promising 5. If partner bids <code>3♣</code>, bid <code>3NT</code> (+460).</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">(1<span class="suit-c">♣</span>) &ndash; X &ndash; (2<span class="suit-c">♣</span>) &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AQJ7 <span class="suit-h">♥</span>QT62 <span class="suit-d">♦</span>92 <span class="suit-c">♣</span>943</div>
+            <br><small>9 HCP, 4&ndash;4 in the majors</small>
+          </td>
+          <td class="bad"><strong>2<span class="suit-s">♠</span></strong> (skipped <span class="suit-h">♥</span>, missed 4&ndash;4 fit).</td>
+          <td class="good"><strong>2<span class="suit-h">♥</span> (Bid Up the Line)</strong> &mdash; With 4&ndash;4 majors, always bid <span class="suit-h">♥</span> before <span class="suit-s">♠</span> even if spades have better honours.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-c">♣</span> &ndash; (1<span class="suit-h">♥</span>) &ndash; P &ndash; (2<span class="suit-c">♣</span>*) &ndash; 3<span class="suit-c">♣</span> &ndash; (X) &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>Q72 <span class="suit-h">♥</span>J93 <span class="suit-d">♦</span>Q854 <span class="suit-c">♣</span>963</div>
+            <br><small>5 HCP, flat 3-3-4-3, Vul</small>
+          </td>
+          <td class="bad"><strong>4<span class="suit-c">♣</span></strong> Vul with 5 flat HCP (pushed opps into making <code>6♠</code>).</td>
+          <td class="good"><strong>PASS</strong> &mdash; Only raise preemptively with <strong>shape / trumps</strong> (Law of Total Tricks), never on a flat 5-count vulnerable.</td>
+        </tr>
+      </tbody>
+    <div class="drill-row no-print">
+      <span class="drill-label">Practice:</span>
+      <a class="btn-link primary" href="zero_board_buster_trainer.html">Zero-Board Buster (Competitive)</a>
+      <a class="btn-link" href="weak_spots_mastery_trainer.html">Weak-Spots Mastery (Neg X / Up-the-Line / Landy)</a>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="section-card accent-purple">
+    <div class="sec-title">
+      <h2>3. Major vs. No-Trump &ldquo;Choice of Games&rdquo;</h2>
+      <span class="pill pill-blue">Priority #3 &bull; Matchpoint Polish</span>
+    </div>
+    <p class="why-line">At Matchpoints, <code>4M = (+420/+620)</code> beats <code>3NT = (+400/+600)</code> — and a 9-card major fit often makes when <code>3NT</code> goes down on a wide-open side suit.</p>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th style="width:26%">Auction &amp; Hand</th>
+          <th style="width:24%">Common Leak</th>
+          <th style="width:50%">Winning SAYC Rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="bid-seq">1NT &ndash; 2<span class="suit-h">♥</span>* &ndash; 2<span class="suit-s">♠</span> &ndash; 3NT &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AQ62 <span class="suit-h">♥</span>Q96 <span class="suit-d">♦</span>KQ3 <span class="suit-c">♣</span>QJ5</div>
+            <br><small>4-card <span class="suit-s">♠</span> support after transfer</small>
+          </td>
+          <td class="bad"><strong>PASS 3NT</strong> (<code>3NT -1</code>).</td>
+          <td class="good"><strong>Correct to 4<span class="suit-s">♠</span>!</strong> Partner&rsquo;s <code>3NT</code> shows <strong>exactly 5 spades</strong> and asks you to pick: Pass with 2 spades, bid <strong>4<span class="suit-s">♠</span> with 3+ spades</strong> (here you have a 9-card fit!).</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">1<span class="suit-d">♦</span> &ndash; 2<span class="suit-h">♥</span> &ndash; 2<span class="suit-s">♠</span> &ndash; 3<span class="suit-h">♥</span> &ndash; 3NT &ndash; ?</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>42 <span class="suit-h">♥</span>KQ98765 <span class="suit-d">♦</span>A <span class="suit-c">♣</span>T87</div>
+            <br><small>7-card heart suit</small>
+          </td>
+          <td class="bad"><strong>PASS 3NT</strong> (<code>+400</code> lost to <code>4♥ = +420</code>).</td>
+          <td class="good"><strong>Pull to 4<span class="suit-h">♥</span>!</strong> A 7-card self-sufficient major plays for +420 and protects against a weak doubleton in NT.</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="bid-seq">P &ndash; P &ndash; ? (Opening)</div>
+            <div class="hand-inline"><span class="suit-s">♠</span>AKJ87 <span class="suit-h">♥</span>Q2 <span class="suit-d">♦</span>Q63 <span class="suit-c">♣</span>A83</div>
+            <br><small>15 HCP, 5-2-3-3 balanced</small>
+          </td>
+          <td class="bad">Opening <code>1♠</code> leads to awkward rebid / <code>2NT -2</code>.</td>
+          <td class="good"><strong>Open 1NT</strong> (15&ndash;17 balanced, even with a 5-card major). Partner transfers cleanly to <code>2♥ = +110</code> (83%!).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="section-card accent-blue">
+    <div class="sec-title">
+      <h2>4. Defense Patience &amp; Partner Trust</h2>
+      <span class="pill pill-blue">Priority #4 &bull; Defense</span>
+    </div>
+    <p class="why-line">Half of all bridge hands are played on defense. Two simple defensive habits instantly prevent 0% gift tricks:</p>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th style="width:26%">Situation</th>
+          <th style="width:24%">Costly Slip (0%)</th>
+          <th style="width:50%">Winning Defensive Habit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>Sitting OVER Dummy&rsquo;s Tenace</strong><br>
+            Dummy (East): <span class="suit-c">♣</span>AQ987<br>
+            You (South): <span class="suit-c">♣</span>KJ42<br>
+            <small>Already won 3 tricks vs <code>4♠</code> by West</small>
+          </td>
+          <td class="bad">Leading <strong><span class="suit-c">♣</span>2</strong> into Dummy&rsquo;s <code>♣AQ</code> gave declarer a free finesse &rarr; <code>4♠ =</code> (0%).</td>
+          <td class="good"><strong>NEVER break a suit where your KJ sits OVER Dummy&rsquo;s AQ!</strong> Wait passively (exit <span class="suit-h">♥</span> or <span class="suit-d">♦</span>). When declarer leads clubs himself (<code>W &rarr; N &rarr; E &rarr; S</code>), your <strong><span class="suit-c">♣</span>K</strong> automatically wins the setting trick!</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Returning Partner&rsquo;s Opening Lead</strong><br>
+            Partner led <strong><span class="suit-c">♣</span>Q</strong> vs <code>1NT</code> (W won <code>♣A</code>). You win Trick 2 with <code>♦A</code>.
+          </td>
+          <td class="bad">Switching to <strong><span class="suit-h">♥</span>2</strong> abandoned Partner&rsquo;s established clubs (<code>1NT +3</code>, 0%).</td>
+          <td class="good"><strong>Return Partner&rsquo;s Suit (<span class="suit-c">♣</span>T)!</strong> Trust partner&rsquo;s sequence lead (<code>♣QJ972</code>). Knock out declarer&rsquo;s remaining stopper so partner cashes the whole club suit.</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Standard Signals (SAYC)</strong><br>
+            Attitude / Count / Suit Preference
+          </td>
+          <td class="bad">Playing random middle spot cards when following suit.</td>
+          <td class="good"><strong>Partner&rsquo;s lead:</strong> High = Encourage, Low = Discourage.<br><strong>Declarer&rsquo;s lead:</strong> High&ndash;Low = Even (2/4), Low&ndash;High = Odd (3/5).</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="drill-row no-print">
+      <span class="drill-label">Practice:</span>
+      <a class="btn-link primary" href="zero_board_buster_trainer.html">Zero-Board Buster (Defense Felt)</a>
+      <a class="btn-link" href="defensive_signals_trainer.html">Defensive Signals Studio (20 Deals)</a>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section class="section-card accent-green">
+    <div class="sec-title">
+      <h2>5. Declarer Unblocking &amp; Trick-1 Planning</h2>
+      <span class="pill pill-green">Priority #5 &bull; Declarer Play</span>
+    </div>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th style="width:26%">Suit Combination</th>
+          <th style="width:24%">Costly Slip (0%)</th>
+          <th style="width:50%">Golden Unblocking Rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>3NT by South</strong><br>
+            Dummy: <span class="suit-d">♦</span>QT72 (entry: <span class="suit-s">♠</span>Q)<br>
+            Hand: <span class="suit-d">♦</span>AKJ
+          </td>
+          <td class="bad">Cashed <code>♦J</code>, <code>♦K</code>, then crossed to <code>♠Q</code> while still holding <strong><code>♦A</code></strong> &rarr; stranded <code>♦Q</code> in dummy (<code>3NT -1</code>, 0%).</td>
+          <td class="good"><strong>Play High Honours from the Short Hand FIRST!</strong> Cash <strong><code>♦J</code>, <code>♦K</code>, AND <code>♦A</code></strong> before crossing to dummy&rsquo;s <code>♠Q</code>. Then dummy&rsquo;s <code>♦Q</code> is an instant 9th/10th trick (<code>+400/+430</code>)!</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="drill-row no-print">
+      <span class="drill-label">Practice:</span>
+      <a class="btn-link primary" href="zero_board_buster_trainer.html">Zero-Board Buster (Card Play)</a>
+      <a class="btn-link" href="audrey_grant_planner.html">Audrey Grant Trick-1 Planner</a>
+      <a class="btn-link" href="declarer_play_trainer.html">Trick-1 Declarer Play Lab</a>
+    </div>
+  </section>
+
+  <div class="footer-bar">
+    <strong>Weekly Study Routine (15 mins/day):</strong> You do <strong>not</strong> need new conventions &mdash; your core SAYC card is already 55%+ capable. Rotate 10 deals/day between <strong>Zero-Board Buster</strong>, <strong>Weak-Spots Mastery</strong>, and <strong>Defensive Signals Studio</strong> until every deck reaches <code>2/2 Mastered</code>, and scan the green checklist above for 60 seconds before every tournament.
+  </div>
+</div>
+</body>
+</html>
