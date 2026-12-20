@@ -240,9 +240,9 @@
     </div>
     <div class="grp">
       <select class="sel" id="speedSel" title="Trick playback speed">
-        <option value="1800">Slow (1.8s / trick)</option>
-        <option value="1100" selected>Normal (1.1s / trick)</option>
-        <option value="650">Blitz (0.65s / trick)</option>
+        <option value="relaxed" selected>Relaxed (~5.5s / trick)</option>
+        <option value="club">Club Pace (~3.8s / trick)</option>
+        <option value="fast">StepBridge Fast (~2.5s / trick)</option>
         <option value="manual">Manual (Click Next Trick)</option>
       </select>
       <button class="btn warn" id="tipsBtn">Memory Technique</button>
@@ -294,6 +294,7 @@
 
       <div class="grp" id="playControls" style="margin-bottom:12px;">
         <button class="btn primary" id="startPlayBtn">Watch Tricks Play &rarr;</button>
+        <button class="btn warn" id="pausePlayBtn" style="display:none;">Pause</button>
         <button class="btn primary" id="stepTrickBtn" style="display:none;">Next Trick &rarr;</button>
         <button class="btn" id="newDealBtn">&#8635; Deal Fresh Hand</button>
       </div>
@@ -540,10 +541,20 @@ function renderInitialState() {
 
   document.getElementById("startPlayBtn").style.display = "inline-block";
   document.getElementById("startPlayBtn").disabled = false;
+  document.getElementById("pausePlayBtn").style.display = "none";
+  document.getElementById("pausePlayBtn").textContent = "Pause";
   document.getElementById("stepTrickBtn").style.display = "none";
   document.getElementById("quizArea").classList.remove("show");
   document.getElementById("feedbackBox").className = "feedback";
 }
+
+const SPEED_PRESETS = {
+  relaxed: { cardMs: 700, holdMs: 2700 },
+  club:    { cardMs: 500, holdMs: 1800 },
+  fast:    { cardMs: 350, holdMs: 1100 }
+};
+let isPaused = false;
+let playCursor = { tIdx: 0, cIdx: 0 };
 
 function showTrickAt(idx) {
   const tr = round.tricks[idx];
@@ -558,11 +569,42 @@ function showTrickAt(idx) {
   document.getElementById("feltSub").innerHTML = `Led: ${SUIT_SVGS[tr.ledSuit]} &bull; Won: ${tr.winner}`;
 }
 
+function advanceAutoPlayback() {
+  if (isPaused) return;
+  const preset = SPEED_PRESETS[document.getElementById("speedSel").value] || SPEED_PRESETS.relaxed;
+  const { tIdx, cIdx } = playCursor;
+  if (tIdx >= round.tricks.length) {
+    document.getElementById("pausePlayBtn").style.display = "none";
+    enterQuizPhase();
+    return;
+  }
+  const tr = round.tricks[tIdx];
+  if (cIdx === 0) clearFelt();
+  const x = tr.cards[cIdx];
+  if (x.seat === "N" || x.seat === "S") round.playedNS.add(x.card.code);
+  const vCls = x.showedOut ? "felt-sz void-flash" : "felt-sz";
+  document.getElementById("felt" + x.seat).innerHTML = cardElHTML(x.card, vCls);
+  renderNSFans();
+  document.getElementById("feltTitle").textContent = `Trick ${tr.num} / ${round.tricks.length}`;
+  document.getElementById("feltSub").innerHTML = cIdx < 3
+    ? `Led: ${SUIT_SVGS[tr.ledSuit]} &bull; Playing ${x.seat}&hellip;`
+    : `Led: ${SUIT_SVGS[tr.ledSuit]} &bull; Won: ${tr.winner}`;
+
+  if (cIdx < 3) {
+    playCursor.cIdx++;
+    playTimer = setTimeout(advanceAutoPlayback, preset.cardMs);
+  } else {
+    playCursor.tIdx++;
+    playCursor.cIdx = 0;
+    playTimer = setTimeout(advanceAutoPlayback, preset.holdMs);
+  }
+}
+
 function startPlayback() {
   document.getElementById("startPlayBtn").style.display = "none";
   const speed = document.getElementById("speedSel").value;
   document.getElementById("phaseHead").textContent = "Tricks Playing — Watch Carefully!";
-  document.getElementById("phaseText").innerHTML = `Track every ${fmtSuit(round.targetSuit)} card as it hits the green felt&hellip;`;
+  document.getElementById("phaseText").innerHTML = `Track every ${fmtSuit(round.targetSuit)} card as it lands clockwise on the green felt&hellip;`;
 
   if (speed === "manual") {
     round.shownIdx = 0;
@@ -573,18 +615,26 @@ function startPlayback() {
     return;
   }
 
-  const ms = parseInt(speed, 10);
-  let i = 0;
-  function tick() {
-    if (i < round.tricks.length) {
-      showTrickAt(i);
-      i++;
-      playTimer = setTimeout(tick, ms);
-    } else {
-      enterQuizPhase();
-    }
+  isPaused = false;
+  playCursor = { tIdx: 0, cIdx: 0 };
+  const pb = document.getElementById("pausePlayBtn");
+  pb.style.display = "inline-block";
+  pb.textContent = "Pause";
+  advanceAutoPlayback();
+}
+
+function togglePause() {
+  if (!round || round.answered) return;
+  const pb = document.getElementById("pausePlayBtn");
+  if (!isPaused) {
+    isPaused = true;
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    pb.textContent = "Resume →";
+  } else {
+    isPaused = false;
+    pb.textContent = "Pause";
+    advanceAutoPlayback();
   }
-  tick();
 }
 
 function stepManual() {
@@ -798,6 +848,7 @@ document.querySelectorAll("#modeGroup button").forEach(btn => {
   });
 });
 document.getElementById("startPlayBtn").addEventListener("click", startPlayback);
+document.getElementById("pausePlayBtn").addEventListener("click", togglePause);
 document.getElementById("stepTrickBtn").addEventListener("click", stepManual);
 document.getElementById("newDealBtn").addEventListener("click", generateRound);
 document.getElementById("tipsBtn").addEventListener("click", () => document.getElementById("tipsBox").classList.toggle("show"));
