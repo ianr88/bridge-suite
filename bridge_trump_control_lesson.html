@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trick-1 Suit Plan &amp; Trump Control — Pull Every Last Trump (SAYC Lesson + Quiz)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0; padding: 0; line-height: 1.5;
+    max-width: 100%; overflow-x: hidden;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 18px 20px 44px; }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* Canonical 4-colour suits */
+  .suit-icon { width: 0.94em; height: 1.02em; vertical-align: -0.13em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, strong { color: #ffffff; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #161b22; border: 1px solid #30363d; border-radius: 4px;
+    padding: 1px 5px; font-size: 0.88em; color: #e2e8f0;
+  }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 12px; margin-bottom: 18px;
+  }
+  header h1 { margin: 0; font-size: 1.44rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sub { color: #9ca3af; font-size: 0.86rem; margin-top: 3px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  a.btn-link, button.btn {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.12s;
+  }
+  a.btn-link:hover, button.btn:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  a.btn-link.primary { background: #14532d; border-color: #22c55e; color: #86efac; }
+  a.btn-link.primary:hover { background: #166534; color: #ffffff; }
+
+  /* Golden Rule Banner */
+  .golden-banner {
+    background: #071912; border: 1.5px solid #22c55e; border-left: 5px solid #4ade80;
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; page-break-inside: avoid;
+  }
+  .golden-banner h2 { margin: 0 0 8px 0; font-size: 1.04rem; color: #86efac; }
+  .golden-banner p { margin: 0 0 8px 0; font-size: 0.93rem; color: #dcfce7; }
+  .clue-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
+  }
+  @media (max-width: 720px) { .clue-grid { grid-template-columns: 1fr; } }
+  .clue-pill {
+    background: #0b2419; border: 1px solid #22c55e; border-radius: 8px;
+    padding: 9px 11px; font-size: 0.86rem; color: #dcfce7;
+  }
+  .clue-pill strong { color: #86efac; display: block; margin-bottom: 2px; font-size: 0.88rem; }
+
+  .card-sec {
+    background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 16px; page-break-inside: avoid;
+  }
+  .card-sec.accent-blue  { border-top: 4px solid #60a5fa; }
+  .card-sec.accent-amber { border-top: 4px solid #f59e0b; }
+  .card-sec.accent-green { border-top: 4px solid #4ade80; }
+  .card-sec.accent-purple { border-top: 4px solid #c084fc; }
+  .card-sec h2 { margin: 0 0 10px 0; font-size: 1.12rem; border-bottom: 1px solid #1f2937; padding-bottom: 7px; }
+
+  /* 4-Hand Diagram (Skill Rule: N Top, S Bottom, E Left, W Right) */
+  .deal-grid {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; align-items: center;
+    margin: 12px 0 14px;
+  }
+  @media (max-width: 680px) { .deal-grid { grid-template-columns: 1fr; } }
+  .hand-box {
+    background: #080b10; border: 1.5px solid #2d333b; border-radius: 8px; padding: 9px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;
+  }
+  .hand-box.north { border-color: #22c55e; grid-column: 2; }
+  .hand-box.south { border-color: #3b82f6; grid-column: 2; background: #0b1220; }
+  .hand-box.east  { grid-column: 1; grid-row: 2; }
+  .hand-box.west  { grid-column: 3; grid-row: 2; }
+  .deal-center {
+    grid-column: 2; grid-row: 2; text-align: center; background: #111827;
+    border: 1px solid #374151; border-radius: 8px; padding: 10px; font-size: 0.83rem; color: #d1d5db;
+  }
+  @media (max-width: 680px) {
+    .hand-box.north, .hand-box.south, .hand-box.east, .hand-box.west, .deal-center { grid-column: 1; grid-row: auto; }
+  }
+  .hb-head {
+    font-family: inherit; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+    color: #9ca3af; border-bottom: 1px solid #1f2937; padding-bottom: 4px; margin-bottom: 5px;
+    display: flex; justify-content: space-between;
+  }
+  .hand-box.north .hb-head { color: #86efac; }
+  .hand-box.south .hb-head { color: #93c5fd; }
+
+  /* Comparison columns */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  @media (max-width: 680px) { .compare-grid { grid-template-columns: 1fr; } }
+  .comp-box { border-radius: 8px; padding: 12px 14px; font-size: 0.88rem; }
+  .comp-box.bad  { background: #1f0a0d; border: 1.5px solid #ef4444; color: #fecaca; }
+  .comp-box.good { background: #071d12; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .comp-box h3 { margin: 0 0 6px 0; font-size: 0.96rem; }
+  .comp-box ol { margin: 6px 0 0 0; padding-left: 18px; }
+  .comp-box li { margin-bottom: 4px; }
+
+  .countdown-strip {
+    margin-top: 12px; background: #111827; border: 1px solid #374151; border-left: 4px solid #60a5fa;
+    border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; color: #e2e8f0;
+  }
+
+  /* 5-Second Trick-1 Filter Table */
+  table.exc { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin-top: 8px; }
+  table.exc th, table.exc td { border: 1px solid #262c36; padding: 9px 10px; text-align: left; vertical-align: top; }
+  table.exc th { background: #161b22; color: #9ca3af; font-size: 0.76rem; text-transform: uppercase; }
+  tr.default-row td { background: #071d12; color: #dcfce7; }
+  a.inline-link { color: #93c5fd; font-weight: 700; text-decoration: underline; }
+  a.inline-link:hover { color: #ffffff; }
+
+  /* Interactive Quiz */
+  .quiz-item {
+    background: #080b10; border: 1px solid #262c36; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .quiz-q { font-weight: 700; color: #ffffff; margin-bottom: 8px; font-size: 0.92rem; }
+  .quiz-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 12px; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  }
+  .q-btn:hover:not(:disabled) { border-color: #60a5fa; background: #1f2937; }
+  .q-btn.ok  { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .q-btn.err { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .q-fb { margin-top: 8px; font-size: 0.85rem; padding: 7px 10px; border-radius: 6px; display: none; }
+  .q-fb.show { display: block; }
+  .q-fb.ok  { background: #072414; border: 1px solid #22c55e; color: #dcfce7; }
+  .q-fb.err { background: #2a0e12; border: 1px solid #ef4444; color: #fee2e2; }
+
+  @media print {
+    html, body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    h1, h2, h3, strong { color: #111827 !important; }
+    .sub { color: #374151 !important; }
+    code { background: #f3f4f6 !important; border-color: #cbd5e1 !important; color: #111827 !important; }
+    svg path[fill="#000000"] { fill: #000000 !important; }
+    svg path[fill="#dc2626"] { fill: #dc2626 !important; }
+    svg path[fill="#0b28e2"] { fill: #0b28e2 !important; }
+    svg path[fill="#16a34a"] { fill: #16a34a !important; }
+    .suit-s { color: #000000 !important; } .suit-h { color: #dc2626 !important; }
+    .suit-d { color: #0b28e2 !important; } .suit-c { color: #16a34a !important; }
+    .golden-banner, .clue-pill, .card-sec, .hand-box, .deal-center, .countdown-strip, .quiz-item {
+      background: #ffffff !important; border-color: #9ca3af !important; color: #111827 !important;
+    }
+    .golden-banner h2, .golden-banner p, .clue-pill strong { color: #111827 !important; }
+    .comp-box.bad  { background: #fef2f2 !important; color: #7f1d1d !important; }
+    .comp-box.good { background: #f0fdf4 !important; color: #14532d !important; }
+    table.exc th { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
+    table.exc td { color: #111827 !important; border-color: #9ca3af !important; }
+    tr.default-row td { background: #f0fdf4 !important; color: #14532d !important; }
+    a.inline-link { color: #1d4ed8 !important; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>
+        <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+        Trick-1 Suit Plan &amp; Trump Control
+      </h1>
+      <div class="sub">Pull Every Last Trump to Zero &amp; The 5-Second Trick-1 Filter &bull; SAYC Lesson + Quiz</div>
+    </div>
+    <div class="top-actions no-print">
+      <a class="btn-link primary" href="trump_control_practice_studio.html">Practice 6 Live Hands &rarr;</a>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <a class="btn-link" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <!-- GOLDEN BANNER: 3 INSTANT TRICK-1 CLUES -->
+  <div class="golden-banner">
+    <h2>The 3 Instant Trick-1 Clues That Scream &ldquo;Trump-Control Hand!&rdquo;</h2>
+    <p>When Dummy hits the table and you spot these three signals, <strong>do NOT delay trumps</strong> &mdash; ruff cleanly, knock out their master trump, and <strong>count enemy trumps all the way down to ZERO</strong> before touching slow side suits!</p>
+    <div class="clue-grid">
+      <div class="clue-pill">
+        <strong>1. Void in Their Lead + Weak Dummy</strong>
+        No fast side winners in Dummy to dump losers on, and opponents will keep pounding their suit to shorten your trumps.
+      </div>
+      <div class="clue-pill">
+        <strong>2. Long Trump Suit Missing 1 Master</strong>
+        You hold 9+ trumps missing just the <span class="suit-s"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>K</span> (or <span class="suit-s">A</span>) &mdash; force it out and finish pulling their last low trump.
+      </div>
+      <div class="clue-pill">
+        <strong>3. Slow / Fragile Side Winners (<span class="suit-d"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>Q</span>)</strong>
+        You must knock out enemy Aces/Kings to set up your <span class="suit-d">Q</span> or <span class="suit-c">J</span> &mdash; leaving even <strong>one</strong> stray trump out invites a devastating ruff!
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: FULL 4-HAND CASE STUDY -->
+  <section class="card-sec accent-blue">
+    <h2>1. Full 4-Hand Case Study: 4<span class="suit-s"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></span>X by South</h2>
+    <p style="margin:0 0 8px 0;font-size:0.9rem;color:#cbd5e1;">
+      <strong>Contract:</strong> <code>4♠X</code> by South (competitive sacrifice / doubled game) &bull;
+      <strong>Opening Lead:</strong> West leads <strong><span class="suit-h"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>A</span></strong>.
+      Every single overtrick or undertrick doubled is worth <strong>200&ndash;300 points</strong>!
+    </p>
+
+    <div class="deal-grid">
+      <div class="hand-box north">
+        <div class="hb-head"><span>North (Dummy)</span><span>3 HCP &bull; 3-5-3-2</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <span class="suit-s">T 3 2</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <span class="suit-h">J 8 6 4 3</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <span class="suit-d">Q 4 3</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> <span class="suit-c">T 3</span></div>
+      </div>
+
+      <div class="hand-box east">
+        <div class="hb-head"><span>East</span><span>9 HCP &bull; 3-3-2-5</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <span class="suit-s">K 7 4</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <span class="suit-h">T 9 7</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <span class="suit-d">A 6</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> <span class="suit-c">Q 8 7 5 4</span></div>
+      </div>
+
+      <div class="deal-center">
+        <strong>Contract: 4<span class="suit-s"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg></span>X by South</strong><br>
+        Lead: <strong><span class="suit-h"><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>A</span></strong> (West)<br><br>
+        <span style="color:#fcd34d;">Your Trumps: 9 &rarr; <strong>4 Enemy Trumps</strong><br>Count: <strong>4 &rarr; 2 &rarr; 1 &rarr; 0!</strong></span>
+      </div>
+
+      <div class="hand-box west">
+        <div class="hb-head"><span>West</span><span>15 HCP &bull; 1-5-5-2</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <span class="suit-s">5</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <span class="suit-h">A K Q 5 2</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <span class="suit-d">K 9 7 5 2</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> <span class="suit-c">K 6</span></div>
+      </div>
+
+      <div class="hand-box south">
+        <div class="hb-head"><span>South (Declarer &mdash; You)</span><span>13 HCP &bull; 6-0-3-4</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg> <span class="suit-s">A Q J 9 8 6</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg> <span class="suit-h">&mdash;</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg> <span class="suit-d">J T 8</span></div>
+        <div><svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg> <span class="suit-c">A J 9 2</span></div>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="comp-box bad">
+        <h3>Mistake: Leave <span class="suit-s">♠</span>7 Out or Refuse to Ruff</h3>
+        <ol>
+          <li>Refusing to ruff <span class="suit-h">♥</span>A (pitching a minor) hands West tempo to keep attacking hearts and shorten you anyway.</li>
+          <li>Even worse: stopping after two rounds of trumps and touching diamonds while East&rsquo;s <strong><span class="suit-s">♠</span>7</strong> is still alive!</li>
+          <li>East holds doubleton <strong><span class="suit-d">♦</span>A6</strong> &mdash; after <span class="suit-d">♦</span>A and <span class="suit-d">♦</span>K clear, East simply <strong>ruffs your established <span class="suit-d">♦</span>Q with <span class="suit-s">♠</span>7</strong>!</li>
+          <li>Result: You collapse to just <strong>6&ndash;7 tricks</strong> &mdash; a brutal doubled penalty!</li>
+        </ol>
+      </div>
+      <div class="comp-box good">
+        <h3>Winning Line: Pull Every Last Trump (4 &rarr; 2 &rarr; 1 &rarr; 0)!</h3>
+        <ol>
+          <li><strong>T1:</strong> Ruff <span class="suit-h">♥</span>A immediately with <strong><span class="suit-s">♠</span>6</strong>.</li>
+          <li><strong>T2:</strong> Cash <strong><span class="suit-s">♠</span>A</strong> (West <span class="suit-s">♠</span>5, East <span class="suit-s">♠</span>4) &rarr; enemy trumps drop <strong>4 &rarr; 2</strong>!</li>
+          <li><strong>T3:</strong> Lead <strong><span class="suit-s">♠</span>Q</strong> forcing out East&rsquo;s <strong><span class="suit-s">♠</span>K</strong> &rarr; enemy trumps drop <strong>2 &rarr; 1</strong> (East still holds <span class="suit-s">♠</span>7!).</li>
+          <li><strong>T4&ndash;T5:</strong> Defense cashes a side trick (e.g., <span class="suit-d">♦</span>K / <span class="suit-c">♣</span>K) and forces with <strong><span class="suit-h">♥</span>K</strong> &rarr; ruff cleanly with <strong><span class="suit-s">♠</span>8</strong>!</li>
+          <li><strong>T6:</strong> Cash <strong><span class="suit-s">♠</span>J</strong> right now, pulling East&rsquo;s last <strong><span class="suit-s">♠</span>7</strong> &rarr; <strong>4 &rarr; 2 &rarr; 1 &rarr; 0!</strong></li>
+          <li><strong>T7+:</strong> Zero enemy trumps left! Cash <strong><span class="suit-c">♣</span>A</strong> (setting up <span class="suit-c">♣</span>J) and establish <strong><span class="suit-d">♦</span>Q</strong> safely for <strong>8&ndash;9 tricks</strong>!</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="countdown-strip">
+      <strong>The Trump-Count Habit:</strong> At Trick 1, say out loud in your head: <em>&ldquo;We have 9 spades, so they have <strong>4</strong>.&rdquo;</em> Then tick down every round: <strong>4 &rarr; 2 &rarr; 1 &rarr; 0</strong>. <strong>Never</strong> touch a slow side suit like <span class="suit-d">♦</span>Q43 opposite <span class="suit-d">♦</span>JT8 while your counter still says <strong>1</strong>!
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE 5-SECOND TRICK-1 SUIT FILTER -->
+  <section class="card-sec accent-amber">
+    <h2>2. The 5-Second Trick-1 Suit Filter (Use on EVERY Suit Hand!)</h2>
+    <p style="margin:0 0 8px 0;font-size:0.89rem;color:#cbd5e1;">Before playing a single card from Dummy at Trick 1, run these <strong>3 questions in exact order</strong>:</p>
+    <table class="exc">
+      <thead>
+        <tr>
+          <th style="width:24%">Step &amp; Question</th>
+          <th style="width:41%">What You See on the Table</th>
+          <th style="width:35%">Your Exact Trick-1 Plan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Urgent Discards?</strong></td>
+          <td>Dummy has instant winners (<code>♦AK</code>) ready to dump your wide-open losers (<code>♥843</code>) <em>before</em> drawing trumps gives opponents the lead.</td>
+          <td><strong>Cash Winners FIRST!</strong><br>Dump fast losers immediately, then draw trumps. (<a class="inline-link" href="bridge_delaying_trumps_lesson.html">See Delaying Trumps Lesson &rarr;</a>)</td>
+        </tr>
+        <tr>
+          <td><strong>2. Short-Hand Ruffs?</strong></td>
+          <td>Dummy (the shorter trump hand) has a void or singleton in a side suit where you hold small losers (e.g., <code>♣862</code> opposite <code>♣4</code>).</td>
+          <td><strong>Ruff in Dummy FIRST!</strong><br>Use Dummy&rsquo;s trumps for extra tricks before drawing trumps wipes them out.</td>
+        </tr>
+        <tr class="default-row">
+          <td><strong>3. Neither? (Default ~75%)</strong></td>
+          <td>No urgent discards and no short-hand ruffs &mdash; especially when you have a void in their lead, weak Dummy, or slow side winners (<span class="suit-d">♦</span>Q).</td>
+          <td><strong>TRUMPS FIRST!</strong><br>Count enemy trumps (<strong><code>13 &minus; yours</code></strong>) all the way down to <strong>ZERO</strong> before touching slow side suits!</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 3: 4-QUESTION INTERACTIVE SELF-CHECK QUIZ -->
+  <section class="card-sec accent-purple no-print">
+    <h2>3. Interactive Self-Check Quiz (Spot the Plan &amp; Count to Zero)</h2>
+
+    <div class="quiz-item" data-ans="trumps">
+      <div class="quiz-q">Q1. Contract: 4<span class="suit-s">♠</span>X by South. Dummy: <span class="suit-s">♠</span>T32 <span class="suit-h">♥</span>J8643 <span class="suit-d">♦</span>Q43 <span class="suit-c">♣</span>T3. You: <span class="suit-s">♠</span>AQJ986 <span class="suit-h">♥</span>&mdash; <span class="suit-d">♦</span>JT8 <span class="suit-c">♣</span>AJ92. West leads <span class="suit-h">♥</span>A. What does your 5-Second Filter say?</div>
+      <div class="quiz-btns">
+        <button class="q-btn" data-val="discards">Urgent Discards &mdash; Pitch <span class="suit-d">♦</span>8 on <span class="suit-h">♥</span>A</button>
+        <button class="q-btn" data-val="ruffs">Short-Hand Ruffs &mdash; Set up ruffs in Dummy</button>
+        <button class="q-btn" data-val="trumps">TRUMPS FIRST &mdash; Ruff <span class="suit-h">♥</span>A &amp; pull all 4 enemy trumps!</button>
+      </div>
+      <div class="q-fb"></div>
+    </div>
+
+    <div class="quiz-item" data-ans="discards">
+      <div class="quiz-q">Q2. Contract: 4<span class="suit-s">♠</span> by South. Dummy: <span class="suit-s">♠</span>QJ97 <span class="suit-h">♥</span>52 <span class="suit-d">♦</span>AKQ43 <span class="suit-c">♣</span>65. You: <span class="suit-s">♠</span>A864 <span class="suit-h">♥</span>843 <span class="suit-d">♦</span>2 <span class="suit-c">♣</span>AKJT8. West leads <span class="suit-d">♦</span>8 (won by Dummy&rsquo;s <span class="suit-d">♦</span>Q). Trick 2?</div>
+      <div class="quiz-btns">
+        <button class="q-btn" data-val="trumps">TRUMPS FIRST &mdash; Lead <span class="suit-s">♠</span>Q immediately</button>
+        <button class="q-btn" data-val="discards">Urgent Discards &mdash; Cash <span class="suit-d">♦</span>A &amp; <span class="suit-d">♦</span>K to pitch <span class="suit-h">♥</span>8, <span class="suit-h">♥</span>4 FIRST!</button>
+        <button class="q-btn" data-val="ruffs">Short-Hand Ruffs &mdash; Lead a club to ruff in Dummy</button>
+      </div>
+      <div class="q-fb"></div>
+    </div>
+
+    <div class="quiz-item" data-ans="ruffs">
+      <div class="quiz-q">Q3. Contract: 4<span class="suit-h">♥</span> by South. Dummy: <span class="suit-s">♠</span>K74 <span class="suit-h">♥</span>Q85 <span class="suit-d">♦</span>QJ742 <span class="suit-c">♣</span>4. You: <span class="suit-s">♠</span>AQ2 <span class="suit-h">♥</span>AKJ94 <span class="suit-d">♦</span>A3 <span class="suit-c">♣</span>862. West leads <span class="suit-s">♠</span>J (won in Hand). Trick 2?</div>
+      <div class="quiz-btns">
+        <button class="q-btn" data-val="trumps">TRUMPS FIRST &mdash; Pull 3 rounds (<span class="suit-h">♥</span>A, <span class="suit-h">♥</span>K, <span class="suit-h">♥</span>Q) now</button>
+        <button class="q-btn" data-val="ruffs">Short-Hand Ruffs &mdash; Play clubs to ruff two <span class="suit-c">♣</span> losers in Dummy FIRST!</button>
+        <button class="q-btn" data-val="discards">Urgent Discards &mdash; Cash <span class="suit-s">♠</span>K to pitch a diamond</button>
+      </div>
+      <div class="q-fb"></div>
+    </div>
+
+    <div class="quiz-item" data-ans="pullzero">
+      <div class="quiz-q">Q4. Back in our 4<span class="suit-s">♠</span>X case study: you started with 9 spades (4 out). T1 you ruffed <span class="suit-h">♥</span>A (<span class="suit-s">♠</span>6). T2 <span class="suit-s">♠</span>A caught West&rsquo;s <span class="suit-s">♠</span>5 &amp; East&rsquo;s <span class="suit-s">♠</span>4 (4&rarr;2). T3 <span class="suit-s">♠</span>Q forced East&rsquo;s <span class="suit-s">♠</span>K (2&rarr;1). T5 you ruffed <span class="suit-h">♥</span>K with <span class="suit-s">♠</span>8. You hold <span class="suit-s">♠</span>J9 <span class="suit-d">♦</span>JT8 <span class="suit-c">♣</span>AJ9 opposite Dummy <span class="suit-s">♠</span>T <span class="suit-d">♦</span>Q43 <span class="suit-c">♣</span>T3. What is your exact play at Trick 6?</div>
+      <div class="quiz-btns">
+        <button class="q-btn" data-val="diamonds">Lead <span class="suit-d">♦</span>J right now to start establishing Dummy&rsquo;s <span class="suit-d">♦</span>Q</button>
+        <button class="q-btn" data-val="pullzero">Cash <span class="suit-s">♠</span>J FIRST to pull East&rsquo;s last <span class="suit-s">♠</span>7 (1 &rarr; 0) before touching diamonds!</button>
+        <button class="q-btn" data-val="clubs">Lead <span class="suit-c">♣</span>2 toward Dummy&rsquo;s <span class="suit-c">♣</span>T</button>
+      </div>
+      <div class="q-fb"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const EXPLAINS = [
+  "Spot On! All 3 Trump-Control clues are flashing: void in their ♥ lead + weak Dummy (no urgent discards, no short-hand ruffs), long trumps missing ♠K, and a fragile ♦Q to protect. Ruff ♥A at T1 and draw all 4 enemy trumps down to zero!",
+  "Spot On! Step 1 of the Filter triggers: Urgent Discards! Missing ♠K means drawing trumps hands opponents the lead while your ♥843 are wide open. Cash ♦A and ♦K right now to dump ♥8 and ♥4 BEFORE touching trumps!",
+  "Spot On! Step 2 of the Filter triggers: Short-Hand Ruffs! Dummy has a singleton ♣4 opposite your ♣862. If you draw 3 rounds of hearts first, Dummy has zero trumps left to ruff your club losers!",
+  "Spot On! Count enemy trumps all the way to ZERO (4 → 2 → 1 → 0)! East still holds ♠7 and only a doubleton ♦A6 — if you touch diamonds now, East will ruff your ♦Q with ♠7! Pull ♠J at T6 first, THEN cash ♣A and establish ♦Q safely!"
+];
+
+document.querySelectorAll(".quiz-item").forEach((item, idx) => {
+  const ans = item.dataset.ans;
+  const fb = item.querySelector(".q-fb");
+  item.querySelectorAll(".q-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ok = btn.dataset.val === ans;
+      item.querySelectorAll(".q-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.val === ans) b.classList.add("ok");
+        else if (b === btn && !ok) b.classList.add("err");
+      });
+      fb.className = `q-fb show ${ok ? "ok" : "err"}`;
+      fb.textContent = (ok ? "✓ " : "✗ ") + EXPLAINS[idx];
+    });
+  });
+});
+</script>
+</body>
+</html>

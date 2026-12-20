@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13-Trick Trump-Control &amp; Trick-1 Plan Studio (6 Hands · 4-Colour SAYC)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 14px 18px 42px; }
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* Canonical 4-colour suits */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stat-pill {
+    border: 1px solid #374151; border-radius: 999px; padding: 4px 11px; background: #161b22; font-weight: 700; font-size: 0.82rem; color: #f3f4f6;
+  }
+  .stat-pill.ok { background: #072414; border-color: #22c55e; color: #86efac; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+
+  .filter-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 7px 12px; border: 1px solid #1e3a8a; border-left: 4px solid #38bdf8;
+    border-radius: 8px; background: #071324; margin-bottom: 10px; font-size: 0.8rem; color: #dbeafe;
+  }
+  .filter-strip strong { color: #7dd3fc; }
+
+  .deal-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 9px 11px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+    margin-bottom: 10px;
+  }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  button.btn.active, button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.solved { border-color: #22c55e; color: #86efac; }
+  button.btn.solved.active { background: #15803d; color: #ffffff; border-color: #4ade80; }
+  button.btn.warn { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+  button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; padding: 5px 9px; border: 1px solid #374151; border-radius: 6px; background: #161b22; color: #f3f4f6;
+  }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117;
+    margin-bottom: 12px;
+  }
+  .ctrl-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .lesson-banner {
+    background: #0c192e; border: 1.5px solid #3b82f6; border-left: 5px solid #60a5fa;
+    border-radius: 9px; padding: 10px 14px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .lesson-banner .lb-title { font-weight: 800; font-size: 1rem; color: #ffffff; }
+  .lesson-banner .lb-sub { font-size: 0.85rem; color: #bfdbfe; margin-top: 2px; }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #374151; background: #161b22; color: #d1d5db; text-transform: uppercase;
+  }
+  .badge-decl { background: #072414; border-color: #22c55e; color: #86efac; }
+  .badge-trap { background: #3b1d08; border-color: #f97316; color: #fed7aa; }
+  .badge-goal { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+
+  .coach-alert {
+    display: none; margin-bottom: 12px; padding: 11px 14px; border-radius: 8px;
+    background: #3b1d08; border: 1.5px solid #f59e0b; color: #fef3c7; font-size: 0.88rem;
+  }
+  .coach-alert.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .coach-alert strong { color: #fde68a; }
+
+  .mem-card {
+    display: none; margin-bottom: 12px; padding: 13px 15px; border-radius: 10px;
+    background: #131229; border: 2px solid #818cf8; color: #e0e7ff; font-size: 0.9rem;
+  }
+  .mem-card.show { display: block; }
+  .mem-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .mem-head strong { color: #c7d2fe; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mem-q { font-size: 1rem; font-weight: 800; color: #ffffff; margin-bottom: 10px; }
+  .mem-choices { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .mem-num-btn {
+    min-width: 46px; padding: 8px 12px; font-size: 0.96rem; font-weight: 800;
+    border-radius: 7px; border: 1.5px solid #4f46e5; background: #1e1b4b; color: #ffffff; cursor: pointer;
+  }
+  .mem-num-btn:hover:not(:disabled) { background: #312e81; border-color: #a5b4fc; }
+  .mem-num-btn.ans-ok  { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .mem-num-btn.ans-err { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .mem-card-btn {
+    cursor: pointer; border: 2px solid #cbd5e1; border-radius: 7px; background: #ffffff;
+    width: 48px; height: 68px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; transition: transform 0.1s;
+  }
+  .mem-card-btn:hover:not(:disabled) { transform: translateY(-4px); border-color: #60a5fa; }
+  .mem-card-btn.ans-ok  { border: 3px solid #22c55e; background: #dcfce7; }
+  .mem-card-btn.ans-err { border: 3px solid #ef4444; background: #fee2e2; }
+  .mem-card-btn.suit-s { color: #000000; } .mem-card-btn.suit-h { color: #dc2626; }
+  .mem-card-btn.suit-d { color: #0b28e2; } .mem-card-btn.suit-c { color: #16a34a; }
+  .mem-card-btn.suit-s svg path { fill: #000000 !important; }
+  .mem-card-btn.suit-h svg path { fill: #dc2626 !important; }
+  .mem-card-btn.suit-d svg path { fill: #0b28e2 !important; }
+  .mem-card-btn.suit-c svg path { fill: #16a34a !important; }
+  .mem-fb { margin-top: 8px; padding: 8px 10px; border-radius: 7px; font-size: 0.87rem; display: none; }
+  .mem-fb.show { display: block; }
+  .mem-fb.ok  { background: #072414; border: 1px solid #22c55e; color: #dcfce7; }
+  .mem-fb.err { background: #2a0e12; border: 1px solid #ef4444; color: #fee2e2; }
+
+  .result-banner {
+    display: none; margin-bottom: 12px; padding: 14px 16px; border-radius: 10px; font-size: 0.91rem;
+  }
+  .result-banner.show { display: block; }
+  .result-banner.win  { background: #072414; border: 2px solid #22c55e; color: #dcfce7; }
+  .result-banner.lose { background: #2a0e12; border: 2px solid #ef4444; color: #fee2e2; }
+  .result-banner h3 { margin: 0 0 6px 0; font-size: 1.08rem; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .bridge-table {
+    display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 10px; align-items: center;
+  }
+  .span-3 { grid-column: 1 / -1; }
+  @media (max-width: 820px) { .bridge-table { grid-template-columns: 1fr; } }
+
+  .seat-panel {
+    background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px; padding: 9px 11px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .seat-panel.active-turn {
+    border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.35); background: #14120a;
+  }
+  .seat-panel.south-seat { border-color: #3b82f6; background: #0b1220; }
+  .seat-panel.south-seat.active-turn { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.45); }
+  .seat-panel.dummy-seat { border-color: #22c55e; background: #071912; }
+  .seat-panel.dummy-seat.active-turn { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,0.45); }
+
+  .seat-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; border-bottom: 1px solid #262c36; padding-bottom: 5px; margin-bottom: 7px;
+  }
+  .turn-tag {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+    background: #f59e0b; color: #000000;
+  }
+
+  .felt-arena {
+    background: radial-gradient(circle at center, #0f5132 0%, #062818 100%);
+    border: 2px solid #166534; border-radius: 14px; padding: 12px 14px; min-height: 250px;
+    display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px; align-items: center; justify-items: center;
+    box-shadow: inset 0 0 28px rgba(0,0,0,0.6);
+  }
+  .felt-n { grid-row: 1; grid-column: 2; }
+  .felt-w { grid-row: 2; grid-column: 1; }
+  .felt-center {
+    grid-row: 2; grid-column: 2; text-align: center;
+    background: rgba(0,0,0,0.42); border: 1px solid rgba(167,243,208,0.3);
+    border-radius: 8px; padding: 6px 10px; min-width: 112px;
+  }
+  .felt-e { grid-row: 2; grid-column: 3; }
+  .felt-s { grid-row: 3; grid-column: 2; }
+  .felt-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 68px; justify-content: center; }
+  .felt-lbl { font-size: 0.66rem; font-weight: 800; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .felt-empty {
+    width: 46px; height: 64px; border-radius: 6px; border: 1.5px dashed rgba(167,243,208,0.3);
+    display: flex; align-items: center; justify-content: center; color: rgba(167,243,208,0.45); font-size: 0.85rem; font-weight: 800;
+  }
+  .felt-empty.waiting { border-color: #fbbf24; color: #fde68a; }
+  .score-line { font-size: 0.86rem; font-weight: 900; color: #ffffff; }
+  .score-sub  { font-size: 0.72rem; color: #a7f3d0; font-weight: 700; margin-top: 2px; }
+
+  .card-fan { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 4px 0; }
+  .card-fan.compact { gap: 3px; }
+  .fan-card {
+    position: relative; flex: 0 0 auto; width: 52px; height: 74px; border-radius: 7px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; color: #111827;
+    box-shadow: -2px 2px 6px rgba(0,0,0,0.65);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+  .fan-card.suit-gap { margin-left: 8px; }
+  .card-fan.compact .fan-card { width: 42px; height: 60px; padding: 2px 3px; border-radius: 6px; }
+  .card-fan.compact .fan-card.suit-gap { margin-left: 4px; }
+  .fan-card.felt-sz { width: 48px; height: 68px; }
+
+  .fan-card .fc-top { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; }
+  .fan-card .fc-rank { font-size: 0.96rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .card-fan.compact .fan-card .fc-rank { font-size: 0.8rem; }
+  .fan-card .fc-top .suit-icon { width: 11px; height: 12px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 20px; height: 22px; opacity: 0.94; }
+  .card-fan.compact .fan-card .fc-bot .suit-icon { width: 15px; height: 16px; }
+
+  .fan-card.suit-s { color: #000000; }
+  .fan-card.suit-h { color: #dc2626; }
+  .fan-card.suit-d { color: #0b28e2; }
+  .fan-card.suit-c { color: #16a34a; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+
+  .fan-card.playable { cursor: pointer; border-color: #60a5fa; }
+  .fan-card.playable:hover {
+    transform: translateY(-9px); box-shadow: 0 8px 18px rgba(59,130,246,0.65); border-color: #2563eb; z-index: 10;
+  }
+  .fan-card.dimmed { opacity: 0.28; cursor: not-allowed; filter: grayscale(30%); }
+  .fan-card.trick-win { border: 2.5px solid #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.75); }
+
+  .card-backs { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; padding: 6px 2px; }
+  .card-back {
+    width: 24px; height: 36px; border-radius: 4px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #172554 100%);
+    border: 1px solid #60a5fa;
+  }
+
+  .bottom-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 780px) { .bottom-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    background: #0d1117; border: 1px solid #2d333b; border-radius: 9px; padding: 11px 13px; font-size: 0.84rem; color: #d1d5db;
+  }
+  .info-card h4 { margin: 0 0 6px 0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: #93c5fd; }
+  .trick-history {
+    max-height: 150px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem;
+  }
+  .th-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid #1f2937; }
+  .hint-panel { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #1c1917; border: 1px solid #f59e0b; color: #fde68a; font-size: 0.83rem; }
+  .hint-panel.show { display: block; }
+
+  @media (max-width: 540px) {
+    body { padding: 10px 8px 36px; }
+    .fan-card { width: 42px; height: 62px; }
+    .fan-card.suit-gap { margin-left: 3px; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      13-Trick Trump-Control &amp; Trick-1 Plan Studio
+    </h1>
+    <div class="top-bar">
+      <span class="stat-pill ok" id="solvedPill">0 / 6 Solved</span>
+      <a class="hub-back" href="bridge_trump_control_lesson.html">Trump Control Lesson</a>
+      <a class="hub-back" href="card_play_simulator_v2.html">Vol. 2</a>
+      <a class="hub-back" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <div class="filter-strip">
+    <div><strong>5-Second Trick-1 Suit Filter:</strong> (1) Urgent fast discards to dump losers BEFORE touching trumps? (2) Otherwise, ruff enemy leads &amp; pull ALL enemy trumps to <strong>ZERO</strong> before playing side winners!</div>
+  </div>
+
+  <div class="deal-strip" id="dealSelector"></div>
+
+  <div class="controls-bar">
+    <div class="ctrl-group">
+      <button class="btn warn" id="undoBtn" disabled>&larr; Undo Trick</button>
+      <button class="btn" id="restartBtn">&#8635; Replay Deal</button>
+      <button class="btn" id="planBtn">Show Winning Plan</button>
+    </div>
+    <div class="ctrl-group">
+      <label class="toggle"><input type="checkbox" id="memCheckToggle" checked> Mid-Hand Memory Check</label>
+      <label class="toggle"><input type="checkbox" id="coachToggle" checked> Live Coach</label>
+      <label class="toggle"><input type="checkbox" id="peekToggle"> Peek All 4 Hands</label>
+    </div>
+  </div>
+
+  <div class="lesson-banner" id="lessonBanner"></div>
+
+  <div class="coach-alert" id="coachAlert">
+    <div id="coachAlertText"></div>
+    <button class="btn warn" id="coachUndoBtn">Undo Trick &amp; Fix</button>
+  </div>
+
+  <div class="mem-card" id="memCheckCard"></div>
+
+  <div class="result-banner" id="resultBanner"></div>
+
+  <div class="bridge-table">
+    <div class="seat-panel span-3" id="panelN">
+      <div class="seat-head"><span id="labelN">North</span><span id="metaN"></span></div>
+      <div id="cardsN"></div>
+    </div>
+
+    <div class="seat-panel" id="panelW">
+      <div class="seat-head"><span id="labelW">West</span><span id="metaW"></span></div>
+      <div id="cardsW"></div>
+    </div>
+
+    <div class="felt-arena">
+      <div class="felt-slot felt-n"><span class="felt-lbl">North</span><div id="feltN"></div></div>
+      <div class="felt-slot felt-w"><span class="felt-lbl">West</span><div id="feltW"></div></div>
+      <div class="felt-center">
+        <div class="score-line" id="feltScore">NS 0 &ndash; 0 EW</div>
+        <div class="score-sub" id="feltTrickNum">Trick 1 / 13</div>
+        <div class="score-sub" id="feltContract"></div>
+      </div>
+      <div class="felt-slot felt-e"><span class="felt-lbl">East</span><div id="feltE"></div></div>
+      <div class="felt-slot felt-s"><span class="felt-lbl">South (You)</span><div id="feltS"></div></div>
+    </div>
+
+    <div class="seat-panel" id="panelE">
+      <div class="seat-head"><span id="labelE">East</span><span id="metaE"></span></div>
+      <div id="cardsE"></div>
+    </div>
+
+    <div class="seat-panel south-seat span-3" id="panelS">
+      <div class="seat-head"><span id="labelS">South (You)</span><span id="metaS"></span></div>
+      <div id="cardsS"></div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="info-card">
+      <h4>Auction &amp; Lesson Focus</h4>
+      <div id="auctionSummary"></div>
+      <div class="hint-panel" id="planPanel"></div>
+    </div>
+    <div class="info-card">
+      <h4>Trick-by-Trick Log</h4>
+      <div class="trick-history" id="trickLog">Play Trick 1 to begin&hellip;</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "sayc_trump_control_v1";
+
+const SUIT_SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const RANK_VAL = { "2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"T":10,"J":11,"Q":12,"K":13,"A":14 };
+const SUITS = ["S","H","D","C"];
+const SEATS = ["N","E","S","W"];
+const NEXT_SEAT = { N:"E", E:"S", S:"W", W:"N" };
+const PARTNER = { N:"S", S:"N", E:"W", W:"E" };
+
+function parsePBN(pbn) {
+  const parts = pbn.split(".");
+  const cards = [];
+  SUITS.forEach((st, idx) => {
+    const str = parts[idx] || "";
+    for (const ch of str) {
+      if (RANK_VAL[ch]) cards.push({ suit: st, rank: ch, val: RANK_VAL[ch], code: st + ch });
+    }
+  });
+  return cards;
+}
+function fmtSuitsHTML(str) {
+  return String(str)
+    .replace(/♠/g, `<span class="suit-s">${SUIT_SVGS.S}</span>`)
+    .replace(/♥/g, `<span class="suit-h">${SUIT_SVGS.H}</span>`)
+    .replace(/♦/g, `<span class="suit-d">${SUIT_SVGS.D}</span>`)
+    .replace(/♣/g, `<span class="suit-c">${SUIT_SVGS.C}</span>`);
+}
+function fmtCardHTML(c) {
+  const rk = c.rank === "T" ? "10" : c.rank;
+  return `<span class="suit-${c.suit.toLowerCase()}">${SUIT_SVGS[c.suit]}${rk}</span>`;
+}
+function cardDivHTML(c, extraCls = "", clickable = false) {
+  const rk = c.rank === "T" ? "10" : c.rank;
+  const attrs = clickable ? `data-card="${c.code}" role="button" tabindex="0"` : "";
+  return `<div class="fan-card suit-${c.suit.toLowerCase()} ${extraCls}" ${attrs}>
+    <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[c.suit]}</div>
+    <div class="fc-bot">${SUIT_SVGS[c.suit]}</div>
+  </div>`;
+}
+
+function oppTrumpsLeft(ctx, trump) {
+  return ctx.hands.W.filter(c => c.suit === trump).length + ctx.hands.E.filter(c => c.suit === trump).length;
+}
+function myTrumpsLeft(ctx, trump) {
+  return ctx.hands.S.filter(c => c.suit === trump).length + ctx.hands.N.filter(c => c.suit === trump).length;
+}
+
+/* ===== 6 TRUMP-CONTROL & TRICK-1 PLAN DEALS (100% VERIFIED 52-CARD DEALS) ===== */
+const DEALS = [
+  {
+    id: "tc1", short: "1. 4♠ (♥ Void)",
+    title: "Void in ♥, Missing ♠K (3–1 Split) — Pull ♠7 to Protect ♦Q!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "S",
+    contract: "4♠ by South", openingLead: "HA",
+    targetNS: 10, targetLabel: "Make 10+ tricks (4♠ =)",
+    auction: "S 1♠ – W 2♥ – N 2♠ – (P) – S 4♠ – Pass",
+    lesson: "Ruff ♥A, knock out ♠K, ruff East's ♥ return, and PULL East's last ♠7 BEFORE playing diamonds — East holds singleton ♦6 and will ruff your ♦Q if you leave ♠7 out!",
+    plan: "Trick 1: Ruff ♥A with ♠6. Trick 2: Cash ♠A (West drops ♠5 — 2 spades left in East!). Trick 3: Lead ♠Q to force out East's ♠K (1 trump left!). Trick 4: Ruff East's ♥10 return with ♠8. Trick 5: Lead ♠J to pull East's last ♠7 (ZERO trumps left!). Trick 6+: Knock out ♦A with ♦K, ruff ♥Q with ♠9, then cash ♦J, ♦Q, and ♣AKQ for 10 clean tricks!",
+    hands: {
+      N: "T32.J86.Q843.QJ5",
+      E: "K74.T7543.6.T874",
+      S: "AQJ986.-.KJ9.AK92",
+      W: "5.AKQ92.AT752.63"
+    },
+    scriptedLeads: { W: ["HA", "HK", "HQ"], E: ["HT", "H7"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "H" && !ctx.hands.S.some(c => c.suit === "H") && card.suit !== "S") {
+        if (ctx.hands.S.some(c => c.suit === "S")) {
+          return "Coach Warning: Don't discard when void in ♥! Ruff with a ♠ to keep trump control and stop East-West from cashing hearts!";
+        }
+      }
+      if ((seat === "S" || seat === "N") && ctx.trickCards.length === 0 && card.suit !== "S") {
+        const oppT = oppTrumpsLeft(ctx, "S");
+        if (oppT > 0 && myTrumpsLeft(ctx, "S") > 0) {
+          return oppT === 1
+            ? "Coach Warning: East still holds 1 last trump (♠7)! Pull East's final ♠ BEFORE touching diamonds or clubs — otherwise East ruffs your ♦Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Draw spades down to ZERO before playing side suits so East can't ruff your ♦Q!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "tc2", short: "2. 4♥ (♣ Void)",
+    title: "Void in ♣, Missing ♥A (3–1 Split) — Pull ♥7 to Protect ♦KQ!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "H",
+    contract: "4♥ by South", openingLead: "CA",
+    targetNS: 10, targetLabel: "Make 10+ tricks (4♥ =)",
+    auction: "S 1♥ – W 2♣ – N 2♥ – (P) – S 4♥ – Pass",
+    lesson: "Ruff ♣A, knock out ♥A immediately, ruff East's ♣ return, and draw East's last ♥7 down to ZERO before setting up Dummy's ♦KQ!",
+    plan: "Trick 1: Ruff ♣A with ♥5. Trick 2: Lead ♥K to knock out East's ♥A (West drops ♥6 — 2 hearts left in East!). Trick 3: Ruff East's ♣10 with ♥8. Tricks 4–5: Cash ♥Q and ♥J to pull East's ♥3 and ♥7 (ZERO trumps left!). Trick 6+: Knock out ♦A with ♦J, ruff ♣K with ♥9, then cash ♦K, ♦Q, ♦9, and ♠A, ♠K for 10 clean tricks!",
+    hands: {
+      N: "865.T42.KQ4.J864",
+      E: "QJT74.A73.6.T753",
+      S: "AK2.KQJ985.JT98.-",
+      W: "93.6.A7532.AKQ92"
+    },
+    scriptedLeads: { W: ["CA", "CK", "CQ"], E: ["CT", "C7"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "C" && !ctx.hands.S.some(c => c.suit === "C") && card.suit !== "H") {
+        if (ctx.hands.S.some(c => c.suit === "H")) {
+          return "Coach Warning: Don't pitch a side card when void in ♣! Ruff with a ♥ to keep trump control!";
+        }
+      }
+      if ((seat === "S" || seat === "N") && ctx.trickCards.length === 0 && card.suit !== "H") {
+        const oppT = oppTrumpsLeft(ctx, "H");
+        if (oppT > 0 && myTrumpsLeft(ctx, "H") > 0) {
+          return oppT === 1
+            ? "Coach Warning: East still holds 1 last trump (♥7)! Pull ♥7 BEFORE touching diamonds — East has singleton ♦6 and will ruff Dummy's ♦K/♦Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Knock out ♥A and draw all enemy hearts to ZERO before playing side suits!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "tc3", short: "3. 4♠X (Sacrifice)",
+    title: "Doubled Sacrifice (4♠X) — Ruff ♦s, Pull ♠7 & Protect ♣Q!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "S",
+    contract: "4♠X by South", openingLead: "DA",
+    targetNS: 9, targetLabel: "Win 9+ tricks (4♠X -1!)",
+    auction: "S 1♠ – W 2♦ – N 2♠ – E 4♦ – S 4♠ – W X – Pass",
+    lesson: "Even in a doubled sacrifice with a 4-HCP Dummy, strict trump control saves a crucial undertrick! Ruff ♦A, knock out ♠A, keep ruffing ♦s, and pull East's last ♠7 before playing clubs!",
+    plan: "Trick 1: Ruff ♦A with ♠4. Trick 2: Lead ♠K to knock out East's ♠A (West drops ♠5 — 2 spades left in East!). Trick 3: Ruff East's ♦10 with ♠8. Tricks 4–5: Cash ♠Q and ♠J to draw East's ♠3 and ♠7 (ZERO trumps left!). Trick 6+: Lead ♣K to knock out ♣A, ruff ♦K with ♠9, then cash ♣J, ♣10, Dummy's ♣Q, and ♥A for 9 tricks (4♠X -1 beats EW's cold 5♦!).",
+    hands: {
+      N: "T62.J53.J864.Q84",
+      E: "A73.KQT64.T753.6",
+      S: "KQJ984.A82.-.KJT9",
+      W: "5.97.AKQ92.A7532"
+    },
+    scriptedLeads: { W: ["DA", "DK", "DQ"], E: ["DT", "HK", "HQ", "HT"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "D" && !ctx.hands.S.some(c => c.suit === "D") && card.suit !== "S") {
+        if (ctx.hands.S.some(c => c.suit === "S")) {
+          return "Coach Warning: Don't discard when void in ♦! Ruff with a ♠ to maintain trump control!";
+        }
+      }
+      if ((seat === "S" || seat === "N") && ctx.trickCards.length === 0 && card.suit !== "S") {
+        const oppT = oppTrumpsLeft(ctx, "S");
+        if (oppT > 0 && myTrumpsLeft(ctx, "S") > 0) {
+          return oppT === 1
+            ? "Coach Warning: East still holds 1 last trump (♠7)! Pull ♠7 BEFORE touching clubs — East holds singleton ♣6 and will ruff Dummy's ♣Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Pull every last enemy spade to ZERO before establishing clubs!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "tc4", short: "4. 3♠ (Slow ♣QJ)",
+    title: "Singleton ♥ & Missing ♠K — Draw ALL 4 Trumps Before Slow ♣QJ!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "S",
+    contract: "3♠ by South", openingLead: "HA",
+    targetNS: 9, targetLabel: "Make 9+ tricks (3♠ =)",
+    auction: "S 1♠ – W 2♥ – N 2♠ – (P) – S 3♠ – Pass",
+    lesson: "After ruffing Trick 2's ♥K, count enemy trumps all the way down to ZERO! You must set up a slow club winner (♣QJ9 vs ♣1076) — if you leave East's ♠8 out, East ruffs your winning club!",
+    plan: "Trick 1: Follow ♥7 to ♥A. Trick 2: Ruff ♥K with ♠6. Trick 3: Cash ♠A (West drops ♠5 — 2 spades left in East!). Trick 4: Lead ♠Q to force out East's ♠K (1 trump left: ♠8!). Trick 5: Ruff East's ♥10 with ♠7. Trick 6: Pull East's last ♠8 with ♠J (ZERO trumps left!). Trick 7+: Lead ♣Q (West wins ♣K), ruff ♥Q with ♠9, lead ♣J (East wins ♣A), then score ♦A, ♣10, ♦K, ♦Q for 9 tricks!",
+    hands: {
+      N: "T32.J864.KQ4.T76",
+      E: "K84.T53.JT962.A2",
+      S: "AQJ976.7.A83.QJ9",
+      W: "5.AKQ92.75.K8543"
+    },
+    scriptedLeads: { W: ["HA", "HK", "HQ"], E: ["HT"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "H" && !ctx.hands.S.some(c => c.suit === "H") && card.suit !== "S") {
+        if (ctx.hands.S.some(c => c.suit === "S")) {
+          return "Coach Warning: You're out of ♥ now! Ruff ♥K/♥Q with a ♠ — don't pitch a club or diamond!";
+        }
+      }
+      if ((seat === "S" || seat === "N") && ctx.trickCards.length === 0 && card.suit !== "S") {
+        const oppT = oppTrumpsLeft(ctx, "S");
+        if (oppT > 0 && myTrumpsLeft(ctx, "S") > 0) {
+          return oppT === 1
+            ? "Coach Warning: East STILL has 1 last trump (♠8)! Draw ♠8 with ♠J RIGHT NOW before playing clubs — East has doubleton ♣A2 and will ruff your winning club!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Pull ALL 4 enemy spades down to ZERO before knocking out ♣A and ♣K!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "tc5", short: "5. 5♦X (Minor Sac)",
+    title: "Minor Sacrifice (5♦X) — Void in ♠, Pull ♦7 to Protect ♥KQ!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "D",
+    contract: "5♦X by South", openingLead: "SA",
+    targetNS: 10, targetLabel: "Win 10+ tricks (5♦X -1!)",
+    auction: "S 1♦ – W 1♠ – N 2♦ – E 3♠ – S 4♦ – W 4♠ – N 5♦ – W X – Pass",
+    lesson: "Same exact trump-control discipline in a 5-level minor sacrifice! Ruff ♠A, knock out ♦A, ruff East's ♠ return, and pull East's final ♦7 BEFORE touching hearts so East can't ruff ♥KQ!",
+    plan: "Trick 1: Ruff ♠A with ♦3. Trick 2: Lead ♦K to knock out East's ♦A (West drops ♦5 — 2 diamonds left in East!). Trick 3: Ruff East's ♠10 with ♦8. Tricks 4–5: Cash ♦Q and ♦J to draw East's ♦4 and ♦7 (ZERO trumps left!). Trick 6+: Knock out ♥A with ♥J, ruff ♠K with ♦9, then cash Dummy's ♥KQ, South's ♥9, and ♣A, ♣K for 10 tricks (5♦X -1 beats EW's cold 4♠!).",
+    hands: {
+      N: "J864.KQ4.T62.865",
+      E: "T753.6.A74.QJT74",
+      S: "-.JT98.KQJ983.AK2",
+      W: "AKQ92.A7532.5.93"
+    },
+    scriptedLeads: { W: ["SA", "SK", "SQ"], E: ["ST", "S7"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "S" && !ctx.hands.S.some(c => c.suit === "S") && card.suit !== "D") {
+        if (ctx.hands.S.some(c => c.suit === "D")) {
+          return "Coach Warning: Don't pitch a side card when void in ♠! Ruff with a ♦ to keep trump control!";
+        }
+      }
+      if ((seat === "S" || seat === "N") && ctx.trickCards.length === 0 && card.suit !== "D") {
+        const oppT = oppTrumpsLeft(ctx, "D");
+        if (oppT > 0 && myTrumpsLeft(ctx, "D") > 0) {
+          return oppT === 1
+            ? "Coach Warning: East still holds 1 last trump (♦7)! Pull ♦7 BEFORE playing hearts — East holds singleton ♥6 and will ruff Dummy's ♥K/♥Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Draw all enemy diamonds to ZERO before playing hearts or clubs!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "tc6", short: "6. 4♥ (TRAP: Pitch!)",
+    title: "5-Second Trick-1 Filter TRAP — Cash ♠AK to Pitch ♣s BEFORE Trumps!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "H",
+    contract: "4♥ by South", openingLead: "ST",
+    targetNS: 10, targetLabel: "Make 10+ tricks (4♥ =/+1)",
+    auction: "S 1♥ – (P) – N 1♠ – (P) – S 2♦ – (P) – N 4♥ – Pass",
+    lesson: "CONTRAST TRAP! Don't blindly draw trumps at Trick 2! You're missing ♥K AND staring at 3 wide-open club losers (♣853) opposite Dummy's ♠AKQ63 — cash ♠A & ♠K FIRST to pitch ♣8 & ♣5!",
+    plan: "Trick 1: Win West's ♠10 with Dummy's ♠Q. Tricks 2–3: DO NOT TOUCH TRUMPS! Immediately cash ♠A and ♠K from Dummy, pitching ♣8 and ♣5 from South! Trick 4: NOW take the ♥Q finesse — even when West wins ♥K and cashes ♣A, you ruff the second club (♣K) with ♥5, draw West's last trumps, and cash ♦AKQ for 10–11 tricks!",
+    isContrastTrap: true,
+    hands: {
+      N: "AKQ63.QJT2.62.74",
+      E: "J75.8.JT943.JT62",
+      S: "2.A9754.AKQ8.853",
+      W: "T984.K63.75.AKQ9"
+    },
+    scriptedLeads: { W: ["ST", "CA", "CK", "CQ"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "N" && ctx.trickCards.length === 0 && card.suit === "H") {
+        const hasSpadeWinners = ctx.hands.N.some(c => c.code === "SA" || c.code === "SK");
+        const southClubs = ctx.hands.S.filter(c => c.suit === "C").length;
+        if (hasSpadeWinners && southClubs >= 2) {
+          return "Coach Warning: STOP! Use the 5-Second Trick-1 Filter — ♥K is missing AND you have wide-open club losers (♣853)! Cash Dummy's ♠A and ♠K RIGHT NOW to pitch ♣8 and ♣5 BEFORE touching trumps!";
+        }
+      }
+      if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "S" && !ctx.hands.S.some(c => c.suit === "S") && card.suit !== "C") {
+        if (ctx.hands.S.some(c => c.suit === "C")) {
+          return "Coach Warning: Pitch your club losers (♣8, ♣5) on Dummy's ♠A and ♠K — keep your winning ♦AKQ8 and trumps!";
+        }
+      }
+      return null;
+    }
+  }
+];
+
+function loadSolved() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return { solvedIds: [], bestPct: 0 };
+}
+let prog = loadSolved();
+function saveSolved(dealId) {
+  if (dealId && !prog.solvedIds.includes(dealId)) prog.solvedIds.push(dealId);
+  prog.bestPct = Math.round((prog.solvedIds.length / DEALS.length) * 100);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch (e) {}
+}
+
+let currentIdx = 0;
+let game = null;
+let botTimer = null;
+
+function cloneGame(g) {
+  return {
+    hands: { N: g.hands.N.slice(), E: g.hands.E.slice(), S: g.hands.S.slice(), W: g.hands.W.slice() },
+    trickCards: g.trickCards.map(x => ({ seat: x.seat, card: x.card })),
+    turn: g.turn, leader: g.leader, trickNum: g.trickNum,
+    nsTricks: g.nsTricks, ewTricks: g.ewTricks,
+    history: g.history.slice(), scriptIdx: Object.assign({}, g.scriptIdx),
+    partnerLedSuit: g.partnerLedSuit, dummyRevealed: g.dummyRevealed,
+    memDone: g.memDone, memPaused: false
+  };
+}
+
+function startDeal(idx) {
+  if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+  currentIdx = idx;
+  const d = DEALS[idx];
+  const openingSeat = NEXT_SEAT[d.declarer];
+  game = {
+    hands: {
+      N: parsePBN(d.hands.N), E: parsePBN(d.hands.E), S: parsePBN(d.hands.S), W: parsePBN(d.hands.W)
+    },
+    trickCards: [], turn: openingSeat, leader: openingSeat, trickNum: 1,
+    nsTricks: 0, ewTricks: 0, history: [], undoStack: [],
+    scriptIdx: { N: 0, E: 0, S: 0, W: 0 }, partnerLedSuit: null,
+    dummyRevealed: openingSeat !== "S",
+    memDone: false, memPaused: false,
+    finished: false
+  };
+  document.getElementById("coachAlert").classList.remove("show");
+  document.getElementById("memCheckCard").classList.remove("show");
+  document.getElementById("resultBanner").className = "result-banner";
+  document.getElementById("planPanel").classList.remove("show");
+  renderAll();
+  scheduleNextBot();
+}
+
+function isHumanSeat(seat) {
+  const d = DEALS[currentIdx];
+  return d.role === "declarer" ? (seat === "S" || seat === "N") : (seat === "S");
+}
+function legalCards(seat) {
+  const hand = game.hands[seat];
+  if (game.trickCards.length === 0) return hand;
+  const ledSuit = game.trickCards[0].card.suit;
+  const inSuit = hand.filter(c => c.suit === ledSuit);
+  return inSuit.length ? inSuit : hand;
+}
+function trickWinner(trickCards, trump) {
+  const ledSuit = trickCards[0].card.suit;
+  let best = trickCards[0];
+  for (let i = 1; i < trickCards.length; i++) {
+    const cur = trickCards[i];
+    const bT = trump && best.card.suit === trump;
+    const cT = trump && cur.card.suit === trump;
+    if (cT && !bT) best = cur;
+    else if (cT && bT && cur.card.val > best.card.val) best = cur;
+    else if (!cT && !bT && cur.card.suit === ledSuit && cur.card.val > best.card.val) best = cur;
+  }
+  return best;
+}
+
+function chooseBotCard(seat) {
+  const d = DEALS[currentIdx];
+  const leg = legalCards(seat);
+  if (leg.length === 1) return leg[0];
+
+  if (game.trickNum === 1 && game.trickCards.length === 0 && d.openingLead) {
+    const found = leg.find(c => c.code === d.openingLead);
+    if (found) { game.scriptIdx[seat] = (game.scriptIdx[seat] || 0) + 1; return found; }
+  }
+  if (game.trickCards.length === 0 && d.scriptedLeads && d.scriptedLeads[seat]) {
+    const list = d.scriptedLeads[seat];
+    for (let i = game.scriptIdx[seat] || 0; i < list.length; i++) {
+      const found = leg.find(c => c.code === list[i]);
+      if (found) { game.scriptIdx[seat] = i + 1; return found; }
+    }
+  }
+
+  const trump = d.trump;
+  const tc = game.trickCards;
+  const sameSide = (s1, s2) => s1 === s2 || PARTNER[s1] === s2;
+
+  if (tc.length === 0) {
+    const isDeclSide = sameSide(seat, d.declarer);
+    if (!isDeclSide) {
+      if (!trump && game.partnerLedSuit) {
+        const pSuit = leg.filter(c => c.suit === game.partnerLedSuit).sort((a,b) => b.val - a.val);
+        if (pSuit.length) return pSuit[0];
+      }
+      for (const st of SUITS) {
+        if (st === trump) continue;
+        const sc = leg.filter(c => c.suit === st).sort((a,b) => b.val - a.val);
+        if (sc.length >= 2 && sc[0].val === 14 && sc[1].val === 13) return sc[0];
+        if (sc.length >= 2 && sc[0].val === 13 && sc[1].val === 12) return sc[0];
+      }
+      const pool = leg.filter(c => c.suit !== trump);
+      const use = pool.length ? pool : leg;
+      const bySuit = {};
+      use.forEach(c => { (bySuit[c.suit] = bySuit[c.suit] || []).push(c); });
+      const pick = Object.values(bySuit).sort((a,b) => b.length - a.length)[0].sort((a,b) => b.val - a.val);
+      return pick.length >= 4 ? pick[3] : pick[pick.length - 1];
+    } else {
+      if (trump) {
+        const oppHasT = game.hands.N.concat(game.hands.S).some(c => c.suit === trump);
+        const myT = leg.filter(c => c.suit === trump).sort((a,b) => b.val - a.val);
+        if (oppHasT && myT.length) return myT[0];
+      }
+      const aces = leg.filter(c => c.val === 14 && c.suit !== trump);
+      if (aces.length) return aces[0];
+      const pool = leg.filter(c => c.suit !== trump);
+      const use = pool.length ? pool : leg;
+      const bySuit = {};
+      use.forEach(c => { (bySuit[c.suit] = bySuit[c.suit] || []).push(c); });
+      const longest = Object.values(bySuit).sort((a,b) => b.length - a.length)[0].sort((a,b) => a.val - b.val);
+      return longest[0];
+    }
+  }
+
+  const ledSuit = tc[0].card.suit;
+  const following = leg[0].suit === ledSuit;
+  const curWin = trickWinner(tc, trump);
+  const partnerWinning = sameSide(curWin.seat, seat);
+  const pos = tc.length;
+
+  if (following) {
+    const asc = leg.slice().sort((a,b) => a.val - b.val);
+    const beaters = asc.filter(c => !(trump && curWin.card.suit === trump && ledSuit !== trump) && c.val > curWin.card.val);
+    if (pos === 3) return (!partnerWinning && beaters.length) ? beaters[0] : asc[0];
+    if (pos === 2) {
+      if (partnerWinning && curWin.card.val >= 12) return asc[0];
+      if (beaters.length) {
+        let pick = beaters[beaters.length - 1];
+        for (let i = beaters.length - 2; i >= 0; i--) {
+          if (beaters[i].val === pick.val - 1) pick = beaters[i]; else break;
+        }
+        return pick;
+      }
+      return asc[0];
+    }
+    if (tc[0].card.val >= 11 && beaters.length) return beaters[0];
+    return asc[0];
+  } else {
+    const myT = trump ? leg.filter(c => c.suit === trump).sort((a,b) => a.val - b.val) : [];
+    if (trump && myT.length && !partnerWinning) {
+      const winT = curWin.card.suit === trump ? myT.filter(c => c.val > curWin.card.val) : myT;
+      if (winT.length) return winT[0];
+    }
+    const nonT = leg.filter(c => c.suit !== trump).sort((a,b) => a.val - b.val);
+    return nonT.length ? nonT[0] : leg.slice().sort((a,b) => a.val - b.val)[0];
+  }
+}
+
+function playCard(seat, card, isHuman = false) {
+  const d = DEALS[currentIdx];
+  if (isHuman && !game.trickCards.some(x => isHumanSeat(x.seat))) {
+    game.undoStack.push(cloneGame(game));
+    document.getElementById("undoBtn").disabled = false;
+  }
+  if (isHuman && document.getElementById("coachToggle").checked && d.coachCheck) {
+    const warn = d.coachCheck(game, seat, card);
+    if (warn) {
+      document.getElementById("coachAlertText").innerHTML = `<strong>${fmtSuitsHTML(warn)}</strong>`;
+      document.getElementById("coachAlert").classList.add("show");
+    }
+  }
+  if (game.trickNum === 1 && game.trickCards.length === 0) {
+    game.partnerLedSuit = card.suit;
+    game.dummyRevealed = true;
+  }
+  game.hands[seat] = game.hands[seat].filter(c => c.code !== card.code);
+  game.trickCards.push({ seat, card });
+
+  if (game.trickCards.length < 4) {
+    game.turn = NEXT_SEAT[seat];
+    renderAll();
+    scheduleNextBot();
+  } else {
+    const win = trickWinner(game.trickCards, d.trump);
+    if (win.seat === "N" || win.seat === "S") game.nsTricks++; else game.ewTricks++;
+    game.history.push({ num: game.trickNum, cards: game.trickCards.slice(), winner: win.seat });
+    renderAll(win.seat);
+    botTimer = setTimeout(() => {
+      if (game.trickNum >= 13) {
+        game.finished = true; game.trickCards = []; finishDeal();
+      } else {
+        game.trickNum++; game.trickCards = []; game.leader = win.seat; game.turn = win.seat;
+        if (game.trickNum === 6 && !game.memDone && document.getElementById("memCheckToggle").checked) {
+          triggerMidHandMemoryCheck();
+        } else {
+          renderAll(); scheduleNextBot();
+        }
+      }
+    }, 850);
+  }
+}
+
+function triggerMidHandMemoryCheck() {
+  const d = DEALS[currentIdx];
+  game.memDone = true;
+  game.memPaused = true;
+  renderAll();
+  const box = document.getElementById("memCheckCard");
+  box.classList.add("show");
+  const suitNames = { S:"Spades", H:"Hearts", D:"Diamonds", C:"Clubs" };
+  const fmtS = st => `<span class="suit-${st.toLowerCase()}">${SUIT_SVGS[st]} ${suitNames[st]}</span>`;
+  const rankOrder = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+
+  if (d.role === "declarer" && d.trump) {
+    const t = d.trump;
+    const initNS = parsePBN(d.hands.N).filter(c=>c.suit===t).length + parsePBN(d.hands.S).filter(c=>c.suit===t).length;
+    const startOut = 13 - initNS;
+    const oppRem = game.hands.W.filter(c=>c.suit===t).length + game.hands.E.filter(c=>c.suit===t).length;
+    const maxBtn = Math.max(6, startOut);
+    let btns = "";
+    for (let n = 0; n <= maxBtn; n++) btns += `<button class="mem-num-btn" data-n="${n}">${n}</button>`;
+    box.innerHTML = `
+      <div class="mem-head"><strong>Active-Play Memory Check (Before Trick 6)</strong><button class="btn" id="memSkipBtn">Skip &rarr;</button></div>
+      <div class="mem-q">How many ${fmtS(t)} (trumps) are <u>STILL OUT</u> (held by West + East) right now?</div>
+      <div class="mem-choices">${btns}</div>
+      <div class="mem-fb" id="memFb"></div>
+    `;
+    box.querySelectorAll(".mem-num-btn").forEach(b => b.addEventListener("click", () => {
+      const pick = parseInt(b.dataset.n, 10);
+      const ok = pick === oppRem;
+      box.querySelectorAll(".mem-num-btn").forEach(x => {
+        x.disabled = true;
+        const v = parseInt(x.dataset.n, 10);
+        if (v === oppRem) x.classList.add("ans-ok");
+        else if (v === pick && !ok) x.classList.add("ans-err");
+      });
+      const fb = document.getElementById("memFb");
+      fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
+      fb.innerHTML = `<strong>${ok ? "Spot On!" : "Actual Count: " + oppRem + " left out."}</strong> Opponents started with <strong>${startOut}</strong>, played <strong>${startOut - oppRem}</strong> in Tricks 1&ndash;5, leaving <strong>${oppRem}</strong>. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
+    }));
+  } else {
+    const playedCodes = new Set();
+    const playedBySuit = { S:0, H:0, D:0, C:0 };
+    game.history.forEach(tr => tr.cards.forEach(x => { playedCodes.add(x.card.code); playedBySuit[x.card.suit]++; }));
+    const suitsByActivity = SUITS.slice()
+      .filter(st => rankOrder.some(r => !playedCodes.has(st + r)))
+      .sort((a,b) => playedBySuit[b] - playedBySuit[a]);
+    const st = suitsByActivity[0] || "D";
+    const bossRank = rankOrder.find(r => !playedCodes.has(st + r));
+    const endIdx = Math.max(7, rankOrder.indexOf(bossRank) + 1);
+    const cands = rankOrder.slice(0, endIdx);
+    let btns = cands.map(r => {
+      const rk = r === "T" ? "10" : r;
+      return `<button class="mem-card-btn suit-${st.toLowerCase()}" data-r="${r}"><div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[st]}</div><div class="fc-bot">${SUIT_SVGS[st]}</div></button>`;
+    }).join("");
+    box.innerHTML = `
+      <div class="mem-head"><strong>Active-Play Memory Check (Before Trick 6)</strong><button class="btn" id="memSkipBtn">Skip &rarr;</button></div>
+      <div class="mem-q">Which card is currently the <u>HIGHEST REMAINING (BOSS)</u> card in ${fmtS(st)}?</div>
+      <div class="mem-choices">${btns}</div>
+      <div class="mem-fb" id="memFb"></div>
+    `;
+    box.querySelectorAll(".mem-card-btn").forEach(b => b.addEventListener("click", () => {
+      const pick = b.dataset.r;
+      const ok = pick === bossRank;
+      box.querySelectorAll(".mem-card-btn").forEach(x => {
+        x.disabled = true;
+        if (x.dataset.r === bossRank) x.classList.add("ans-ok");
+        else if (x.dataset.r === pick && !ok) x.classList.add("ans-err");
+      });
+      const fb = document.getElementById("memFb");
+      const bDisp = fmtCardHTML({ suit: st, rank: bossRank });
+      fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
+      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> Every higher ${fmtS(st)} has already been played. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
+    }));
+  }
+  document.getElementById("memSkipBtn").addEventListener("click", resumeFromMemoryCheck);
+}
+
+function resumeFromMemoryCheck() {
+  game.memPaused = false;
+  document.getElementById("memCheckCard").classList.remove("show");
+  renderAll();
+  scheduleNextBot();
+}
+
+function scheduleNextBot() {
+  if (game.finished || game.memPaused) return;
+  if (!isHumanSeat(game.turn)) {
+    botTimer = setTimeout(() => playCard(game.turn, chooseBotCard(game.turn), false), 360);
+  }
+}
+
+function undoLastTrick() {
+  if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+  if (!game.undoStack.length) return;
+  Object.assign(game, game.undoStack.pop());
+  game.finished = false;
+  document.getElementById("coachAlert").classList.remove("show");
+  document.getElementById("memCheckCard").classList.remove("show");
+  document.getElementById("resultBanner").className = "result-banner";
+  document.getElementById("undoBtn").disabled = game.undoStack.length === 0;
+  renderAll();
+  scheduleNextBot();
+}
+
+function finishDeal() {
+  const d = DEALS[currentIdx];
+  const hit = game.nsTricks >= d.targetNS;
+  if (hit) saveSolved(d.id);
+  const rb = document.getElementById("resultBanner");
+  rb.className = `result-banner show ${hit ? "win" : "lose"}`;
+  const nextIdx = (currentIdx + 1) % DEALS.length;
+  rb.innerHTML = `
+    <h3>${hit ? "Target Achieved!" : "Not Quite Yet"} &mdash; NS Won ${game.nsTricks} Tricks (Target: ${d.targetNS}+)</h3>
+    <div><strong>Key Takeaway:</strong> ${fmtSuitsHTML(d.lesson)}</div>
+    <div style="margin-top:6px;"><strong>Optimal Line:</strong> ${fmtSuitsHTML(d.plan)}</div>
+    <div class="result-actions">
+      <button class="btn" onclick="startDeal(${currentIdx})">&#8635; Play Again</button>
+      <button class="btn primary" onclick="startDeal(${nextIdx})">Next Deal (${fmtSuitsHTML(DEALS[nextIdx].short)}) &rarr;</button>
+    </div>
+  `;
+  renderAll();
+}
+
+function renderHandInto(seat, elId, compact) {
+  const d = DEALS[currentIdx];
+  const hand = game.hands[seat];
+  const el = document.getElementById(elId);
+  const peek = document.getElementById("peekToggle").checked || game.finished;
+  const visible = seat === "S" || (seat === d.dummy && game.dummyRevealed) || peek;
+
+  if (!visible) {
+    el.innerHTML = `<div class="card-backs">${hand.map(() => `<div class="card-back"></div>`).join("")}</div>`;
+    return;
+  }
+
+  const isMyTurn = !game.finished && !game.memPaused && game.turn === seat && isHumanSeat(seat) && game.trickCards.length < 4;
+  const legCodes = new Set(isMyTurn ? legalCards(seat).map(c => c.code) : []);
+  let html = `<div class="card-fan ${compact ? "compact" : ""}">`;
+  let prevSuit = null;
+  hand.forEach(c => {
+    const gap = (prevSuit && prevSuit !== c.suit) ? "suit-gap" : "";
+    prevSuit = c.suit;
+    let cls = gap, click = false;
+    if (isMyTurn) {
+      if (legCodes.has(c.code)) { cls += " playable"; click = true; }
+      else cls += " dimmed";
+    }
+    html += cardDivHTML(c, cls, click);
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+
+  if (isMyTurn) {
+    el.querySelectorAll(".fan-card.playable").forEach(node => {
+      node.addEventListener("click", () => {
+        const chosen = hand.find(c => c.code === node.dataset.card);
+        if (chosen) playCard(seat, chosen, true);
+      });
+    });
+  }
+}
+
+function renderAll(trickWinSeat = null) {
+  const d = DEALS[currentIdx];
+  document.getElementById("solvedPill").textContent = `${prog.solvedIds.length} / ${DEALS.length} Solved`;
+  document.getElementById("dealSelector").innerHTML = DEALS.map((deal, i) => {
+    const isS = prog.solvedIds.includes(deal.id);
+    return `<button class="btn ${i === currentIdx ? "active" : ""} ${isS ? "solved" : ""}" onclick="startDeal(${i})">${fmtSuitsHTML(deal.short)}${isS ? " ✓" : ""}</button>`;
+  }).join("");
+
+  const roleBadge = d.isContrastTrap
+    ? `<span class="badge badge-trap">Contrast Trap</span>`
+    : `<span class="badge badge-decl">Trump Control</span>`;
+  document.getElementById("lessonBanner").innerHTML = `
+    <div><div class="lb-title">${fmtSuitsHTML(d.title)}</div><div class="lb-sub">${fmtSuitsHTML(d.lesson)}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${roleBadge}<span class="badge badge-goal">${fmtSuitsHTML(d.targetLabel)}</span></div>
+  `;
+
+  const seatTitles = {
+    N: d.dummy === "N" ? "North (Dummy — You Control)" : "North (Partner Bot)",
+    E: d.declarer === "E" ? "East (Declarer Bot)" : (d.dummy === "E" ? "East (Dummy)" : "East (Opponent)"),
+    W: d.dummy === "W" ? "West (Dummy — Visible After Lead)" : (d.declarer === "W" ? "West (Declarer Bot)" : "West (Opponent)"),
+    S: d.declarer === "S" ? "South (Declarer — You)" : "South (Defender — You)"
+  };
+  SEATS.forEach(s => {
+    const p = document.getElementById("panel" + s);
+    p.classList.remove("active-turn", "dummy-seat");
+    if (s === d.dummy) p.classList.add("dummy-seat");
+    const isAct = !game.finished && game.turn === s && game.trickCards.length < 4;
+    if (isAct && isHumanSeat(s)) p.classList.add("active-turn");
+    document.getElementById("label" + s).textContent = seatTitles[s];
+    const metaEl = document.getElementById("meta" + s);
+    metaEl.innerHTML = (isAct && isHumanSeat(s)) ? `<span class="turn-tag">YOUR TURN</span>` : `${game.hands[s].length} cards`;
+  });
+
+  renderHandInto("N", "cardsN", false);
+  renderHandInto("W", "cardsW", true);
+  renderHandInto("E", "cardsE", true);
+  renderHandInto("S", "cardsS", false);
+
+  document.getElementById("feltScore").textContent = `NS ${game.nsTricks} – ${game.ewTricks} EW`;
+  document.getElementById("feltTrickNum").textContent = game.finished ? "Hand Complete" : `Trick ${game.trickNum} / 13`;
+  document.getElementById("feltContract").innerHTML = fmtSuitsHTML(d.contract);
+
+  SEATS.forEach(s => {
+    const slot = document.getElementById("felt" + s);
+    const played = game.trickCards.find(x => x.seat === s);
+    if (played) slot.innerHTML = cardDivHTML(played.card, trickWinSeat === s ? "felt-sz trick-win" : "felt-sz", false);
+    else slot.innerHTML = `<div class="${(!game.finished && game.turn === s && game.trickCards.length < 4) ? "felt-empty waiting" : "felt-empty"}">${s}</div>`;
+  });
+
+  const leadTxt = d.openingLead ? fmtCardHTML({suit:d.openingLead[0], rank:d.openingLead[1]}) : "<strong>YOU lead Trick 1!</strong>";
+  document.getElementById("auctionSummary").innerHTML = `
+    <div><strong>Auction:</strong> ${fmtSuitsHTML(d.auction)}</div>
+    <div style="margin-top:5px;"><strong>Opening Lead:</strong> ${leadTxt} &bull; <strong>Target:</strong> ${fmtSuitsHTML(d.targetLabel)}</div>
+  `;
+  document.getElementById("planPanel").innerHTML = "<strong>Winning Plan:</strong> " + fmtSuitsHTML(d.plan);
+
+  const logEl = document.getElementById("trickLog");
+  logEl.innerHTML = game.memPaused ? "Trick log hidden during Mid-Hand Memory Check…" : (game.history.length === 0 ? "Play Trick 1 to begin…" : game.history.slice().reverse().map(t => {
+    const seq = t.cards.map(x => `${x.seat}:${fmtCardHTML(x.card)}`).join("  ");
+    const col = (t.winner === "N" || t.winner === "S") ? "#86efac" : "#fca5a5";
+    return `<div class="th-row"><span>T${String(t.num).padStart(2,"0")} &nbsp; ${seq}</span><strong style="color:${col};">Won: ${t.winner}</strong></div>`;
+  }).join(""));
+  document.getElementById("undoBtn").disabled = game.undoStack.length === 0;
+}
+
+/* ===== CONTROLS ===== */
+document.getElementById("undoBtn").addEventListener("click", undoLastTrick);
+document.getElementById("coachUndoBtn").addEventListener("click", undoLastTrick);
+document.getElementById("restartBtn").addEventListener("click", () => startDeal(currentIdx));
+document.getElementById("planBtn").addEventListener("click", () => document.getElementById("planPanel").classList.toggle("show"));
+document.getElementById("peekToggle").addEventListener("change", () => renderAll());
+
+startDeal(0);
+</script>
+</body>
+</html>
