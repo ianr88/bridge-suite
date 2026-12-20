@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Played-Card Recall &amp; Honour Tracker Gym (4-Colour SAYC)</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0; padding: 0; line-height: 1.4;
+    max-width: 100%; overflow-x: hidden;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 14px 18px 42px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Canonical 4-colour suits */
+  .suit-icon { width: 0.95em; height: 1.02em; vertical-align: -0.12em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; border-bottom: 2px solid #2d333b; padding-bottom: 10px; margin-bottom: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.32rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stat-pill {
+    border: 1px solid #374151; border-radius: 999px; padding: 4px 11px; background: #161b22; font-weight: 700; font-size: 0.82rem; color: #f3f4f6;
+  }
+  .stat-pill.ok { background: #072414; border-color: #22c55e; color: #86efac; }
+  a.hub-back {
+    display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 5px 10px; font-size: 0.8rem; font-weight: 700;
+  }
+  a.hub-back:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border: 1px solid #2d333b; border-radius: 8px; background: #0d1117; margin-bottom: 10px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    border: 1px solid #374151; background: #161b22; color: #f3f4f6; border-radius: 6px;
+    padding: 6px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.12s;
+  }
+  button.btn:hover:not(:disabled) { background: #21262d; border-color: #60a5fa; }
+  button.btn.active, button.btn.primary { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+  button.btn.green { background: #15803d; color: #ffffff; border-color: #22c55e; }
+  button.btn.warn { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+  button.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  select.sel {
+    border: 1px solid #374151; border-radius: 6px; padding: 5px 8px; font-size: 0.8rem;
+    font-weight: 700; background: #161b22; color: #f3f4f6; cursor: pointer;
+  }
+
+  /* Expert Tips Collapsible */
+  .tips-box {
+    display: none; background: #071912; border: 1px solid #22c55e; border-left: 5px solid #4ade80;
+    border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; font-size: 0.85rem; color: #dcfce7;
+  }
+  .tips-box.show { display: block; }
+  .tips-box ul { margin: 6px 0 0 0; padding-left: 18px; }
+  .tips-box li { margin-bottom: 4px; }
+
+  /* Main Split Layout */
+  .main-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px; align-items: start; }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px; padding: 12px 14px; }
+
+  /* Visible Hands + Green Felt */
+  .hand-strip {
+    border: 1.5px solid #2d333b; border-radius: 8px; padding: 8px 10px; background: #080b10; margin-bottom: 10px;
+  }
+  .hand-strip.dummy-strip { border-color: #22c55e; background: #071912; }
+  .hand-strip.south-strip { border-color: #3b82f6; background: #0b1220; margin-bottom: 0; }
+  .strip-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #9ca3af; border-bottom: 1px solid #1f2937; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .dummy-strip .strip-head { color: #86efac; border-bottom-color: #14532d; }
+  .south-strip .strip-head { color: #93c5fd; border-bottom-color: #1e293b; }
+
+  .felt-arena {
+    background: radial-gradient(circle at center, #0f5132 0%, #062818 100%);
+    border: 2px solid #166534; border-radius: 12px; padding: 12px;
+    min-height: 220px; margin-bottom: 10px;
+    display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px; align-items: center; justify-items: center;
+    box-shadow: inset 0 0 26px rgba(0,0,0,0.6);
+  }
+  .felt-n { grid-row: 1; grid-column: 2; }
+  .felt-w { grid-row: 2; grid-column: 1; }
+  .felt-c {
+    grid-row: 2; grid-column: 2; text-align: center;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(167,243,208,0.3);
+    border-radius: 8px; padding: 7px 11px; min-width: 120px;
+  }
+  .felt-e { grid-row: 2; grid-column: 3; }
+  .felt-s { grid-row: 3; grid-column: 2; }
+  .felt-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 68px; justify-content: center; }
+  .felt-lbl { font-size: 0.66rem; font-weight: 800; color: #a7f3d0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .felt-empty {
+    width: 44px; height: 62px; border-radius: 6px; border: 1.5px dashed rgba(167,243,208,0.28);
+    display: flex; align-items: center; justify-content: center; color: rgba(167,243,208,0.45); font-weight: 800; font-size: 0.85rem;
+  }
+
+  /* White 4-Colour Playing Cards */
+  .card-fan { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 0; }
+  .fan-card {
+    flex: 0 0 auto; width: 42px; height: 60px; border-radius: 6px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; color: #111827;
+    box-shadow: -2px 2px 5px rgba(0,0,0,0.65);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 2px 3px; user-select: none; transition: transform 0.12s, opacity 0.15s;
+  }
+  .fan-card.suit-gap { margin-left: 6px; }
+  .fan-card.felt-sz { width: 48px; height: 68px; padding: 3px 4px; }
+  .fan-card.played-ghost { opacity: 0.2; filter: grayscale(70%); }
+  .fan-card .fc-top { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 1px; }
+  .fan-card .fc-rank { font-size: 0.82rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  .fan-card.felt-sz .fc-rank { font-size: 0.94rem; }
+  .fan-card .fc-top .suit-icon { width: 9px; height: 10px; }
+  .fan-card .fc-bot { align-self: flex-end; line-height: 1; }
+  .fan-card .fc-bot .suit-icon { width: 15px; height: 16px; opacity: 0.94; }
+  .fan-card.felt-sz .fc-bot .suit-icon { width: 19px; height: 21px; }
+
+  .fan-card.suit-s { color: #000000; } .fan-card.suit-h { color: #dc2626; }
+  .fan-card.suit-d { color: #0b28e2; } .fan-card.suit-c { color: #16a34a; }
+  .fan-card.suit-s svg path { fill: #000000 !important; }
+  .fan-card.suit-h svg path { fill: #dc2626 !important; }
+  .fan-card.suit-d svg path { fill: #0b28e2 !important; }
+  .fan-card.suit-c svg path { fill: #16a34a !important; }
+  .fan-card.void-flash { border: 2.5px solid #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.75); }
+
+  /* Right Panel: Status + Interactive Quiz */
+  .phase-box {
+    border: 1px solid #3b82f6; border-left: 5px solid #3b82f6; border-radius: 8px;
+    padding: 11px 13px; background: #0c192e; color: #dbeafe; margin-bottom: 12px; font-size: 0.9rem;
+  }
+  .phase-box.freeze { border-color: #f59e0b; border-left-color: #f59e0b; background: #261a07; color: #fef3c7; }
+  .phase-head { font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; color: #93c5fd; }
+  .phase-box.freeze .phase-head { color: #fcd34d; }
+
+  .anchor-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+  }
+  .anchor-pill {
+    font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+    background: #161b22; border: 1px solid #30363d; color: #e5e7eb;
+  }
+
+  .quiz-area { display: none; }
+  .quiz-area.show { display: block; }
+  .quiz-q { font-size: 1.02rem; font-weight: 800; color: #ffffff; margin-bottom: 12px; }
+
+  /* Clickable Card-Choice Buttons (for Honour Radar & Boss Card) */
+  .card-choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .card-choice {
+    cursor: pointer; border: 2px solid #cbd5e1; border-radius: 8px; background: #ffffff;
+    width: 56px; height: 78px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4px 5px; transition: transform 0.1s, border-color 0.12s, box-shadow 0.12s;
+  }
+  .card-choice:hover:not(.locked) { transform: translateY(-5px); border-color: #3b82f6; box-shadow: 0 6px 14px rgba(59,130,246,0.5); }
+  .card-choice.selected { border: 3px solid #3b82f6; background: #dbeafe; transform: translateY(-5px); box-shadow: 0 0 12px rgba(59,130,246,0.7); }
+  .card-choice.ans-ok  { border: 3px solid #22c55e; background: #dcfce7; }
+  .card-choice.ans-err { border: 3px solid #ef4444; background: #fee2e2; }
+  .card-choice.ans-miss { border: 3px dashed #f59e0b; background: #fef3c7; }
+  .card-choice.locked { cursor: default; }
+
+  .num-choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .num-btn {
+    min-width: 52px; padding: 10px 14px; font-size: 1rem; font-weight: 800;
+    border-radius: 8px; border: 1.5px solid #374151; background: #161b22; color: #ffffff; cursor: pointer;
+  }
+  .num-btn:hover:not(:disabled) { border-color: #60a5fa; background: #1f2937; }
+  .num-btn.ans-ok  { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .num-btn.ans-err { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+
+  /* Feedback & Visual Receipt */
+  .feedback { display: none; margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 0.88rem; }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #072414; border: 1.5px solid #22c55e; color: #dcfce7; }
+  .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
+  .feedback h3 { margin: 0 0 6px 0; font-size: 1rem; }
+  .receipt-box {
+    margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem;
+  }
+  .receipt-row { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .receipt-row:last-child { border-bottom: none; }
+
+  @media (max-width: 540px) {
+    body { padding: 10px 8px 36px; }
+    .fan-card { width: 34px; height: 50px; }
+    .fan-card.suit-gap { margin-left: 3px; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>
+      Played-Card Recall &amp; Honour Tracker Gym
+    </h1>
+    <div class="top-bar">
+      <span class="stat-pill ok" id="accPill">Score: 0 / 0</span>
+      <span class="stat-pill" id="streakPill">Streak: 0 (Best: 0)</span>
+      <a class="hub-back" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="grp" id="modeGroup">
+      <button class="btn active" data-mode="boss">1. Boss Card (What's High?)</button>
+      <button class="btn" data-mode="honours">2. Honour Radar (Played)</button>
+      <button class="btn" data-mode="count">3. Suit Countdown (Left Out)</button>
+      <button class="btn" data-mode="mixed">4. Full Mixed Recall</button>
+    </div>
+    <div class="grp">
+      <select class="sel" id="speedSel" title="Trick playback speed">
+        <option value="1800">Slow (1.8s / trick)</option>
+        <option value="1100" selected>Normal (1.1s / trick)</option>
+        <option value="650">Blitz (0.65s / trick)</option>
+        <option value="manual">Manual (Click Next Trick)</option>
+      </select>
+      <button class="btn warn" id="tipsBtn">Memory Technique</button>
+    </div>
+  </div>
+
+  <div class="tips-box" id="tipsBox">
+    <strong>How Strong Players Remember Played Cards (Nobody Memorizes All 52!):</strong>
+    <ul>
+      <li><strong>Rule 1 — Count DOWN, Never Up:</strong> At Trick 1, check how many cards in your target suit are OUT (<code>13 &minus; (Your cards + Dummy's cards)</code>). Say <em>"5 out"</em>. When 2 drop on Trick 2, say <em>"3 left"</em>. When 2 more drop, say <em>"1 left!"</em></li>
+      <li><strong>Rule 2 — Track Only Honours (A K Q J 10) + Voids:</strong> Ignore small spots (2&ndash;7) early on. Just mentally tick off <em>"A gone, K gone &rarr; Q is now BOSS!"</em></li>
+      <li><strong>Rule 3 — Spot Voids Instantly:</strong> Whenever West or East throws a different suit, flash a mental red light: <em>"West is OUT of diamonds!"</em></li>
+    </ul>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left: Green Felt Table + Dummy & South -->
+    <div class="panel">
+      <div class="hand-strip dummy-strip">
+        <div class="strip-head"><span>Dummy (North — Visible)</span><span id="dummySuitHint"></span></div>
+        <div class="card-fan" id="dummyFan"></div>
+      </div>
+
+      <div class="felt-arena">
+        <div class="felt-slot felt-n"><span class="felt-lbl">North (Dummy)</span><div id="feltN"></div></div>
+        <div class="felt-slot felt-w"><span class="felt-lbl">West</span><div id="feltW"></div></div>
+        <div class="felt-c">
+          <div style="font-size:0.9rem;font-weight:900;color:#ffffff;" id="feltTitle">Ready</div>
+          <div style="font-size:0.75rem;color:#a7f3d0;font-weight:700;margin-top:2px;" id="feltSub">Click Start Round</div>
+        </div>
+        <div class="felt-slot felt-e"><span class="felt-lbl">East</span><div id="feltE"></div></div>
+        <div class="felt-slot felt-s"><span class="felt-lbl">South (You)</span><div id="feltS"></div></div>
+      </div>
+
+      <div class="hand-strip south-strip">
+        <div class="strip-head"><span>South (Your Hand)</span><span id="southSuitHint"></span></div>
+        <div class="card-fan" id="southFan"></div>
+      </div>
+    </div>
+
+    <!-- Right: Watch Controls + Quiz -->
+    <div class="panel">
+      <div class="phase-box" id="phaseBox">
+        <div class="phase-head" id="phaseHead">Trick-1 Study Pause</div>
+        <div id="phaseText">Study Dummy &amp; your hand for 3 seconds, count your target suit, then click <strong>Watch Tricks Play</strong>!</div>
+      </div>
+
+      <div class="anchor-strip" id="anchorStrip"></div>
+
+      <div class="grp" id="playControls" style="margin-bottom:12px;">
+        <button class="btn primary" id="startPlayBtn">Watch Tricks Play &rarr;</button>
+        <button class="btn primary" id="stepTrickBtn" style="display:none;">Next Trick &rarr;</button>
+        <button class="btn" id="newDealBtn">&#8635; Deal Fresh Hand</button>
+      </div>
+
+      <div class="quiz-area" id="quizArea">
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div id="quizInputs"></div>
+        <div class="grp" id="quizActions"></div>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "sayc_recall_gym_v1";
+
+const SUIT_SVGS = {
+  S: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-300.375,-343.5)"><path fill="#000000" d="M 420.37498,349.55102 C 360.40052,390.08152 320.37505,467.57634 320.375,514.71623 C 320.375,539.21657 340.29885,560.81235 366.92151,560.81235 C 388.48053,560.81235 406.86151,541.23743 406.86146,514.26579 C 406.86146,510.20054 408.9958,508.40994 410.76536,508.40994 C 413.08604,508.40994 415.42002,511.71285 415.42002,518.01954 C 415.42002,533.65083 407.57185,573.31705 396.95155,597.44898 C 403.08128,595.63666 411.25603,593.8454 420.37498,593.8454 C 429.49402,593.8454 437.81882,595.63666 443.94856,597.44898 C 433.32825,573.31705 425.48008,533.65083 425.48008,518.01954 C 425.48008,511.71285 427.81406,508.40994 430.13474,508.40994 C 431.9043,508.40994 433.88849,510.20054 433.88849,514.26579 C 433.88854,541.23743 452.41957,560.81235 473.97859,560.81235 C 500.60125,560.81235 520.375,539.21657 520.375,514.71623 C 520.37505,467.57634 480.34948,390.08152 420.37498,349.55102 z"/></g></svg>`,
+  H: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#dc2626" d="M 352.8827,357.0625 C 314.8623,357.0625 300.05446,382.83029 300.05446,404.94657 C 300.05446,473.68557 361.30309,555.43738 408.18327,599.0625 C 455.0631,555.43738 516.25824,473.68557 516.25824,404.94657 C 516.25824,382.83029 501.45023,357.0625 463.42998,357.0625 C 432.79932,357.0625 413.07369,377.65274 413.07369,398.82 C 413.07369,405.21367 415.04039,412.95412 408.18327,412.95412 C 401.32596,412.95412 403.23901,405.21367 403.23901,398.82 C 403.23901,377.65274 383.51321,357.0625 352.8827,357.0625 z"/></g></svg>`,
+  D: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>`,
+  C: `<svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#16a34a" d="M 408.15639,368.79905 C 379.39014,368.79906 356.02769,392.16149 356.02769,420.92775 C 356.02772,441.41782 367.85955,459.15021 385.07688,467.65086 C 390.25818,470.20901 384.60395,476.8313 380.79941,472.53939 C 371.24485,461.76088 357.31062,454.95947 341.78513,454.95947 C 313.01888,454.95946 289.65635,478.32191 289.65635,507.08817 C 289.65635,535.85443 313.01903,559.16987 341.78513,559.16987 C 370.33092,559.16987 393.61306,536.20881 393.91384,507.74624 C 393.96721,502.69704 401.7167,502.17398 401.7167,508.96838 C 401.7167,519.66771 391.43054,576.49172 385.92297,587.32595 C 391.9345,585.8101 401.95338,584.55266 408.15639,584.55265 C 414.35941,584.55266 424.37829,585.8101 430.38982,587.32595 C 424.88225,576.49172 414.59609,519.66771 414.59609,508.96838 C 414.59609,502.17398 422.34558,502.69704 422.39895,507.74624 C 422.69973,536.20881 445.98193,559.16987 474.52765,559.16987 C 503.29392,559.16987 526.65632,535.85443 526.65635,507.08817 C 526.65635,478.32191 503.29392,454.95946 474.52765,454.95947 C 459.00226,454.95947 445.06794,461.76088 435.51338,472.53939 C 431.70884,476.8313 426.05461,470.20901 431.23591,467.65086 C 448.45324,459.15021 460.28507,441.41782 460.28509,420.92775 C 460.28509,392.16149 436.92265,368.79906 408.15639,368.79905 z"/></g></svg>`
+};
+
+const SUITS = ["S","H","D","C"];
+const SUIT_NAME = { S:"Spades", H:"Hearts", D:"Diamonds", C:"Clubs" };
+const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+const RANK_VAL = { A:14,K:13,Q:12,J:11,T:10,"9":9,"8":8,"7":7,"6":6,"5":5,"4":4,"3":3,"2":2 };
+const NEXT = { N:"E", E:"S", S:"W", W:"N" };
+
+function fmtSuit(st) { return `<span class="suit-${st.toLowerCase()}">${SUIT_SVGS[st]} ${SUIT_NAME[st]}</span>`; }
+function fmtCard(c) {
+  const rk = c.rank === "T" ? "10" : c.rank;
+  return `<span class="suit-${c.suit.toLowerCase()}">${SUIT_SVGS[c.suit]}${rk}</span>`;
+}
+function cardElHTML(c, cls = "") {
+  const rk = c.rank === "T" ? "10" : c.rank;
+  return `<div class="fan-card suit-${c.suit.toLowerCase()} ${cls}">
+    <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[c.suit]}</div>
+    <div class="fc-bot">${SUIT_SVGS[c.suit]}</div>
+  </div>`;
+}
+
+/* ===== STATS ===== */
+function loadStats() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return { total: 0, right: 0, streak: 0, bestStreak: 0, bestPct: 0 };
+}
+let stats = loadStats();
+function saveStats() {
+  if (stats.total > 0) {
+    const pct = Math.round((stats.right / stats.total) * 100);
+    if (stats.total >= 5 && pct > (stats.bestPct || 0)) stats.bestPct = pct;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+}
+function updateStatsUI() {
+  const pct = stats.total ? Math.round((stats.right / stats.total) * 100) : 0;
+  document.getElementById("accPill").textContent = stats.total ? `Score: ${stats.right} / ${stats.total} (${pct}%)` : "Score: 0 / 0";
+  document.getElementById("streakPill").textContent = `Streak: ${stats.streak} (Best: ${stats.bestStreak})`;
+}
+
+/* ===== DEAL & REALISTIC TRICK SIMULATOR ===== */
+let mode = "boss";
+let round = null;
+let playTimer = null;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function sortHand(cards) {
+  return cards.slice().sort((a,b) => SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit) || b.val - a.val);
+}
+
+function generateRound() {
+  if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+  // Build fresh 52-card deck
+  const deck = [];
+  for (const s of SUITS) for (const r of RANKS) deck.push({ suit:s, rank:r, val:RANK_VAL[r], code:s+r });
+  const shuf = shuffle(deck);
+  const initHands = {
+    N: sortHand(shuf.slice(0, 13)),
+    E: sortHand(shuf.slice(13, 26)),
+    S: sortHand(shuf.slice(26, 39)),
+    W: sortHand(shuf.slice(39, 52))
+  };
+
+  // Pick a target suit where NS hold 6–9 cards (realistic working suit / trump suit)
+  const suitCountsNS = SUITS.map(st => ({
+    st,
+    ns: initHands.N.filter(c=>c.suit===st).length + initHands.S.filter(c=>c.suit===st).length
+  })).sort((a,b) => Math.abs(b.ns - 7.5) < Math.abs(a.ns - 7.5) ? 1 : -1);
+  const targetSuit = suitCountsNS[0].st;
+
+  // Simulate 4 to 6 realistic tricks (mixing target suit + side suits so honours drop naturally!)
+  const numTricks = mode === "count" ? (3 + Math.floor(Math.random() * 3)) : (4 + Math.floor(Math.random() * 3));
+  const simHands = {
+    N: initHands.N.slice(), E: initHands.E.slice(), S: initHands.S.slice(), W: initHands.W.slice()
+  };
+
+  const tricks = [];
+  let leader = "W";
+  let targetLedTimes = 0;
+
+  for (let t = 1; t <= numTricks; t++) {
+    // Encourage leading the target suit 2-3 times so the recall question is rich & meaningful!
+    const lHand = simHands[leader];
+    let leadCard;
+    const hasTarget = lHand.filter(c => c.suit === targetSuit);
+    if (hasTarget.length && (targetLedTimes < 2 && (t === 2 || t === 4 || Math.random() < 0.6))) {
+      targetLedTimes++;
+      // Play top honour or medium card realistically
+      leadCard = hasTarget[0].val >= 12 ? hasTarget[0] : hasTarget[Math.floor(Math.random() * hasTarget.length)];
+    } else {
+      // Pick a high honour or longest suit card
+      const other = lHand.filter(c => c.suit !== targetSuit);
+      const pool = other.length ? other : lHand;
+      const hi = pool.filter(c => c.val >= 12);
+      leadCard = hi.length && Math.random() < 0.65 ? hi[Math.floor(Math.random() * hi.length)] : pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    const tc = [];
+    let seat = leader;
+    for (let k = 0; k < 4; k++) {
+      let chosen;
+      if (k === 0) {
+        chosen = leadCard;
+      } else {
+        const h = simHands[seat];
+        const inSuit = h.filter(c => c.suit === leadCard.suit);
+        if (inSuit.length) {
+          // Realistic card play: 3rd/4th seat often plays high if able, 2nd seat low
+          const curMax = Math.max(...tc.filter(x => x.card.suit === leadCard.suit).map(x => x.card.val));
+          const beaters = inSuit.filter(c => c.val > curMax);
+          if (k >= 2 && beaters.length) chosen = k === 3 ? beaters[beaters.length - 1] : beaters[0];
+          else chosen = inSuit[inSuit.length - 1];
+        } else {
+          // Void! Discard lowest card
+          chosen = h.slice().sort((a,b) => a.val - b.val)[0];
+        }
+      }
+      simHands[seat] = simHands[seat].filter(c => c.code !== chosen.code);
+      tc.push({ seat, card: chosen, showedOut: k > 0 && chosen.suit !== leadCard.suit });
+      seat = NEXT[seat];
+    }
+    // Determine winner (NT-style highest in led suit for crisp suit-tracking)
+    const ledCards = tc.filter(x => x.card.suit === leadCard.suit);
+    const win = ledCards.sort((a,b) => b.card.val - a.card.val)[0];
+    tricks.push({ num: t, ledSuit: leadCard.suit, cards: tc, winner: win.seat });
+    leader = win.seat;
+  }
+
+  // Pick exact quiz question type
+  let qType = mode;
+  if (mode === "mixed") {
+    const voidFound = tricks.some(tr => tr.ledSuit === targetSuit && tr.cards.some(x => x.showedOut && (x.seat === "W" || x.seat === "E")));
+    const pool = voidFound ? ["boss", "honours", "count", "void"] : ["boss", "honours", "count"];
+    qType = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // Compute ground truth after all `numTricks`
+  const playedTarget = [];
+  tricks.forEach(tr => tr.cards.forEach(x => { if (x.card.suit === targetSuit) playedTarget.push({ ...x.card, seat: x.seat, trick: tr.num }); }));
+  const playedCodes = new Set(playedTarget.map(x => x.code));
+  const remainingTarget = RANKS.map(r => ({ suit: targetSuit, rank: r, val: RANK_VAL[r], code: targetSuit + r })).filter(c => !playedCodes.has(c.code));
+  const bossCard = remainingTarget.length ? remainingTarget[0] : null;
+  const oppRemCount = simHands.W.filter(c => c.suit === targetSuit).length + simHands.E.filter(c => c.suit === targetSuit).length;
+  const playedHonours = ["A","K","Q","J","T"].filter(r => playedCodes.has(targetSuit + r));
+  const wVoid = tricks.some(tr => tr.ledSuit === targetSuit && tr.cards.some(x => x.seat === "W" && x.showedOut));
+  const eVoid = tricks.some(tr => tr.ledSuit === targetSuit && tr.cards.some(x => x.seat === "E" && x.showedOut));
+
+  // If bossCard is null (all 13 cards played!), switch to honours mode automatically
+  if (qType === "boss" && !bossCard) qType = "honours";
+
+  round = {
+    initHands,
+    curHands: { N: initHands.N.slice(), S: initHands.S.slice() },
+    playedNS: new Set(),
+    targetSuit,
+    nsInitCount: initHands.N.filter(c=>c.suit===targetSuit).length + initHands.S.filter(c=>c.suit===targetSuit).length,
+    tricks,
+    shownIdx: 0,
+    qType,
+    bossCard,
+    playedHonours,
+    oppRemCount,
+    wVoid, eVoid,
+    selectedHonours: new Set(),
+    answered: false
+  };
+
+  renderInitialState();
+}
+
+function renderNSFans() {
+  ["N","S"].forEach(seat => {
+    const el = document.getElementById(seat === "N" ? "dummyFan" : "southFan");
+    let html = "", prevS = null;
+    round.initHands[seat].forEach(c => {
+      const gap = (prevS && prevS !== c.suit) ? "suit-gap" : "";
+      prevS = c.suit;
+      const ghost = round.playedNS.has(c.code) ? "played-ghost" : "";
+      html += cardElHTML(c, `${gap} ${ghost}`);
+    });
+    el.innerHTML = html;
+  });
+  const ts = round.targetSuit;
+  const nCnt = round.initHands.N.filter(c=>c.suit===ts).length;
+  const sCnt = round.initHands.S.filter(c=>c.suit===ts).length;
+  document.getElementById("dummySuitHint").innerHTML = `${nCnt} ${SUIT_SVGS[ts]}`;
+  document.getElementById("southSuitHint").innerHTML = `${sCnt} ${SUIT_SVGS[ts]}`;
+}
+
+function clearFelt() {
+  ["N","W","E","S"].forEach(s => {
+    document.getElementById("felt" + s).innerHTML = `<div class="felt-empty">${s}</div>`;
+  });
+}
+
+function renderInitialState() {
+  renderNSFans();
+  clearFelt();
+  const ts = round.targetSuit;
+  const outStart = 13 - round.nsInitCount;
+
+  document.getElementById("feltTitle").textContent = `${round.tricks.length} Tricks Queued`;
+  document.getElementById("feltSub").innerHTML = `Track ${fmtSuit(ts)}`;
+
+  document.getElementById("phaseBox").className = "phase-box";
+  document.getElementById("phaseHead").textContent = "Trick-1 Study Pause";
+  document.getElementById("phaseText").innerHTML = `Focus on <strong>${fmtSuit(ts)}</strong>! You &amp; Dummy hold <strong>${round.nsInitCount}</strong> cards, so opponents start with <strong>${outStart}</strong>. Watch carefully as ${round.tricks.length} tricks play out — no cheat sheet during the quiz!`;
+
+  document.getElementById("anchorStrip").innerHTML = `
+    <span class="anchor-pill">Target Suit: ${fmtSuit(ts)}</span>
+    <span class="anchor-pill">NS Hold: ${round.nsInitCount}</span>
+    <span class="anchor-pill">Opponents Start With: ${outStart}</span>
+  `;
+
+  document.getElementById("startPlayBtn").style.display = "inline-block";
+  document.getElementById("startPlayBtn").disabled = false;
+  document.getElementById("stepTrickBtn").style.display = "none";
+  document.getElementById("quizArea").classList.remove("show");
+  document.getElementById("feedbackBox").className = "feedback";
+}
+
+function showTrickAt(idx) {
+  const tr = round.tricks[idx];
+  clearFelt();
+  tr.cards.forEach(x => {
+    if (x.seat === "N" || x.seat === "S") round.playedNS.add(x.card.code);
+    const vCls = x.showedOut ? "felt-sz void-flash" : "felt-sz";
+    document.getElementById("felt" + x.seat).innerHTML = cardElHTML(x.card, vCls);
+  });
+  renderNSFans();
+  document.getElementById("feltTitle").textContent = `Trick ${tr.num} / ${round.tricks.length}`;
+  document.getElementById("feltSub").innerHTML = `Led: ${SUIT_SVGS[tr.ledSuit]} &bull; Won: ${tr.winner}`;
+}
+
+function startPlayback() {
+  document.getElementById("startPlayBtn").style.display = "none";
+  const speed = document.getElementById("speedSel").value;
+  document.getElementById("phaseHead").textContent = "Tricks Playing — Watch Carefully!";
+  document.getElementById("phaseText").innerHTML = `Track every ${fmtSuit(round.targetSuit)} card as it hits the green felt&hellip;`;
+
+  if (speed === "manual") {
+    round.shownIdx = 0;
+    showTrickAt(0);
+    const sb = document.getElementById("stepTrickBtn");
+    sb.style.display = "inline-block";
+    sb.textContent = round.tricks.length > 1 ? "Next Trick →" : "Freeze & Quiz →";
+    return;
+  }
+
+  const ms = parseInt(speed, 10);
+  let i = 0;
+  function tick() {
+    if (i < round.tricks.length) {
+      showTrickAt(i);
+      i++;
+      playTimer = setTimeout(tick, ms);
+    } else {
+      enterQuizPhase();
+    }
+  }
+  tick();
+}
+
+function stepManual() {
+  round.shownIdx++;
+  if (round.shownIdx < round.tricks.length) {
+    showTrickAt(round.shownIdx);
+    const sb = document.getElementById("stepTrickBtn");
+    sb.textContent = (round.shownIdx === round.tricks.length - 1) ? "Freeze & Quiz →" : "Next Trick →";
+  } else {
+    document.getElementById("stepTrickBtn").style.display = "none";
+    enterQuizPhase();
+  }
+}
+
+function enterQuizPhase() {
+  clearFelt();
+  document.getElementById("feltTitle").textContent = "FREEZE!";
+  document.getElementById("feltSub").textContent = "Recall from memory";
+  document.getElementById("phaseBox").className = "phase-box freeze";
+  document.getElementById("phaseHead").textContent = `Memory Check After Trick ${round.tricks.length}`;
+  document.getElementById("phaseText").textContent = "The tricks have been turned face-down. Answer from memory!";
+
+  const qa = document.getElementById("quizArea");
+  qa.classList.add("show");
+  const qEl = document.getElementById("quizQuestion");
+  const inEl = document.getElementById("quizInputs");
+  const actEl = document.getElementById("quizActions");
+  inEl.innerHTML = ""; actEl.innerHTML = "";
+
+  const ts = round.targetSuit;
+
+  if (round.qType === "boss") {
+    qEl.innerHTML = `Which card is currently the <strong>HIGHEST REMAINING (BOSS)</strong> card in ${fmtSuit(ts)}?`;
+    const endIdx = Math.max(8, RANKS.indexOf(round.bossCard.rank) + 1);
+    const candidates = RANKS.slice(0, endIdx);
+    let html = `<div class="card-choice-row">`;
+    candidates.forEach(r => {
+      const c = { suit: ts, rank: r, val: RANK_VAL[r], code: ts + r };
+      const rk = r === "T" ? "10" : r;
+      html += `<button class="card-choice suit-${ts.toLowerCase()}" data-rank="${r}">
+        <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[ts]}</div>
+        <div class="fc-bot">${SUIT_SVGS[ts]}</div>
+      </button>`;
+    });
+    html += `</div>`;
+    inEl.innerHTML = html;
+    inEl.querySelectorAll(".card-choice").forEach(btn => {
+      btn.addEventListener("click", () => gradeBoss(btn.dataset.rank));
+    });
+  } else if (round.qType === "honours") {
+    qEl.innerHTML = `Click <strong>ALL honours</strong> in ${fmtSuit(ts)} that have <strong>ALREADY BEEN PLAYED</strong> (or click None if 0 dropped):`;
+    let html = `<div class="card-choice-row">`;
+    ["A","K","Q","J","T"].forEach(r => {
+      const rk = r === "T" ? "10" : r;
+      html += `<button class="card-choice suit-${ts.toLowerCase()}" data-rank="${r}">
+        <div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[ts]}</div>
+        <div class="fc-bot">${SUIT_SVGS[ts]}</div>
+      </button>`;
+    });
+    html += `</div>`;
+    inEl.innerHTML = html;
+    inEl.querySelectorAll(".card-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (round.answered) return;
+        const r = btn.dataset.rank;
+        if (round.selectedHonours.has(r)) { round.selectedHonours.delete(r); btn.classList.remove("selected"); }
+        else { round.selectedHonours.add(r); btn.classList.add("selected"); }
+      });
+    });
+    actEl.innerHTML = `<button class="btn green" id="submitHonoursBtn">Check My Radar</button>`;
+    document.getElementById("submitHonoursBtn").addEventListener("click", gradeHonours);
+  } else if (round.qType === "count") {
+    qEl.innerHTML = `How many ${fmtSuit(ts)} are <strong>STILL HELD BY THE OPPONENTS (W + E)</strong> right now?`;
+    const maxNum = Math.max(7, 13 - round.nsInitCount);
+    let html = `<div class="num-choice-row">`;
+    for (let n = 0; n <= maxNum; n++) html += `<button class="num-btn" data-num="${n}">${n}</button>`;
+    html += `</div>`;
+    inEl.innerHTML = html;
+    inEl.querySelectorAll(".num-btn").forEach(btn => {
+      btn.addEventListener("click", () => gradeCount(parseInt(btn.dataset.num, 10)));
+    });
+  } else {
+    qEl.innerHTML = `Did either opponent <strong>SHOW OUT (VOID)</strong> in ${fmtSuit(ts)} during the play?`;
+    inEl.innerHTML = `<div class="num-choice-row">
+      <button class="num-btn" data-v="W">West Void</button>
+      <button class="num-btn" data-v="E">East Void</button>
+      <button class="num-btn" data-v="B">Both Void</button>
+      <button class="num-btn" data-v="N">Neither</button>
+    </div>`;
+    inEl.querySelectorAll(".num-btn").forEach(btn => {
+      btn.addEventListener("click", () => gradeVoid(btn.dataset.v));
+    });
+  }
+}
+
+function buildReceiptHTML() {
+  const ts = round.targetSuit;
+  const rows = round.tricks.map(tr => {
+    const seq = tr.cards.map(x => {
+      const hi = x.card.suit === ts ? `<strong>${x.seat}:${fmtCard(x.card)}</strong>` : `<span style="opacity:0.65;">${x.seat}:${fmtCard(x.card)}</span>`;
+      const vd = (tr.ledSuit === ts && x.showedOut) ? ` <span style="color:#fcd34d;">(VOID!)</span>` : "";
+      return hi + vd;
+    }).join(" &nbsp; ");
+    return `<div class="receipt-row">T${tr.num}: ${seq}</div>`;
+  }).join("");
+  return `<div class="receipt-box"><strong>Visual Receipt (Target ${fmtSuit(ts)} Highlighted):</strong>${rows}</div>`;
+}
+
+function finishQuiz(ok, headline, detail) {
+  round.answered = true;
+  stats.total++;
+  if (ok) {
+    stats.right++; stats.streak++;
+    if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+  } else {
+    stats.streak = 0;
+  }
+  saveStats();
+  updateStatsUI();
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${ok ? "ok" : "err"}`;
+  fb.innerHTML = `
+    <h3>${headline}</h3>
+    <div>${detail}</div>
+    ${buildReceiptHTML()}
+    <div style="margin-top:10px;"><button class="btn primary" id="nextRoundBtn">Next Random Hand &rarr;</button></div>
+  `;
+  document.getElementById("nextRoundBtn").addEventListener("click", generateRound);
+}
+
+function gradeBoss(rank) {
+  if (round.answered) return;
+  const correctRank = round.bossCard.rank;
+  const ok = rank === correctRank;
+  document.querySelectorAll(".card-choice").forEach(b => {
+    b.classList.add("locked");
+    if (b.dataset.rank === correctRank) b.classList.add("ans-ok");
+    else if (b.dataset.rank === rank && !ok) b.classList.add("ans-err");
+  });
+  const bcHTML = fmtCard(round.bossCard);
+  finishQuiz(ok,
+    ok ? `Sharp Memory! ${bcHTML} is the Boss Card!` : `Not Quite — ${bcHTML} is the Highest Remaining Card`,
+    `Every card higher than ${bcHTML} has already been played, making ${bcHTML} the master winner right now.`
+  );
+}
+
+function gradeHonours() {
+  if (round.answered) return;
+  const truth = new Set(round.playedHonours);
+  const picked = round.selectedHonours;
+  const ok = truth.size === picked.size && [...truth].every(x => picked.has(x));
+  document.querySelectorAll(".card-choice").forEach(b => {
+    b.classList.add("locked");
+    b.classList.remove("selected");
+    const r = b.dataset.rank;
+    if (truth.has(r) && picked.has(r)) b.classList.add("ans-ok");
+    else if (!truth.has(r) && picked.has(r)) b.classList.add("ans-err");
+    else if (truth.has(r) && !picked.has(r)) b.classList.add("ans-miss");
+  });
+  document.getElementById("submitHonoursBtn").disabled = true;
+  const listStr = round.playedHonours.length
+    ? round.playedHonours.map(r => fmtCard({ suit: round.targetSuit, rank: r })).join(", ")
+    : "<strong>None (0 honours dropped)</strong>";
+  finishQuiz(ok,
+    ok ? "Spot-On Honour Radar!" : "Missed One on the Radar",
+    `Played honours in ${fmtSuit(round.targetSuit)}: ${listStr}.`
+  );
+}
+
+function gradeCount(num) {
+  if (round.answered) return;
+  const ok = num === round.oppRemCount;
+  document.querySelectorAll(".num-btn").forEach(b => {
+    b.disabled = true;
+    const v = parseInt(b.dataset.num, 10);
+    if (v === round.oppRemCount) b.classList.add("ans-ok");
+    else if (v === num && !ok) b.classList.add("ans-err");
+  });
+  const startOut = 13 - round.nsInitCount;
+  const oppPlayed = startOut - round.oppRemCount;
+  finishQuiz(ok,
+    ok ? `Exact Count! ${round.oppRemCount} Left Out!` : `Actual Count: ${round.oppRemCount} Left Out`,
+    `Opponents started with <strong>${startOut}</strong>, played <strong>${oppPlayed}</strong> during Tricks 1&ndash;${round.tricks.length}, leaving <strong>${round.oppRemCount}</strong> still out.`
+  );
+}
+
+function gradeVoid(v) {
+  if (round.answered) return;
+  const truth = (round.wVoid && round.eVoid) ? "B" : round.wVoid ? "W" : round.eVoid ? "E" : "N";
+  const ok = v === truth;
+  const labels = { W:"West showed out", E:"East showed out", B:"Both showed out", N:"Neither showed out" };
+  document.querySelectorAll(".num-btn").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.v === truth) b.classList.add("ans-ok");
+    else if (b.dataset.v === v && !ok) b.classList.add("ans-err");
+  });
+  finishQuiz(ok,
+    ok ? `Eagle Eye! (${labels[truth]})` : `Actually: ${labels[truth]}`,
+    `Spotting voids instantly tells you how the remaining cards in ${fmtSuit(round.targetSuit)} split.`
+  );
+}
+
+/* ===== EVENTS ===== */
+document.querySelectorAll("#modeGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    generateRound();
+  });
+});
+document.getElementById("startPlayBtn").addEventListener("click", startPlayback);
+document.getElementById("stepTrickBtn").addEventListener("click", stepManual);
+document.getElementById("newDealBtn").addEventListener("click", generateRound);
+document.getElementById("tipsBtn").addEventListener("click", () => document.getElementById("tipsBox").classList.toggle("show"));
+
+updateStatsUI();
+generateRound();
+</script>
+</body>
+</html>
