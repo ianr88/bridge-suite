@@ -1,8 +1,9 @@
-const CACHE_NAME = "sayc-bridge-suite-v11";
+const CACHE_NAME = "sayc-bridge-suite-v12";
 const PRECACHE_URLS = [
   "./",
   "./audrey_grant_planner.html",
   "./bergen_eval_trainer.html",
+  "./bidding_mastery_v2_trainer.html",
   "./bridge_bidding_traffic_lights.html",
   "./bridge_chat_lingo_guide.html",
   "./bridge_length_vs_shortness_points.html",
@@ -15,6 +16,7 @@ const PRECACHE_URLS = [
   "./bridge_traffic_lights_cheat_sheet.html",
   "./card_memory_trainer.html",
   "./card_play_simulator.html",
+  "./card_play_simulator_v2.html",
   "./competitive_bidding_trainer.html",
   "./declarer_play_trainer.html",
   "./defensive_signals_trainer.html",
