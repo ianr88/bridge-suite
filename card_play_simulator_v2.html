@@ -101,6 +101,41 @@
   .coach-alert.show { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .coach-alert strong { color: #fde68a; }
 
+  .mem-card {
+    display: none; margin-bottom: 12px; padding: 13px 15px; border-radius: 10px;
+    background: #131229; border: 2px solid #818cf8; color: #e0e7ff; font-size: 0.9rem;
+  }
+  .mem-card.show { display: block; }
+  .mem-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .mem-head strong { color: #c7d2fe; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mem-q { font-size: 1rem; font-weight: 800; color: #ffffff; margin-bottom: 10px; }
+  .mem-choices { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
+  .mem-num-btn {
+    min-width: 46px; padding: 8px 12px; font-size: 0.96rem; font-weight: 800;
+    border-radius: 7px; border: 1.5px solid #4f46e5; background: #1e1b4b; color: #ffffff; cursor: pointer;
+  }
+  .mem-num-btn:hover:not(:disabled) { background: #312e81; border-color: #a5b4fc; }
+  .mem-num-btn.ans-ok  { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .mem-num-btn.ans-err { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .mem-card-btn {
+    cursor: pointer; border: 2px solid #cbd5e1; border-radius: 7px; background: #ffffff;
+    width: 48px; height: 68px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3px 4px; transition: transform 0.1s;
+  }
+  .mem-card-btn:hover:not(:disabled) { transform: translateY(-4px); border-color: #60a5fa; }
+  .mem-card-btn.ans-ok  { border: 3px solid #22c55e; background: #dcfce7; }
+  .mem-card-btn.ans-err { border: 3px solid #ef4444; background: #fee2e2; }
+  .mem-card-btn.suit-s { color: #000000; } .mem-card-btn.suit-h { color: #dc2626; }
+  .mem-card-btn.suit-d { color: #0b28e2; } .mem-card-btn.suit-c { color: #16a34a; }
+  .mem-card-btn.suit-s svg path { fill: #000000 !important; }
+  .mem-card-btn.suit-h svg path { fill: #dc2626 !important; }
+  .mem-card-btn.suit-d svg path { fill: #0b28e2 !important; }
+  .mem-card-btn.suit-c svg path { fill: #16a34a !important; }
+  .mem-fb { margin-top: 8px; padding: 8px 10px; border-radius: 7px; font-size: 0.87rem; display: none; }
+  .mem-fb.show { display: block; }
+  .mem-fb.ok  { background: #072414; border: 1px solid #22c55e; color: #dcfce7; }
+  .mem-fb.err { background: #2a0e12; border: 1px solid #ef4444; color: #fee2e2; }
+
   .result-banner {
     display: none; margin-bottom: 12px; padding: 14px 16px; border-radius: 10px; font-size: 0.91rem;
   }
@@ -255,6 +290,7 @@
       <button class="btn" id="planBtn">Show Winning Plan</button>
     </div>
     <div class="ctrl-group">
+      <label class="toggle"><input type="checkbox" id="memCheckToggle" checked> Mid-Hand Memory Check</label>
       <label class="toggle"><input type="checkbox" id="coachToggle" checked> Live Coach</label>
       <label class="toggle"><input type="checkbox" id="peekToggle"> Peek All 4 Hands</label>
     </div>
@@ -266,6 +302,8 @@
     <div id="coachAlertText"></div>
     <button class="btn warn" id="coachUndoBtn">Undo Trick &amp; Fix</button>
   </div>
+
+  <div class="mem-card" id="memCheckCard"></div>
 
   <div class="result-banner" id="resultBanner"></div>
 
@@ -534,7 +572,8 @@ function cloneGame(g) {
     turn: g.turn, leader: g.leader, trickNum: g.trickNum,
     nsTricks: g.nsTricks, ewTricks: g.ewTricks,
     history: g.history.slice(), scriptIdx: Object.assign({}, g.scriptIdx),
-    partnerLedSuit: g.partnerLedSuit, dummyRevealed: g.dummyRevealed
+    partnerLedSuit: g.partnerLedSuit, dummyRevealed: g.dummyRevealed,
+    memDone: g.memDone, memPaused: false
   };
 }
 
@@ -551,9 +590,11 @@ function startDeal(idx) {
     nsTricks: 0, ewTricks: 0, history: [], undoStack: [],
     scriptIdx: { N: 0, E: 0, S: 0, W: 0 }, partnerLedSuit: null,
     dummyRevealed: openingSeat !== "S", // If South is on opening lead, Dummy opens right after Trick 1 lead!
+    memDone: false, memPaused: false,
     finished: false
   };
   document.getElementById("coachAlert").classList.remove("show");
+  document.getElementById("memCheckCard").classList.remove("show");
   document.getElementById("resultBanner").className = "result-banner";
   document.getElementById("planPanel").classList.remove("show");
   renderAll();
@@ -715,14 +756,103 @@ function playCard(seat, card, isHuman = false) {
         game.finished = true; game.trickCards = []; finishDeal();
       } else {
         game.trickNum++; game.trickCards = []; game.leader = win.seat; game.turn = win.seat;
-        renderAll(); scheduleNextBot();
+        if (game.trickNum === 6 && !game.memDone && document.getElementById("memCheckToggle").checked) {
+          triggerMidHandMemoryCheck();
+        } else {
+          renderAll(); scheduleNextBot();
+        }
       }
     }, 850);
   }
 }
 
+function triggerMidHandMemoryCheck() {
+  const d = DEALS[currentIdx];
+  game.memDone = true;
+  game.memPaused = true;
+  renderAll();
+  const box = document.getElementById("memCheckCard");
+  box.classList.add("show");
+  const suitNames = { S:"Spades", H:"Hearts", D:"Diamonds", C:"Clubs" };
+  const fmtS = st => `<span class="suit-${st.toLowerCase()}">${SUIT_SVGS[st]} ${suitNames[st]}</span>`;
+  const rankOrder = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+
+  if (d.role === "declarer" && d.trump) {
+    const t = d.trump;
+    const initNS = parsePBN(d.hands.N).filter(c=>c.suit===t).length + parsePBN(d.hands.S).filter(c=>c.suit===t).length;
+    const startOut = 13 - initNS;
+    const oppRem = game.hands.W.filter(c=>c.suit===t).length + game.hands.E.filter(c=>c.suit===t).length;
+    const maxBtn = Math.max(6, startOut);
+    let btns = "";
+    for (let n = 0; n <= maxBtn; n++) btns += `<button class="mem-num-btn" data-n="${n}">${n}</button>`;
+    box.innerHTML = `
+      <div class="mem-head"><strong>Active-Play Memory Check (Before Trick 6)</strong><button class="btn" id="memSkipBtn">Skip &rarr;</button></div>
+      <div class="mem-q">How many ${fmtS(t)} (trumps) are <u>STILL OUT</u> (held by West + East) right now?</div>
+      <div class="mem-choices">${btns}</div>
+      <div class="mem-fb" id="memFb"></div>
+    `;
+    box.querySelectorAll(".mem-num-btn").forEach(b => b.addEventListener("click", () => {
+      const pick = parseInt(b.dataset.n, 10);
+      const ok = pick === oppRem;
+      box.querySelectorAll(".mem-num-btn").forEach(x => {
+        x.disabled = true;
+        const v = parseInt(x.dataset.n, 10);
+        if (v === oppRem) x.classList.add("ans-ok");
+        else if (v === pick && !ok) x.classList.add("ans-err");
+      });
+      const fb = document.getElementById("memFb");
+      fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
+      fb.innerHTML = `<strong>${ok ? "Spot On!" : "Actual Count: " + oppRem + " left out."}</strong> Opponents started with <strong>${startOut}</strong>, played <strong>${startOut - oppRem}</strong> in Tricks 1&ndash;5, leaving <strong>${oppRem}</strong>. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
+    }));
+  } else {
+    const playedCodes = new Set();
+    const playedBySuit = { S:0, H:0, D:0, C:0 };
+    game.history.forEach(tr => tr.cards.forEach(x => { playedCodes.add(x.card.code); playedBySuit[x.card.suit]++; }));
+    const suitsByActivity = SUITS.slice()
+      .filter(st => rankOrder.some(r => !playedCodes.has(st + r)))
+      .sort((a,b) => playedBySuit[b] - playedBySuit[a]);
+    const st = suitsByActivity[0] || "D";
+    const bossRank = rankOrder.find(r => !playedCodes.has(st + r));
+    const endIdx = Math.max(7, rankOrder.indexOf(bossRank) + 1);
+    const cands = rankOrder.slice(0, endIdx);
+    let btns = cands.map(r => {
+      const rk = r === "T" ? "10" : r;
+      return `<button class="mem-card-btn suit-${st.toLowerCase()}" data-r="${r}"><div class="fc-top"><span class="fc-rank">${rk}</span>${SUIT_SVGS[st]}</div><div class="fc-bot">${SUIT_SVGS[st]}</div></button>`;
+    }).join("");
+    box.innerHTML = `
+      <div class="mem-head"><strong>Active-Play Memory Check (Before Trick 6)</strong><button class="btn" id="memSkipBtn">Skip &rarr;</button></div>
+      <div class="mem-q">Which card is currently the <u>HIGHEST REMAINING (BOSS)</u> card in ${fmtS(st)}?</div>
+      <div class="mem-choices">${btns}</div>
+      <div class="mem-fb" id="memFb"></div>
+    `;
+    box.querySelectorAll(".mem-card-btn").forEach(b => b.addEventListener("click", () => {
+      const pick = b.dataset.r;
+      const ok = pick === bossRank;
+      box.querySelectorAll(".mem-card-btn").forEach(x => {
+        x.disabled = true;
+        if (x.dataset.r === bossRank) x.classList.add("ans-ok");
+        else if (x.dataset.r === pick && !ok) x.classList.add("ans-err");
+      });
+      const fb = document.getElementById("memFb");
+      const bDisp = fmtCardHTML({ suit: st, rank: bossRank });
+      fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
+      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> Every higher ${fmtS(st)} has already been played. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
+    }));
+  }
+  document.getElementById("memSkipBtn").addEventListener("click", resumeFromMemoryCheck);
+}
+
+function resumeFromMemoryCheck() {
+  game.memPaused = false;
+  document.getElementById("memCheckCard").classList.remove("show");
+  renderAll();
+  scheduleNextBot();
+}
+
 function scheduleNextBot() {
-  if (game.finished) return;
+  if (game.finished || game.memPaused) return;
   if (!isHumanSeat(game.turn)) {
     botTimer = setTimeout(() => playCard(game.turn, chooseBotCard(game.turn), false), 360);
   }
@@ -734,6 +864,7 @@ function undoLastTrick() {
   Object.assign(game, game.undoStack.pop());
   game.finished = false;
   document.getElementById("coachAlert").classList.remove("show");
+  document.getElementById("memCheckCard").classList.remove("show");
   document.getElementById("resultBanner").className = "result-banner";
   document.getElementById("undoBtn").disabled = game.undoStack.length === 0;
   renderAll();
@@ -771,7 +902,7 @@ function renderHandInto(seat, elId, compact) {
     return;
   }
 
-  const isMyTurn = !game.finished && game.turn === seat && isHumanSeat(seat) && game.trickCards.length < 4;
+  const isMyTurn = !game.finished && !game.memPaused && game.turn === seat && isHumanSeat(seat) && game.trickCards.length < 4;
   const legCodes = new Set(isMyTurn ? legalCards(seat).map(c => c.code) : []);
   let html = `<div class="card-fan ${compact ? "compact" : ""}">`;
   let prevSuit = null;
@@ -853,11 +984,11 @@ function renderAll(trickWinSeat = null) {
   document.getElementById("planPanel").textContent = "Winning Plan: " + d.plan;
 
   const logEl = document.getElementById("trickLog");
-  logEl.innerHTML = game.history.length === 0 ? "Play Trick 1 to begin…" : game.history.slice().reverse().map(t => {
+  logEl.innerHTML = game.memPaused ? "Trick log hidden during Mid-Hand Memory Check…" : (game.history.length === 0 ? "Play Trick 1 to begin…" : game.history.slice().reverse().map(t => {
     const seq = t.cards.map(x => `${x.seat}:${fmtCardHTML(x.card)}`).join("  ");
     const col = (t.winner === "N" || t.winner === "S") ? "#86efac" : "#fca5a5";
     return `<div class="th-row"><span>T${String(t.num).padStart(2,"0")} &nbsp; ${seq}</span><strong style="color:${col};">Won: ${t.winner}</strong></div>`;
-  }).join("");
+  }).join(""));
   document.getElementById("undoBtn").disabled = game.undoStack.length === 0;
 }
 
