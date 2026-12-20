@@ -457,7 +457,7 @@ function generateRound() {
   let qType = mode;
   if (mode === "mixed") {
     const voidFound = tricks.some(tr => tr.ledSuit === targetSuit && tr.cards.some(x => x.showedOut && (x.seat === "W" || x.seat === "E")));
-    const pool = voidFound ? ["boss", "honours", "count", "void"] : ["boss", "honours", "count"];
+    const pool = (voidFound || Math.random() < 0.2) ? ["boss", "honours", "count", "void"] : ["boss", "honours", "count"];
     qType = pool[Math.floor(Math.random() * pool.length)];
   }
 
@@ -499,11 +499,10 @@ function renderNSFans() {
   ["N","S"].forEach(seat => {
     const el = document.getElementById(seat === "N" ? "dummyFan" : "southFan");
     let html = "", prevS = null;
-    round.initHands[seat].forEach(c => {
+    round.initHands[seat].filter(c => !round.playedNS.has(c.code)).forEach(c => {
       const gap = (prevS && prevS !== c.suit) ? "suit-gap" : "";
       prevS = c.suit;
-      const ghost = round.playedNS.has(c.code) ? "played-ghost" : "";
-      html += cardElHTML(c, `${gap} ${ghost}`);
+      html += cardElHTML(c, gap);
     });
     el.innerHTML = html;
   });
@@ -704,8 +703,14 @@ function enterQuizPhase() {
         else { round.selectedHonours.add(r); btn.classList.add("selected"); }
       });
     });
-    actEl.innerHTML = `<button class="btn green" id="submitHonoursBtn">Check My Radar</button>`;
+    actEl.innerHTML = `<button class="btn green" id="submitHonoursBtn">Check My Radar</button><button class="btn" id="noneHonoursBtn">None (0 Dropped)</button>`;
     document.getElementById("submitHonoursBtn").addEventListener("click", gradeHonours);
+    document.getElementById("noneHonoursBtn").addEventListener("click", () => {
+      if (round.answered) return;
+      round.selectedHonours.clear();
+      inEl.querySelectorAll(".card-choice").forEach(b => b.classList.remove("selected"));
+      gradeHonours();
+    });
   } else if (round.qType === "count") {
     qEl.innerHTML = `How many ${fmtSuit(ts)} are <strong>STILL HELD BY THE OPPONENTS (W + E)</strong> right now?`;
     const maxNum = Math.max(7, 13 - round.nsInitCount);
@@ -776,9 +781,12 @@ function gradeBoss(rank) {
     else if (b.dataset.rank === rank && !ok) b.classList.add("ans-err");
   });
   const bcHTML = fmtCard(round.bossCard);
+  const bossDetail = correctRank === "A"
+    ? `The Ace has not been played yet, making ${bcHTML} the master winner right now.`
+    : `Every card higher than ${bcHTML} has already been played, making ${bcHTML} the master winner right now.`;
   finishQuiz(ok,
     ok ? `Sharp Memory! ${bcHTML} is the Boss Card!` : `Not Quite — ${bcHTML} is the Highest Remaining Card`,
-    `Every card higher than ${bcHTML} has already been played, making ${bcHTML} the master winner right now.`
+    bossDetail
   );
 }
 
@@ -796,6 +804,8 @@ function gradeHonours() {
     else if (truth.has(r) && !picked.has(r)) b.classList.add("ans-miss");
   });
   document.getElementById("submitHonoursBtn").disabled = true;
+  const nb = document.getElementById("noneHonoursBtn");
+  if (nb) nb.disabled = true;
   const listStr = round.playedHonours.length
     ? round.playedHonours.map(r => fmtCard({ suit: round.targetSuit, rank: r })).join(", ")
     : "<strong>None (0 honours dropped)</strong>";

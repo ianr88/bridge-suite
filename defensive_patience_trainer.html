@@ -263,8 +263,8 @@
     <ul>
       <li><strong>1. Dummy on your RIGHT (East) holds <code>AQ</code> or <code>KJT</code>:</strong> Your honours sit <em>behind</em> Dummy! <strong>NEVER break that suit</strong> — exit passively and smash Dummy&rsquo;s honours when Declarer plays the suit! <em>(Exception: Cash your own outside <code>AK</code> immediately if Dummy has a running side suit for pitches!)</em></li>
       <li><strong>2. Dummy holds a 5+ card suit (<code>♦KJT52</code>):</strong> <strong>NEVER</strong> cash your Ace and lead another card in Dummy&rsquo;s long suit to set it up for Declarer! Lead through Dummy&rsquo;s <em>weakness</em> instead.</li>
-      <li><strong>3. Partner led a suit in No-Trump:</strong> <strong>RETURN Partner&rsquo;s suit</strong> unless Dummy clearly has double stoppers (<code>A9</code> after winning <code>Q</code>) AND you hold a solid honour sequence through Dummy&rsquo;s weak suit.</li>
-      <li><strong>4. Covering Honours:</strong> When Declarer leads an honour (<code>♠Q</code>) and you hold <code>♠KJT</code> behind it, <strong>SMASH it with <code>♠K</code>!</strong> With touching honours in Dummy (<code>QJ</code>), cover the <strong>second</strong> honour, not the first.</li>
+      <li><strong>3. Partner led a suit in No-Trump:</strong> <strong>RETURN Partner&rsquo;s suit</strong> unless Dummy clearly still holds a remaining stopper (<code>A9</code> after winning <code>Q</code>) AND you hold a solid honour sequence to attack Dummy&rsquo;s weak suit.</li>
+      <li><strong>4. Covering Honours:</strong> When Declarer leads an honour (<code>♠Q</code>) and you hold <code>♠KJT</code> behind it, <strong>SMASH it with <code>♠K</code>!</strong> With touching honours in Dummy (<code>QJ</code> or <code>QJ10</code>), cover the <strong>last</strong> touching honour, not the first.</li>
     </ul>
   </div>
 
@@ -363,19 +363,19 @@ const DEALS = [
     felt: {}, ledSuit: null,
     context: "Defense already won 3 tricks (♦A, ♥A, ♥K)! You are on lead at Trick 4.",
     prompt: "Need just ONE more trick to beat 4♠. Look at Dummy (East) — click your Trick-4 lead!",
-    hint: "You sit BEHIND Dummy (East). What happens if YOU lead a club vs. if Declarer has to lead clubs?",
-    best: ["H5", "DT", "D6", "D5"], alt: ["ST", "S6"],
-    rule: "Never lead away from KJxx into Dummy's AQxxx sitting on your right!",
-    explain: "Exit passively with ♥5 or a Diamond! Your ♣KJ sits OVER Dummy's ♣AQ987 — if you lead a club, Dummy wins ♣Q for free (4♠ =). Wait, and your ♣K automatically wins Trick #4 when Declarer plays clubs!"
+    hint: "You sit BEHIND Dummy (East). Never break clubs — and avoid leading diamonds into Dummy's void (ruff-and-sluff risk)! Exit with ♥5 or a trump.",
+    best: ["H5", "ST", "S6"], alt: [],
+    rule: "Never lead away from KJxx into Dummy's AQxxx — exit safely (♥5 or trump) without giving a ruff-and-sluff!",
+    explain: "Exit passively with ♥5 (Dummy's ♥Q is already high!) or a trump (♠10/♠6)! Your ♣KJ42 sits OVER Dummy's ♣AQ987 — leading clubs gifts Dummy a free ♣Q finesse (4♠ =), and leading a diamond into Dummy's void risks a fatal ruff-and-sluff if West has no diamonds left!"
   },
   {
     id: "t2", cat: "tenace", title: "Don't Break ♣A98 Into Dummy's ♣KJT3!",
     contract: "2♥ by West", dummySeat: "E",
-    dummy: "AQT8.64.A9.KJT3", south: "K74.Q75.KQ.A98",
+    dummy: "AQT.64.A9.KJT3", south: "K74.Q75.KQ.A98",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♦8 (you won ♦10). T2 you cashed ♦J. You are on lead at Trick 3!",
     prompt: "Keep attacking your established suit — don't help Dummy's clubs! Click your Trick-3 lead.",
-    hint: "You still hold ♦KQ, and Partner's ♣Q may be sitting over Dummy's ♣KJT3!",
+    hint: "You still hold ♦KQ, and your ♣A98 sits behind Dummy's ♣KJT3 — keep attacking diamonds and never break clubs!",
     best: ["DK", "DQ"], alt: [],
     rule: "Continue your solid ♦KQ — never lead from Axx into Dummy's KJT3!",
     explain: "Lead ♦K (or ♦Q) to knock out Dummy's ♦A and keep forcing Declarer! Cashing ♣A and leading a club sets up Dummy's ♣KJT3 for free discards."
@@ -390,31 +390,31 @@ const DEALS = [
     hint: "Never touch diamonds! Exit passively in hearts or spades.",
     best: ["H5", "H7", "H3", "ST", "S7", "S3"], alt: [],
     rule: "Passive Exit Rule: Let Declarer break diamonds into your ♦KJ6!",
-    explain: "Exit with a Heart or Spade! Sitting tight behind Dummy's ♦AQ84 guarantees your ♦K wins the setting trick when Declarer plays diamonds."
+    explain: "Exit with a Heart or Spade! Sitting tight behind Dummy's ♦AQ84 protects your ♦K as the setting trick whenever Declarer needs a diamond finesse."
   },
   {
     id: "t4", cat: "tenace", title: "Sitting Behind Dummy's ♥AQ75 With ♥K96",
     contract: "4♠ by West", dummySeat: "E",
-    dummy: "983.AQ75.K4.862", south: "74.K96.J962.T53",
+    dummy: "983.AQ75.4.86", south: "74.K96.J96.T5",
     felt: {}, ledSuit: null,
     context: "Defense won the first 3 tricks (♣A, ♣K, and ♦Q to your ♦K). You are on lead at Trick 4!",
     prompt: "You already have 3 tricks against 4♠! Look at Dummy's ♥AQ75 — click your Trick-4 lead.",
     hint: "Never lead hearts away from ♥K96 into Dummy's ♥AQ75! Exit safely in trumps or clubs.",
-    best: ["S7", "S4", "CT", "C5", "C3"], alt: ["D9", "D6", "D2"],
+    best: ["S7", "S4", "CT", "C5"], alt: ["D9", "D6"],
     rule: "Hands Off Dummy's AQ! Exit passively in trumps or a neutral suit.",
-    explain: "Exit with a Spade or Club! Leading hearts gives Dummy a free finesse for ♥Q and lets 4♠ make; waiting guarantees your ♥K wins the setting trick."
+    explain: "Exit with a Spade or Club! Leading hearts gives Dummy a free finesse for ♥Q and lets 4♠ make; waiting protects your ♥K as the setting trick."
   },
   {
     id: "t5", cat: "tenace", title: "Contrast Trap: Lead THROUGH Dummy's Weak ♥84 When Dummy Is on Your LEFT!",
     contract: "4♠ by East", dummySeat: "W",
-    dummy: "A96.84.QJ85.KT4", south: "73.KQJ6.962.853",
+    dummy: "A96.84.QJ8.KT4", south: "73.KQJ6.96.853",
     felt: {}, ledSuit: null,
     context: "East is Declarer, West is Dummy (on your LEFT!). T1 Partner led ♦A, T2 ♦4 to your ♦K. You are on lead at Trick 3!",
     prompt: "Notice Dummy (West) is on your LEFT with weak ♥84! What should you attack NOW?",
-    hint: "Leading THROUGH strength (Dummy on right) is bad; leading THROUGH weakness (Dummy on left with ♥84) from ♥KQJ6 is GREAT!",
+    hint: "Leading UP TO strength (Dummy on right) is bad; leading THROUGH Dummy's weak ♥84 (Dummy on left) from ♥KQJ6 is GREAT!",
     best: ["HK"], alt: [],
     rule: "Dummy on Your LEFT = Lead THROUGH Dummy's Weak Suit (♥K from ♥KQJ6)!",
-    explain: "Lead ♥K (top of ♥KQJ6)! Dummy is on your LEFT with ♥84, so leading hearts traps East's ♥A (or sets up 2–3 fast heart tricks before Declarer pitches hearts on diamonds)!"
+    explain: "Lead ♥K (top of ♥KQJ6)! Dummy is on your LEFT with ♥84, so leading hearts knocks out East's ♥A right away (setting up 2–3 fast heart tricks before Declarer pitches hearts on diamonds)!"
   },
   {
     id: "t6", cat: "tenace", title: "Contrast Trap: Dummy Has a Running ♣AKQ974 — Cash ♥AK NOW!",
@@ -437,51 +437,51 @@ const DEALS = [
     felt: {}, ledSuit: null,
     context: "T1 You led ♥A (won! Dummy dropped singleton ♥9). You are on lead at Trick 2!",
     prompt: "Look at Dummy (West): ♦KJT52! Do NOT help set up Dummy's diamonds — click your Trick-2 lead!",
-    hint: "Cashing ♦A and leading ♦3 sets up ALL of Dummy's diamonds! Switch to Clubs or force Dummy to ruff ♥K!",
-    best: ["C9", "C7", "C3", "HK"], alt: [],
-    rule: "Never cash your Ace and continue Dummy's 5-card suit (♦KJT52)!",
-    explain: "Switch to a Club (♣9) or lead ♥K to tap Dummy! Cashing ♦A and leading ♦3 hands Declarer 4 diamond winners for free pitches."
+    hint: "Cashing ♦A and leading ♦3 sets up ALL of Dummy's diamonds! Switch to a Club or lead a LOW heart (♥7/♥4 — never ♥K!) to force Dummy to ruff!",
+    best: ["C9", "C7", "C3", "H7", "H4"], alt: [],
+    rule: "Never cash your Ace and continue Dummy's 5-card suit (♦KJT52) — and never waste ♥K into Dummy's void!",
+    explain: "Switch to a Club (♣9) or lead a small Heart (♥7/♥4) to tap Dummy while keeping ♥K alive! Cashing ♦A and leading ♦3 hands Declarer 4 diamond winners for free pitches, and leading ♥K wastes your King on Dummy's ruff."
   },
   {
     id: "l2", cat: "long", title: "Don't Help Set Up Dummy's ♣KQT84!",
     contract: "4♥ by East", dummySeat: "W",
-    dummy: "75.A84.96.KQT84", south: "KJ6.95.Q874.A63",
+    dummy: "7.A84.96.KQT84", south: "J6.95.Q874.A63",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♠A, T2 ♠2 to your ♠K (2 tricks won!). You are on lead at Trick 3.",
     prompt: "Dummy (West) has a massive ♣KQT84! Don't touch clubs — click your best Trick-3 lead.",
-    hint: "Look at Dummy's weak ♦96 — or continue spades! Never cash ♣A and lead clubs.",
-    best: ["SJ", "D7", "D4", "DQ"], alt: ["D8"],
+    hint: "Look at Dummy's weak ♦96 (lead low — never unsupported ♦Q!) or continue ♠J! Never cash ♣A and lead clubs.",
+    best: ["SJ", "D4", "D7"], alt: ["D8", "S6"],
     rule: "Hands Off Dummy's 5-Card Suit (♣KQT84) — Keep Your ♣A as a Stopper!",
-    explain: "Continue ♠J or switch to a Diamond! Holding onto ♣A makes Declarer work to establish clubs while you build tricks in spades & diamonds."
+    explain: "Continue ♠J or switch to a low Diamond (♦4/♦7, keeping ♦Q protected)! Holding onto ♣A makes Declarer work to establish clubs while you build tricks in spades & diamonds."
   },
   {
-    id: "l3", cat: "long", title: "Don't Touch Dummy's ♥QJ974!",
+    id: "l3", cat: "long", title: "Don't Touch Dummy's ♥J974!",
     contract: "3NT by East", dummySeat: "W",
-    dummy: "T6.QJ974.A83.95", south: "KJ84.A6.972.Q84",
+    dummy: "T6.J974.83.95", south: "KJ8.6.972.Q84",
     felt: {}, ledSuit: null,
     context: "T1 You led ♠4 (East won ♠A). T2 East led ♦4 to ♦A, T3 Dummy led ♥Q — you won ♥A!",
     prompt: "Dummy STILL has ♥J974 ready to run! Do NOT return hearts — click your Trick-4 lead!",
-    hint: "You led spades at Trick 1 from ♠KJ84 and Dummy only has ♠106! Knock out spades!",
-    best: ["SK", "SJ", "S8"], alt: [],
-    rule: "Never clear Dummy's long suit for them — attack your own ♠KJ84 through Dummy's ♠106!",
-    explain: "Lead ♠K (or ♠J)! Returning a heart hands Dummy 3 free heart tricks; leading spades knocks out East's remaining stopper and runs your spade suit!"
+    hint: "You led spades at Trick 1 from ♠KJ84 and Dummy holds ♠106! Lead ♠K (or ♠J) — never ♠8, which gifts Dummy a cheap ♠10 entry!",
+    best: ["SK", "SJ"], alt: [],
+    rule: "Never clear Dummy's long suit for them — lead ♠K/♠J through Dummy's ♠106!",
+    explain: "Lead ♠K (or ♠J)! Returning a heart hands Dummy 3 free heart tricks, and leading ♠8 lets Dummy win ♠10 cheaply to run hearts — ♠K/♠J knocks out East's remaining stopper cleanly!"
   },
   {
     id: "l4", cat: "long", title: "Don't Cash ♠A Into Dummy's ♠KQ974!",
     contract: "4♥ by West", dummySeat: "E",
-    dummy: "KQ974.85.AT.843", south: "A83.Q6.KJ84.T75",
+    dummy: "KQ974.85.-.843", south: "A83.Q6.J8.T75",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♣K (West won ♣A). T2 West led ♦3 to ♦A, T3 Dummy led ♦T to your ♦K!",
     prompt: "You won ♦K! Dummy has ♠KQ974 — do NOT touch spades! Click your Trick-4 lead.",
-    hint: "Partner led ♣K (top of ♣KQJ)! Return Partner's club suit to knock out winners before spades run!",
-    best: ["CT", "C7", "C5"], alt: ["DJ"],
+    hint: "Partner led ♣K (top of ♣KQJ)! Return Partner's club suit to cash Partner's club winners before spades run!",
+    best: ["CT", "C7", "C5"], alt: [],
     rule: "Stay off Dummy's ♠KQ974 — return Partner's club lead!",
-    explain: "Return a Club (♣10)! Leading ♠A and another spade immediately sets up Dummy's entire spade suit for discards."
+    explain: "Return a Club (♣10)! Leading ♠A and another spade immediately sets up Dummy's entire spade suit for discards, and leading ♦J into Dummy's void risks a ruff-and-sluff."
   },
   {
     id: "l5", cat: "long", title: "Contrast Trap: Lead THROUGH Dummy's Weak ♣962 From ♣KQJ7!",
     contract: "3NT by East", dummySeat: "W",
-    dummy: "KQ84.A9.T75.962", south: "73.854.KJ8.KQJ7",
+    dummy: "KQ84.9.T73.962", south: "73.854.J8.KQJ7",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♥3 (Dummy won ♥A). T2 Dummy led ♦5 to your ♦K!",
     prompt: "Dummy (West) has weak ♣962 and strong spades (♠KQ84). You hold ♣KQJ7 — click your Trick-3 lead!",
@@ -493,14 +493,14 @@ const DEALS = [
   {
     id: "l6", cat: "long", title: "Don't Break ♦KJT74 When You Hold ♦A92!",
     contract: "2♠ by East", dummySeat: "W",
-    dummy: "963.T4.KJT74.K6", south: "85.KQ8.A92.Q973",
+    dummy: "963.-.KJT74.K6", south: "85.8.A92.Q973",
     felt: {}, ledSuit: null,
-    context: "T1 You led ♥K (East won ♥A). T2 East drew ♠A, T3 East led ♥5 to your ♥Q!",
+    context: "T1 You led ♥K (East won ♥A). T2 East drew ♠A, T3 East led ♥5 to your ♥Q (Dummy showed out/played last heart)!",
     prompt: "Look at Dummy's ♦KJT74! Don't touch diamonds — click your Trick-4 exit!",
-    hint: "Force Dummy to ruff ♥8 or switch passively to a club — keep your ♦A behind Dummy!",
+    hint: "Force Dummy to ruff ♥8 or switch passively to a club — keep your ♦A as a stopper against Dummy's ♦KJT74!",
     best: ["H8", "C7", "C3"], alt: ["C9"],
     rule: "Protect ♦A92 Against Dummy's ♦KJT74 — Never Lead Diamonds First!",
-    explain: "Lead ♥8 (or a small Club)! Touching ♦A and another diamond sets up 3 diamond tricks in Dummy immediately."
+    explain: "Lead ♥8 (forcing Dummy to ruff!) or a small Club! Touching ♦A and another diamond sets up 3 diamond tricks in Dummy immediately."
   },
 
   /* ===== 3. TRUST & RETURN PARTNER'S LEAD (6) ===== */
@@ -519,10 +519,10 @@ const DEALS = [
   {
     id: "r2", cat: "return", title: "Return Partner's 4th-Best ♠4 Lead Against 3NT!",
     contract: "3NT by West", dummySeat: "E",
-    dummy: "96.KQ8.J864.K73", south: "T7.J953.A92.864",
+    dummy: "9.KQ8.J864.K73", south: "T7.J953.92.864",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♠4 (East played ♠6, you played ♠Q and West won ♠A!). T2 West led ♦5 to your ♦A!",
-    prompt: "You have an early entry with ♦A and two spades left (♠T7). Click your Trick-3 lead!",
+    prompt: "You just won an early entry with ♦A and have two spades left (♠T7). Click your Trick-3 lead!",
     hint: "Partner led 4th-best spades against 3NT and you have ♠107 — return Partner's suit (top of remaining doubleton)!",
     best: ["ST"], alt: ["S7"],
     rule: "Return Top of Remaining Doubleton (♠10) in Partner's NT Suit!",
@@ -531,9 +531,9 @@ const DEALS = [
   {
     id: "r3", cat: "return", title: "Return Partner's ♥K Lead (Top of ♥KQJ)!",
     contract: "3NT by West", dummySeat: "E",
-    dummy: "AJ4.85.KT96.Q83", south: "T82.93.Q84.A962",
+    dummy: "AJ4.85.KT96.83", south: "T82.93.Q84.962",
     felt: {}, ledSuit: null,
-    context: "T1 Partner led ♥K (West won ♥A!). T2 West led ♣5 toward ♣Q — you won ♣A!",
+    context: "T1 Partner led ♥K (West won ♥A!). T2 West led ♣5 to Dummy's ♣Q — you won ♣A!",
     prompt: "Partner led ♥K from ♥KQJxx and West already burned ♥A! Click your Trick-3 lead!",
     hint: "Partner's hearts are WIDE OPEN! Lead ♥9 right back to Partner!",
     best: ["H9"], alt: ["H3"],
@@ -543,7 +543,7 @@ const DEALS = [
   {
     id: "r4", cat: "return", title: "Return Partner's ♦J Lead (Top of Interior Sequence)!",
     contract: "2NT by West", dummySeat: "E",
-    dummy: "K74.Q96.95.AT83", south: "962.AT5.84.9762",
+    dummy: "K74.96.95.AT83", south: "962.T5.84.9762",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♦J (West won ♦A!). T2 West led ♥3 to ♥Q — you won ♥A!",
     prompt: "You won ♥A at Trick 2! Partner led ♦J against 2NT. Click your Trick-3 lead!",
@@ -562,12 +562,12 @@ const DEALS = [
     hint: "Returning ♥7 runs straight into Dummy's ♥A9 + West's ♥K, while YOU hold ♠KQJT!",
     best: ["SK"], alt: [],
     rule: "Smart Switch Exception: Switch to a solid sequence (♠K from ♠KQJT) when Partner's suit is dead in Dummy!",
-    explain: "Switch to ♠K! Dummy already won ♥Q cheaply and still holds ♥A9, so hearts are dead. Leading ♠K from ♠KQJT through Dummy's ♠85 immediately establishes 3+ spade tricks!"
+    explain: "Switch to ♠K! Dummy already won ♥Q cheaply and still holds ♥A9, so hearts are dead. Leading ♠K from ♠KQJT up to Dummy's weak ♠85 immediately establishes 3+ spade tricks!"
   },
   {
     id: "r6", cat: "return", title: "Return Partner's Club Lead Against 1NT (Don't Switch to Spades)!",
     contract: "1NT by West", dummySeat: "E",
-    dummy: "KQ7.964.J95.T8", south: "J84.AT3.K76.95",
+    dummy: "KQ7.964.953.T8", south: "J84.AT3.762.95",
     felt: {}, ledSuit: null,
     context: "T1 Partner led ♣Q (West won ♣A). T2 West led ♦4 to ♦J — you won ♦K!",
     prompt: "Dummy has ♠KQ7 sitting in front of your ♠J84! Partner led ♣Q at Trick 1. Your Trick-3 lead?",
@@ -588,12 +588,12 @@ const DEALS = [
     hint: "You hold ♠KJT sitting right over East's ♠Q — NEVER duck ♠Q!",
     best: ["SK"], alt: [],
     rule: "Cover an Honour With an Honour: Smash East's ♠Q with ♠K (never duck your own winner!)",
-    explain: "Play ♠K! Smashing ♠Q knocks out East's stopper cleanly (leaving your ♠JT high once ♠A drops) and defeats 1NT -1 or -2!"
+    explain: "Play ♠K! Smashing ♠Q knocks out East's stopper cleanly (leaving your ♠JT high once ♠A drops) and gives Defense the best chance to defeat 1NT!"
   },
   {
-    id: "c2", cat: "cover", title: "Cover Dummy's Singleton Honour (♦Q) With ♦K!",
+    id: "c2", cat: "cover", title: "Cover Dummy's Unsupported Honour (♦Q) With ♦K!",
     contract: "4♠ by West", dummySeat: "E",
-    dummy: "AJ7.94.53.K84", south: "85.KT6.K972.963",
+    dummy: "AJ7.94.53.K84", south: "85.KT6.K972.96",
     felt: { E: "DQ" }, ledSuit: "D",
     context: "Dummy (East) leads ♦Q from ♦Q53 to finesse your ♦K! (Notice Dummy has NO ♦J behind ♦Q!)",
     prompt: "Dummy leads ♦Q (not backed by ♦J!). Should you play ♦K or duck?",
@@ -609,10 +609,10 @@ const DEALS = [
     felt: { E: "HQ" }, ledSuit: "H",
     context: "Dummy (East) started with ♥Q J 10 8 and leads ♥Q! You hold ♥K 7 4 (3 cards).",
     prompt: "Dummy has ♥J 10 8 sitting behind ♥Q (THREE touching honours!). Cover now or duck?",
-    hint: "If you cover ♥Q right away, West wins ♥A and Dummy's ♥J108 are ALL high! Wait for the LAST touching honour!",
+    hint: "If you cover ♥Q right away, West wins ♥A and Dummy's ♥J108 are ALL high — even if West only holds doubleton ♥Ax! Wait for the LAST touching honour!",
     best: ["H4", "H7"], alt: [],
     rule: "Touching Honours Rule: Cover the LAST of Dummy's touching honours (duck ♥Q, duck ♥J, cover ♥10)!",
-    explain: "Play low (♥4)! With ♥QJ108 in Dummy, covering ♥Q immediately lets Declarer run all 4 hearts if West has ♥A9x. Ducking forces Declarer to use extra entries and may trap ♥K into a winner!"
+    explain: "Play low (♥4)! With ♥QJ108 in Dummy, covering ♥Q immediately lets Declarer run all 4 hearts when West holds doubleton ♥Ax (e.g., ♥A9)! Ducking forces West's ♥A to crash early and saves your ♥K as a sure winner!"
   },
   {
     id: "c4", cat: "cover", title: "Cover Dummy's ♣J With ♣Q to Promote Your ♣9 / Partner's ♣10!",
@@ -641,7 +641,7 @@ const DEALS = [
   {
     id: "c6", cat: "cover", title: "Take Your Setting Trick (♦A) Right Now — Don't Hold Up With 3 Tricks Won!",
     contract: "4♠ by West", dummySeat: "E",
-    dummy: "KQ7.94.J63.AT5", south: "83.62.A952.K874",
+    dummy: "KQ7.-.J63.AT5", south: "83.-.A952.K874",
     felt: { W: "D8", N: "D4", E: "DK" }, ledSuit: "D",
     context: "Defense ALREADY won 3 tricks (♥A, ♥K, ♥Q)! Declarer leads ♦8 → North ♦4 → Dummy plays ♦K!",
     prompt: "You ALREADY have 3 tricks! Dummy plays ♦K and you hold ♦A952. Click your card!",
@@ -828,7 +828,7 @@ function handlePick(code) {
   renderSouthFan(d, code, isBest || isAlt);
 
   const fb = document.getElementById("feedbackBox");
-  const bestList = d.best.slice(0, 3).map(fmtCard).join(" / ");
+  const bestList = d.best.map(fmtCard).join(" / ");
   let cls = "err", head = code === "TIMEOUT" ? `Time's Up! — Best: ${bestList}` : `Not Quite (${fmtCard(code)}) — Best: ${bestList}`;
   if (isBest) { cls = "ok"; head = `Spot On! (${fmtCard(code)}) — ${state.mastery[d.id]}/2 Mastery`; }
   else if (isAlt) { cls = "alt"; head = `Acceptable (${fmtCard(code)}) — Top Choice: ${bestList}`; }

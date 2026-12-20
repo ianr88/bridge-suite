@@ -1016,8 +1016,11 @@ function triggerMidHandMemoryCheck() {
       });
       const fb = document.getElementById("memFb");
       const bDisp = fmtCardHTML({ suit: st, rank: bossRank });
+      const bossNote = bossRank === "A"
+        ? `The Ace has not been played yet, so it is still the master card.`
+        : `Every higher card in ${fmtS(st)} has already been played.`;
       fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
-      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> Every higher ${fmtS(st)} has already been played. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> ${bossNote} <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
       document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
     }));
   }

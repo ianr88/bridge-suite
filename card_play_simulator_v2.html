@@ -403,20 +403,20 @@ const DEALS = [
     contract: "4♠ by South", openingLead: "D8",
     targetNS: 10, targetLabel: "Make 10+ tricks (4♠ =/+1)",
     auction: "S 1♣ – W 2♥ – N X (Neg) – (P) – S 2♠ – (P) – N 4♠ – Pass",
-    lesson: "Discard fast losers BEFORE touching trumps! Dummy holds ♦AKQ43 opposite your singleton ♦2 — cash ♦A and ♦K at Tricks 2–3 to dump two heart losers (♥8, ♥4) immediately!",
-    plan: "Trick 1: Win ♦Q in Dummy. Tricks 2–3: Immediately cash ♦A and ♦K, discarding ♥8 and ♥4 from South! Now your hand only has ONE heart left (which you can ruff in Dummy or lose safely), so even when spades split 4–1 (♠KT32 in East) you easily make 10–11 tricks!",
+    lesson: "Discard fast losers BEFORE touching trumps! Dummy holds ♦AKQ4 opposite your singleton ♦2 — cash ♦A and ♦K at Tricks 2–3 to dump two heart losers (♥8, ♥4) immediately!",
+    plan: "Trick 1: Win ♦Q in Dummy. Tricks 2–3: Immediately cash ♦A and ♦K, discarding ♥8 and ♥4 from South! Now your hand only has ONE heart left, so even when West wins ♠K you easily make 11 tricks (4♠ +1) — whereas leading ♠Q at Trick 2 lets West win ♠K and cash ♥A, ♥Q, ♥J for down 1!",
     hands: {
-      N: "QJ97.52.AKQ43.65",
-      E: "KT32.KJ.JT96.743",
+      N: "QJ97.652.AKQ4.65",
+      E: "T32.K.JT963.Q743",
       S: "A864.843.2.AKJT8",
-      W: "5.AQT976.875.Q92"
+      W: "K5.AQJT97.875.92"
     },
     scriptedLeads: { W: ["D8"] },
     coachCheck(ctx, seat, card) {
       if (ctx.trickNum === 2 && seat === "N" && ctx.trickCards.length === 0 && card.suit === "S") {
-        const hasDAK = ctx.hands.N.some(c => c.code === "DA") && ctx.hands.N.some(c => c.code === "DK");
+        const hasDAK = ctx.hands.N.filter(c => ["DA", "DK", "DQ"].includes(c.code)).length >= 2;
         if (hasDAK && ctx.hands.S.filter(c => c.suit === "H").length >= 3) {
-          return "Coach Warning: Don't touch trumps yet! Cash Dummy's ♦A and ♦K RIGHT NOW to throw away two of your 3 heart losers while you're in Dummy!";
+          return "Coach Warning: Don't touch trumps yet! Cash Dummy's remaining ♦AKQ winners RIGHT NOW to throw away two of your 3 heart losers while you're in Dummy!";
         }
       }
       return null;
@@ -424,13 +424,13 @@ const DEALS = [
   },
   {
     id: "v2_2", short: "2. 4♠X (Control)",
-    title: "Doubled Sacrifice Control — Keep Ruffing & Draw Trumps!",
+    title: "Doubled Sacrifice Control — Attack Clubs Before Drawing Trumps!",
     role: "declarer", declarer: "S", dummy: "N", trump: "S",
     contract: "4♠X by South", openingLead: "HA",
     targetNS: 8, targetLabel: "Win 8+ tricks (4♠X -2/-1 = 77–87%!)",
     auction: "S 1♠ – W 2♥ – (P) – E 3♥ – S X – (P) – N 3♠ – (P) – S 4♠ – W X – Pass",
-    lesson: "In a doubled sacrifice with a void in the opponents' suit, ruff their leads cleanly and draw trumps early so defenders never cross-ruff your side winners!",
-    plan: "Trick 1: Ruff ♥A in hand (♠6). Immediately draw trumps (cash ♠A and ♠Q, or play ♠J — East only has ♠K74!). Once East's small trumps are pulled, you never lose a diamond ruff and easily scramble 8–9 tricks (4♠X -2/-1 beats EW's cold 4♥ = -620!).",
+    lesson: "In 4♠X, ruff ♥A cleanly — then attack clubs (♣A, ♣2) BEFORE banging ♠A and ♠Q! Drawing trumps immediately lets East win ♠K while still holding ♠7 and score a diamond ruff (-3), whereas attacking clubs knocks out West's ♣K6 so you can ruff ♣J in Dummy and finesse East's ♠K74 for 8–9 tricks!",
+    plan: "Trick 1: Ruff ♥A in hand (♠6). Trick 2: DO NOT bang ♠A + ♠Q (East wins ♠K, cashes ♦A, plays ♦6 to ♦K, and ruffs a diamond with ♠7 → only 7 tricks!). Instead, cash ♣A and lead ♣2 to knock out West's doubleton ♣K6, then ruff ♣J in Dummy (overruffing West's ♠5 with ♠10) to reach Dummy and lead a trump through East's ♠K74 for 8–9 tricks (4♠X -2/-1 beats EW's cold 4♥ = -620!).",
     hands: {
       N: "T32.J8643.Q43.T3",
       E: "K74.T97.A6.Q8754",
@@ -440,8 +440,9 @@ const DEALS = [
     scriptedLeads: { W: ["HA"] },
     coachCheck(ctx, seat, card) {
       if (seat === "S" && ctx.trickCards.length > 0 && ctx.trickCards[0].card.suit === "H" && card.suit !== "S") {
-        if (ctx.hands.S.some(c => c.suit === "S")) {
-          return "Coach Warning: Don't pitch a club when void in hearts! Ruff with a spade to keep trump control and stop East-West from running hearts & diamonds!";
+        const curWin = trickWinner(ctx.trickCards, "S");
+        if (curWin.seat !== "N" && ctx.hands.S.some(c => c.suit === "S")) {
+          return "Coach Warning: Don't pitch a side card when void in hearts! Ruff with a spade to keep trump control and stop East-West from running hearts!";
         }
       }
       return null;
@@ -455,12 +456,12 @@ const DEALS = [
     targetNS: 7, targetLabel: "Win 7+ defensive tricks (Defeat 1NT!)",
     auction: "W 1♦ – (P) – E 1NT – Pass (You are on Opening Lead!)",
     lesson: "Lead 4th-best from your longest & strongest suit (♠2), and when Partner returns spades through Declarer's ♠Q, SMASH it with ♠K — never duck your own winner!",
-    plan: "Trick 1: Lead ♠2 (4th-best from ♠KJT2). Declarer wins ♠8 and attacks diamonds — Partner wins ♦K and returns a spade! When East plays ♠Q, COVER with ♠K (never duck with ♠10!) to run spades and defeat 1NT -1 or -2!",
+    plan: "Trick 1: Lead ♠2 (4th-best from ♠KJT2). Declarer wins ♠8 and attacks diamonds — Partner wins ♦K/♦A and immediately returns ♠7! When East plays ♠Q, COVER with ♠K (never duck with ♠10!) to knock out Declarer's stopper and defeat 1NT -1 or -2!",
     hands: {
-      N: "765.A92.K853.AQJ",
-      E: "Q84.K5.974.K8764",
-      S: "KJT2.Q763.J.T532",
-      W: "A93.JT84.AQT62.9"
+      N: "765.A92.AK85.KJ3",
+      E: "Q84.K5.974.Q8764",
+      S: "KJT2.Q763.J3.T52",
+      W: "A93.JT84.QT62.A9"
     },
     scriptedLeads: { E: ["D9"] },
     coachCheck(ctx, seat, card) {
@@ -475,13 +476,13 @@ const DEALS = [
   },
   {
     id: "v2_4", short: "4. Def 3♠ (No ♦!)",
-    title: "DEFENSE: Don't Set Up Dummy's Long ♦KJT52!",
+    title: "DEFENSE: Don't Cash ♦A Into Dummy's Long ♦KJT52!",
     role: "defense", declarer: "E", dummy: "W", trump: "S",
     contract: "3♠ by East", openingLead: null,
     targetNS: 4, targetLabel: "Win 4+ defensive tricks (Hold ≤ 3♠ =)",
     auction: "W 1♦ – N 1♥ – E 1♠ – S 2♥ – W 2♠ – N 3♥ – E X – (P) – W 3♠ (E declares)",
-    lesson: "Look at Dummy (West) after Trick 1! Dummy has ♦KJT52 — never lead ♦A and another diamond into Dummy's long suit, or Declarer pitches all their losers on diamonds!",
-    plan: "Trick 1: Lead ♥A (top of ♥AK!). Now look at Dummy's scary ♦KJT52! Do NOT cash ♦A and lead another diamond! Switch to a Club (♣9/♣7) or force with ♥K so Partner wins ♣K + ♠K and you still score ♦A later!",
+    lesson: "Look at Dummy (West) after Trick 1! Dummy has ♦KJT52 — NEVER cash ♦A and lead another diamond into Dummy's long suit, or Declarer pitches all their losers on diamonds!",
+    plan: "Trick 1: Lead ♥A (top of ♥AK!). Now look at Dummy's scary ♦KJT52! Do NOT cash ♦A (keep ♦A as a stopper behind Dummy!). Switch to a Club (♣9/♣7), force with ♥K, or lead a low ♦3 under ♦A so Partner scores ♣K/♦Q/♠K and you still hold ♦A!",
     hands: {
       N: "KT.JT8652.Q9.KT8",
       E: "QJ975.Q3.874.A62",
@@ -490,9 +491,9 @@ const DEALS = [
     },
     scriptedLeads: {},
     coachCheck(ctx, seat, card) {
-      if (ctx.trickNum >= 2 && seat === "S" && ctx.trickCards.length === 0 && card.suit === "D") {
+      if (ctx.trickNum >= 2 && seat === "S" && ctx.trickCards.length === 0 && card.code === "DA") {
         if (ctx.hands.W.filter(c => c.suit === "D").length >= 4) {
-          return "Coach Warning: Look at Dummy's ♦KJT52! Leading diamonds sets up Dummy's whole long suit for discards. Switch to a Club (♣9) instead!";
+          return "Coach Warning: Look at Dummy's ♦KJT52! Cashing ♦A sets up Dummy's whole long suit for discards. Switch to a Club (♣9) or keep ♦A in reserve!";
         }
       }
       return null;
@@ -500,18 +501,18 @@ const DEALS = [
   },
   {
     id: "v2_5", short: "5. 3NT (95% Gem)",
-    title: "Count 9 Tricks & Establish Clubs Before Spades Run!",
+    title: "Count 9 Tricks — Keep All 4 Hearts & Drop ♦QT!",
     role: "declarer", declarer: "S", dummy: "N", trump: null,
     contract: "3NT by South", openingLead: "SK",
     targetNS: 9, targetLabel: "Make 9+ tricks (3NT = 95.45%!)",
     auction: "S 1NT – (P) – N 3NT – Pass",
-    lesson: "Count sure winners at Trick 1! You have 4♥ + 2♦ + 2♣ = 8 sure tricks — you only need ONE extra diamond or club trick once the opponents finish cashing spades!",
-    plan: "Opponents cash their 4 spade winners (pitch two small diamonds/clubs safely — keep all 4 hearts ♥AQJT and ♣AK!). Once they exit, cash ♣A, ♣K, all 4 hearts (♥AQJT + ♥K), and ♦A, ♦K — and set up your 9th trick in diamonds/clubs (95.45% top — 38 tables went -1!).",
+    lesson: "Count sure winners at Trick 1! After EW cash 4 spades, you have 4♥ + 2♦ + 2♣ = 8 top tricks — NEVER discard a heart winner! Keep all 4 hearts and cash ♦A, ♦K to drop East's doubleton ♦QT and unlock Dummy's ♦J for Trick #9!",
+    plan: "Opponents cash their 4 spade winners (pitch small clubs/diamonds safely — keep ALL 4 hearts ♥AQJT, ♣AK, and Dummy's ♦J8!). Once they exit, cash all 4 heart tricks (♥K + ♥AQJT), ♣A, ♣K, and ♦A, ♦K — East's ♦QT drops doubleton so Dummy's ♦J is your cold 9th trick!",
     hands: {
       N: "983.K53.J865.AK5",
-      E: "A652.976.QT2.T64",
+      E: "A652.976.QT.T643",
       S: "74.AQJT.AK73.J72",
-      W: "KQJT.842.94.Q983"
+      W: "KQJT.842.942.Q98"
     },
     scriptedLeads: { W: ["SK", "SQ", "SJ", "ST"] },
     coachCheck(ctx, seat, card) {
@@ -529,7 +530,7 @@ const DEALS = [
     targetNS: 7, targetLabel: "Win 7+ tricks (2♠ -1 = 56% / 2♠ = 93%!)",
     auction: "S 1NT – (P) – N 2♥* (Transfer) – (P) – S 2♠ – Pass",
     lesson: "When trumps break 5–0 against you, STOP banging high trumps blindly! Preserve your trump honours (♠A, ♠K) and cash/establish your side winners (♣K, ♣Q, ♥A, ♥Q) first!",
-    plan: "After opponents cash diamonds, once you get in, play ONE high spade (♠K — West shows out!!). Now you know East holds ♠Q5432! Stop drawing trumps — cash ♥A, knock out ♣A with ♣K to set up Dummy's ♣Q, and use your remaining trumps separately to hold it to -1 (or make 2♠ = 93%)!",
+    plan: "After opponents cash diamonds, once you get in, play ONE high spade (♠K — West shows out!!). Now you know East holds ♠Q5432! Stop drawing trumps — cash ♥A, knock out ♣A with ♣K to set up Dummy's ♣Q, and use your remaining trumps separately to hold it to -1 (or make 2♠ if defense slips!)",
     hands: {
       N: "JT976.Q52.75.QT6",
       E: "Q5432.J9.AT4.975",
@@ -542,7 +543,8 @@ const DEALS = [
         const wVoid = ctx.hands.W.filter(c => c.suit === "S").length === 0;
         const eTrumps = ctx.hands.E.filter(c => c.suit === "S").length;
         if (wVoid && eTrumps >= 4 && ctx.hands.S.filter(c => c.suit === "S").length <= 2) {
-          return "Coach Tip: West is VOID in spades (5–0 break)! Don't keep burning your trumps into East's ♠Q543 — switch to clubs/hearts to score side tricks first!";
+          const hasSQ = ctx.hands.E.some(c => c.code === "SQ");
+          return `Coach Tip: West is VOID in spades (5–0 break)! Don't keep burning your trumps into ${hasSQ ? "East's ♠Q543" : "East's 4+ remaining trumps"} — switch to clubs/hearts to score side tricks first!`;
         }
       }
       return null;
@@ -672,6 +674,14 @@ function chooseBotCard(seat) {
         const myT = leg.filter(c => c.suit === trump).sort((a,b) => b.val - a.val);
         if (oppHasT && myT.length) return myT[0];
       }
+      // Deal 4: Once trumps are drawn and ♦A & ♦Q are gone, Dummy (W) cashes established ♦J/♦10 so East pitches club losers!
+      if (d.id === "v2_4" && seat === "W") {
+        const oppHasT = game.hands.N.concat(game.hands.S).some(c => c.suit === trump);
+        const daGone = game.history.some(tr => tr.cards.some(x => x.card.code === "DA"));
+        const dqGone = game.history.some(tr => tr.cards.some(x => x.card.code === "DQ"));
+        const myD = leg.filter(c => c.suit === "D").sort((a,b) => b.val - a.val);
+        if (!oppHasT && daGone && dqGone && myD.length) return myD[0];
+      }
       const aces = leg.filter(c => c.val === 14 && c.suit !== trump);
       if (aces.length) return aces[0];
       const pool = leg.filter(c => c.suit !== trump);
@@ -708,6 +718,12 @@ function chooseBotCard(seat) {
     if (d.id === "v2_3" && seat === "E" && ledSuit === "S" && tc[0].seat === "N") {
       const sq = asc.find(c => c.code === "SQ");
       if (sq) return sq;
+    }
+    // Deal 4: If South cashed ♦A and leads another diamond, Dummy (W) rises with ♦K to punish setting up ♦KJT52!
+    if (d.id === "v2_4" && seat === "W" && ledSuit === "D" && tc[0].seat === "S") {
+      const daPlayed = game.history.some(tr => tr.cards.some(x => x.card.code === "DA"));
+      const dk = asc.find(c => c.code === "DK");
+      if (daPlayed && dk) return dk;
     }
     if (tc[0].card.val >= 11 && beaters.length) return beaters[0];
     return asc[0];
@@ -836,8 +852,11 @@ function triggerMidHandMemoryCheck() {
       });
       const fb = document.getElementById("memFb");
       const bDisp = fmtCardHTML({ suit: st, rank: bossRank });
+      const bossNote = bossRank === "A"
+        ? `The Ace has not been played yet, so it is still the master card.`
+        : `Every higher card in ${fmtS(st)} has already been played.`;
       fb.className = `mem-fb show ${ok ? "ok" : "err"}`;
-      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> Every higher ${fmtS(st)} has already been played. <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
+      fb.innerHTML = `<strong>${ok ? "Sharp Memory!" : "Boss Card is " + bDisp + "."}</strong> ${bossNote} <button class="btn primary" style="margin-left:8px;" id="memResumeBtn">Resume Trick 6 &rarr;</button>`;
       document.getElementById("memResumeBtn").addEventListener("click", resumeFromMemoryCheck);
     }));
   }

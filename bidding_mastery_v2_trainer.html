@@ -326,29 +326,29 @@ const DEALS = [
     id: "g1", cat: "resp", title: "14 HCP Opposite Partner's 1♣ Opening — Don't Pass 2♣!",
     dealer: "N", vul: "None", south: "AKQT.4.AJ93.8753",
     auction: ["1C", "PASS", "1S", "PASS", "2C", "PASS"],
-    alerts: "2♣ = Minimum rebid (12–15 HCP, 5+ clubs)",
-    prompt: "Partner opened 1♣ and rebid 2♣ (12–15). You hold 14 HCP + 4 clubs! What is your call?",
-    hint: "14 HCP + Partner's 12+ = 26+ combined points! NEVER pass at the 2-level with Game values!",
-    best: ["2D", "3NT"], alt: ["3C", "5C"],
-    rule: "🟢 Green Light: 13+ HCP opposite an Opening Bid = Automatic Game! Never stop at the 2-level.",
-    explain: "Bid 2♦ (new suit forcing — checking for a ♥ stopper for 3NT) or 3NT! Passing 2♣ leaves an ice-cold 3NT +1/+2 (+460) on the table."
+    alerts: "2♣ = Minimum rebid (12–15 HCP, 6+ clubs)",
+    prompt: "Partner opened 1♣ and rebid 2♣ (12–15). You hold 14 HCP + 4 clubs (singleton ♥4)! What is your call?",
+    hint: "14 HCP + Partner's 12+ = 26+ combined points! NEVER pass 2♣ — and don't jump to 3NT with singleton ♥4 before checking for a heart stopper!",
+    best: ["2D"], alt: ["5C"],
+    rule: "🟢 Green Light: 13+ HCP opposite an Opener = Automatic Game! Bid forcing 2♦ to check for a ♥ stopper (don't blast 3NT with a singleton!).",
+    explain: "Bid 2♦ (new suit forcing — asking Partner for a ♥ stopper to choose between 3NT and 5♣)! Jumping to 3NT with a naked singleton ♥4 risks losing 5–6 hearts off the top, 3♣ is non-forcing invitational, and passing 2♣ misses a cold game."
   },
   {
     id: "g2", cat: "resp", title: "15 HCP + 6 Spades Opposite 1♥ — Bid Game (4♠)!",
     dealer: "N", vul: "NS", south: "AK9732.7.Q72.KQJ",
     auction: ["1H", "PASS", "1S", "PASS", "2D", "PASS"],
-    alerts: "2♦ = 12–15 HCP, 5+ hearts and 4+ diamonds",
+    alerts: "2♦ = 12–17 HCP, 5+ hearts and 4+ diamonds",
     prompt: "Partner opened 1♥ and rebid 2♦. You hold 15 HCP + 6 strong spades (17 starting pts!). Your call?",
-    hint: "Rebidding 2♠ is a RED LIGHT sign-off (6–9 pts) — Partner will pass! You have Game in your own hand.",
-    best: ["4S"], alt: ["3S", "3C", "3NT"],
-    rule: "🟢 Game Force: With 13+ HCP and a 6-card major opposite an opener, bid 4♠ directly (never sign off in 2♠!).",
-    explain: "Bid 4♠! Rebidding 2♠ only shows 6–9 HCP and gets passed out in 2♠ +3 (+200) while the entire room makes 4♠ +1/+2 (+650/+680)."
+    hint: "Rebidding 2♠ is a sign-off (6–9 pts) and 3♠ is non-forcing invitational — Partner can pass both! Commit to Game (4♠ or 3♣ 4th-suit forcing).",
+    best: ["4S", "3C"], alt: ["3NT"],
+    rule: "🟢 Game Force: With 13+ HCP and a 6-card major opposite an opener, bid 4♠ (or 3♣ forcing) — never stop in non-forcing 2♠ or 3♠!",
+    explain: "Bid 4♠ (or 3♣ 4th-suit forcing)! Rebidding 2♠ only shows 6–9 HCP and 3♠ is non-forcing invitational (opener passes with 12–13). Commit to Game immediately!"
   },
   {
     id: "g3", cat: "resp", title: "Contrast: Weak 6 HCP & 6 Spades — Sign Off in 2♠!",
     dealer: "N", vul: "None", south: "QJ9742.6.874.K63",
     auction: ["1H", "PASS", "1S", "PASS", "2D", "PASS"],
-    alerts: "2♦ = 12–15 HCP, 5+ hearts and 4+ diamonds",
+    alerts: "2♦ = 12–17 HCP, 5+ hearts and 4+ diamonds",
     prompt: "Same auction (1♥ – 1♠ – 2♦), but NOW you only have 6 HCP and 6 spades! Your call?",
     hint: "6 + 13 = 19 combined HCP — get out at the cheapest level in your 6-card suit!",
     best: ["2S"], alt: [],
@@ -356,7 +356,7 @@ const DEALS = [
     explain: "Bid 2♠! THIS is the exact weak hand (6–9 HCP, 6+ spades) that signs off in 2♠ so Partner passes."
   },
   {
-    id: "g4", cat: "resp", title: "13 HCP Balanced Opposite 1♦ – 1♠ – 1NT → Bid 3NT!",
+    id: "g4", cat: "resp", title: "14 HCP Balanced Opposite 1♦ – 1♠ – 1NT → Bid 3NT!",
     dealer: "N", vul: "EW", south: "KJ84.AQ6.94.KJ73",
     auction: ["1D", "PASS", "1S", "PASS", "1NT", "PASS"],
     alerts: "1NT = 12–14 HCP balanced",
@@ -381,12 +381,12 @@ const DEALS = [
     id: "g6", cat: "resp", title: "14 HCP & 4-Card Fit After Partner's 2♥ Rebid → Bid 4♥!",
     dealer: "N", vul: "NS", south: "AK7.K964.Q85.Q72",
     auction: ["1C", "PASS", "1H", "PASS", "2H", "PASS"],
-    alerts: "2♥ = 12–15 support points, 4-card heart support",
-    prompt: "Partner opened 1♣ and raised your 1♥ to 2♥ (12–15 pts). You have 14 HCP! Your call?",
-    hint: "You have an 8-card major fit and 26+ combined points!",
-    best: ["4H"], alt: [],
-    rule: "🟢 Game: 13+ HCP opposite Partner's simple major raise (12–15) = Bid 4M!",
-    explain: "Bid 4♥! Partner's 2♥ raise guarantees 12–15 points and 4-card support. With 14 HCP, you have 26–29 combined — bid 4♥ immediately!"
+    alerts: "2♥ = 13–16 support points, usually 4-card heart support",
+    prompt: "Partner opened 1♣ and raised your 1♥ to 2♥ (13–16 support pts). You have 14 HCP! Your call?",
+    hint: "You have an 8-card major fit and 27+ combined points (flat 3-4-3-3 can also offer 3NT choice of games)!",
+    best: ["4H"], alt: ["3NT"],
+    rule: "🟢 Game: 13+ HCP opposite Partner's simple major raise (13–16) = Bid Game (4♥, or 3NT choice-of-games on 4-3-3-3)!",
+    explain: "Bid 4♥ (or offer 3NT choice-of-games on flat 3-4-3-3 with stoppers in every side suit)! Partner's 2♥ raise shows 13–16 support points, so 14 HCP guarantees Game."
   },
 
   /* ===== 2. OPENING PRECISION SPEED-CHECK (6) ===== */
@@ -409,41 +409,41 @@ const DEALS = [
     prompt: "You are Dealer with 14 HCP (3-4-3-3). What is your SAYC opening bid?",
     hint: "You only have 4 hearts! With 3–3 in the minors, which minor do you open in SAYC?",
     best: ["1C"], alt: ["1D"],
-    rule: "5-Card Major + Better Minor: Open 1♣ with 3–3 minors (never a 4-card major!).",
+    rule: "5-Card Major + Convenient Minor: Open 1♣ with 3–3 minors (never a 4-card major!).",
     explain: "Open 1♣! Never open 1♥ with only 4 hearts (even strong ones like ♥AJT3). With 3–3 in minors and 14 HCP, open 1♣ and rebid 1NT next."
   },
   {
     id: "o3", cat: "open", title: "18 HCP Balanced w/ 5 Hearts — Open 1♥, NOT 2NT!",
     dealer: "E", vul: "None", south: "A52.AJ983.A87.KQ",
     auction: ["PASS"],
-    alerts: "SAYC NT Ladder: 1NT = 15–17 | 2NT = 20–22!",
+    alerts: "SAYC NT Ladder: 1NT = 15–17 | 2NT = 20–21 | 22+ = 2♣!",
     prompt: "East passes. You hold 18 HCP and 5 hearts. What is your opening bid?",
     hint: "Count your HCP carefully: A(4)+A(4)+J(1)+A(4)+K(3)+Q(2) = 18 HCP. What does 2NT promise?",
     best: ["1H"], alt: [],
-    rule: "NT Ladder Rule: 2NT strictly requires 20–22 HCP! With 18–19, open 1-of-a-suit (1♥) and jump to 2NT next.",
-    explain: "Open 1♥! With 18 HCP, you are too strong for 1NT (15–17) and too weak for 2NT (20–22). Open 1♥, then jump to 2NT over Partner's 1-level response."
+    rule: "NT Ladder Rule: SAYC 2NT strictly requires 20–21 HCP! With 18–19, open 1-of-a-suit (1♥) and jump to 2NT next.",
+    explain: "Open 1♥! With 18 HCP, you are too strong for 1NT (15–17) and too weak for 2NT (20–21). Open 1♥, then jump to 2NT over Partner's 1-level response."
   },
   {
     id: "o4", cat: "open", title: "Contrast: Real 20 HCP Balanced → Open 2NT!",
     dealer: "S", vul: "All", south: "AK42.AKQ2.K2.J83",
     auction: [],
-    alerts: "You are Dealer — SAYC NT Ladder: 20–22 = 2NT!",
+    alerts: "You are Dealer — SAYC NT Ladder: 20–21 = 2NT!",
     prompt: "You are Dealer with 20 HCP balanced (4-4-2-3). What is your opening bid?",
     hint: "Count HCP: AK(7) + AKQ(9) + K(3) + J(1) = 20 HCP balanced!",
     best: ["2NT"], alt: [],
-    rule: "NT Ladder: 20–22 HCP balanced = Automatic 2NT!",
-    explain: "Open 2NT! Unlike the 18-HCP hand (open 1♥), here you have an exact 20 HCP balanced — right inside the 20–22 2NT band."
+    rule: "NT Ladder: 20–21 HCP balanced = Automatic 2NT!",
+    explain: "Open 2NT! Unlike the 18-HCP hand (open 1♥), here you have an exact 20 HCP balanced — right inside the official SAYC 20–21 2NT band."
   },
   {
-    id: "o5", cat: "open", title: "Textbook 22 HCP Balanced → Automatic 2NT!",
+    id: "o5", cat: "open", title: "Textbook 22 HCP Balanced → Open 2♣ (NOT 2NT!)",
     dealer: "S", vul: "EW", south: "AK4.AQJ2.KQ5.K83",
     auction: [],
-    alerts: "You are Dealer — exact SAYC NT Ladder",
-    prompt: "You are Dealer with 22 HCP balanced (3-4-3-3). What is your opening bid?",
-    hint: "20–22 HCP balanced = one exact bid!",
-    best: ["2NT"], alt: [],
-    rule: "NT Ladder: 20–22 HCP balanced = Open 2NT!",
-    explain: "Open 2NT! ♠AK(7) + ♥AQJ(7) + ♦KQ(5) + ♣K(3) = 22 HCP balanced — textbook top-of-range 2NT opening."
+    alerts: "Official SAYC NT Ladder: 1NT = 15–17 | 2NT = 20–21 | 22+ = 2♣!",
+    prompt: "You are Dealer with 22 HCP balanced (3-4-3-3). What is your exact SAYC opening bid?",
+    hint: "Official SAYC 2NT is strictly 20–21 HCP! What do you open with 22+ HCP balanced?",
+    best: ["2C"], alt: [],
+    rule: "SAYC NT Ladder: 20–21 HCP balanced = 2NT; 22+ HCP balanced = Open 2♣ (then rebid 2NT)!",
+    explain: "Open 2♣! ♠AK(7) + ♥AQJ(7) + ♦KQ(5) + ♣K(3) = 22 HCP balanced. Under official SAYC, 2NT is 20–21 HCP, so 22–24 balanced opens 2♣ and rebids 2NT next!"
   },
   {
     id: "o6", cat: "open", title: "Balanced 17 HCP (4–4 Minors) — Open 1NT!",
@@ -460,25 +460,25 @@ const DEALS = [
   /* ===== 3. NEVER BYPASS 1♠ & UP-THE-LINE REBIDS (6) ===== */
   {
     id: "u1", cat: "major", title: "1♣ – 1♥ – ? With 4 Spades → Rebid 1♠ (NOT 1NT!)",
-    dealer: "W", vul: "NS", south: "QT54.A5.742.AK72",
-    auction: ["PASS", "PASS", "PASS", "1C", "PASS", "1H", "PASS"],
+    dealer: "S", vul: "NS", south: "QT54.A5.742.AK72",
+    auction: ["1C", "PASS", "1H", "PASS"],
     alerts: "1♥ = 6+ HCP, 4+ hearts (could also have 4 spades!)",
     prompt: "You opened 1♣ with 13 HCP and 4 spades. Partner bid 1♥. What is your rebid?",
     hint: "Never bypass a 4-card spade suit at the 1-level! Partner often holds 4–4 in the majors.",
     best: ["1S"], alt: [],
-    rule: "Never Bypass 1♠: After 1♣ – 1♥, rebid 1♠ (12–15) before 1NT whenever you hold 4 spades!",
+    rule: "Never Bypass 1♠: After 1♣ – 1♥, rebid 1♠ (12–17) before 1NT whenever you hold 4 spades!",
     explain: "Rebid 1♠! Rebidding 1NT hides your 4-card spade suit and misses easy 4–4 spade fits (2♠ +1 = +140 beats 1NT = +90 every time at Matchpoints!)."
   },
   {
-    id: "u2", cat: "major", title: "Contrast: 1♣ – 1♥ – ? With Only 3 Spades → Rebid 1NT!",
+    id: "u2", cat: "major", title: "Contrast: 1♦ – 1♥ – ? With Only 3 Spades → Rebid 1NT!",
     dealer: "S", vul: "None", south: "QT5.A5.K742.A972",
-    auction: ["1C", "PASS", "1H", "PASS"],
-    alerts: "1♥ = 6+ HCP, 4+ hearts",
-    prompt: "Now you have 13 HCP balanced with only 3 spades and 2 hearts. Your rebid?",
+    auction: ["1D", "PASS", "1H", "PASS"],
+    alerts: "1♦ = 4–4 minors (SAYC always opens 1♦ with 4–4); 1♥ = 6+ HCP, 4+ hearts",
+    prompt: "You opened 1♦ (4–4 minors) with 13 HCP balanced, only 3 spades, and 2 hearts. Your rebid?",
     hint: "Only 3 spades, no heart fit, 12–14 balanced.",
     best: ["1NT"], alt: [],
     rule: "🔴 1NT Rebid: Shows 12–14 HCP balanced and DENIES 4 spades!",
-    explain: "Rebid 1NT! With only 3 spades and 14 balanced, 1NT describes your hand cleanly."
+    explain: "Rebid 1NT! With only 3 spades and 13 balanced, 1NT describes your hand cleanly."
   },
   {
     id: "u3", cat: "major", title: "1♦ – 1♥ – ? With 4 Spades (13 HCP) → Rebid 1♠!",
@@ -488,14 +488,14 @@ const DEALS = [
     prompt: "You opened 1♦ and Partner responded 1♥. You hold 13 HCP and ♠KJ83. Your rebid?",
     hint: "You have a 4-card spade suit available at the 1-level — show it!",
     best: ["1S"], alt: [],
-    rule: "Show 4-Card Spades Cheaply: 1♦ – 1♥ – 1♠ still shows 12–15 and keeps 4–4 spade fits alive.",
+    rule: "Show 4-Card Spades Cheaply: 1♦ – 1♥ – 1♠ covers 12–17 HCP and keeps 4–4 spade fits alive.",
     explain: "Rebid 1♠! Showing 4 spades at the 1-level doesn't promise extra strength and guarantees you never miss a 4–4 spade fit."
   },
   {
     id: "u4", cat: "major", title: "Responding to 1♣ With 4–4 Majors → Bid 1♥ First!",
     dealer: "N", vul: "All", south: "AKQ7.9642.85.T94",
     auction: ["1C", "PASS"],
-    alerts: "Partner opened 1♣ (12–19 HCP)",
+    alerts: "Partner opened 1♣ (12–21 HCP)",
     prompt: "Partner opened 1♣. You have 4 spades (♠AKQ7) and 4 hearts (♥9642). Which major first?",
     hint: "Ignore honour quality! With two 4-card suits, always bid Up the Line.",
     best: ["1H"], alt: [],
@@ -517,7 +517,7 @@ const DEALS = [
     id: "u6", cat: "major", title: "1♣ – 1♦ – ? With 4–4 Majors (14 HCP) → Bid 1♥ Up the Line!",
     dealer: "S", vul: "NS", south: "KQ84.AJ62.93.KJ5",
     auction: ["1C", "PASS", "1D", "PASS"],
-    alerts: "1♦ = 6+ HCP, 4+ diamonds (may still hold a 4-card major if strong)",
+    alerts: "1♦ = 6+ HCP, 4+ diamonds (may also hold a 4-card major — up the line in SAYC)",
     prompt: "You opened 1♣ and Partner responded 1♦. You hold 4 hearts and 4 spades. Your rebid?",
     hint: "Bid your two 4-card majors Up the Line!",
     best: ["1H"], alt: [],
@@ -531,11 +531,11 @@ const DEALS = [
     dealer: "W", vul: "EW", south: "J63.QT743.Q932.6",
     auction: ["2D", "X", "PASS"],
     alerts: "2♦ = Weak Two (5–10 HCP, 6+ diamonds); X = Takeout Double",
-    prompt: "West opened Weak 2♦ and Partner made a Takeout Double. You have 5 hearts & weak ♦Q932. Your call?",
-    hint: "Partner's double of a Weak 2 is 100% TAKEOUT — NEVER pass with weak diamonds and a 5-card major!",
-    best: ["2H"], alt: ["3H"],
-    rule: "Pull Weak-2 Doubles: Partner's X of 2♦ asks you to bid your major — bid 2♥ immediately!",
-    explain: "Bid 2♥! Passing leaves Partner stranded in 2♦X = (-180, 2%) while the whole room makes 3♥ +1 or 4♥ = (+420)!"
+    prompt: "West opened Weak 2♦ and Partner made a Takeout Double. You have 5 HCP & 5 hearts. Your call?",
+    hint: "Partner's double of a Weak 2 is 100% TAKEOUT — bid 2♥ cheaply (save jumping to 3♥ for 9–11 HCP invitational hands)!",
+    best: ["2H"], alt: [],
+    rule: "Pull Weak-2 Doubles Cheaply: With 0–8 HCP and a 5-card major, bid 2♥ (never pass and never jump to invitational 3♥!).",
+    explain: "Bid 2♥! Passing leaves Partner stranded in 2♦X = (-180), and jumping to 3♥ wrongly promises 9–11 invitational points when ♦Q is wasted (only 3 working HCP)!"
   },
   {
     id: "t2", cat: "pull", title: "Contrast: PASS Partner's Double of 2♦ With a Diamond Stack!",
@@ -549,37 +549,37 @@ const DEALS = [
     explain: "PASS for penalty! With ♦AKQ94 behind West's weak 2♦, you're going to collect +500 or +800 on defense!"
   },
   {
-    id: "t3", cat: "pull", title: "Pull Partner's Balancing 3♥–X With 3 Spades & 3 HCP!",
+    id: "t3", cat: "pull", title: "Pull Partner's Action Takeout Double of 3♥ With 3 Spades & 3 HCP!",
     dealer: "S", vul: "All", south: "T32.J8643.Q43.T3",
     auction: ["PASS", "PASS", "1S", "2H", "PASS", "3H", "X", "PASS"],
-    alerts: "Partner opened 1♠ and reopened with a Takeout Double of 3♥ (short hearts!)",
+    alerts: "Partner opened 1♠ and doubled 3♥ in direct seat for takeout / action (short hearts!)",
     prompt: "You only have 3 HCP, weak hearts (♥J8643), and ♠1032. Partner doubled 3♥ for takeout. Your call?",
     hint: "Your hearts are junk (NO defensive tricks!) and Partner is short in hearts with 5–6 spades!",
     best: ["3S"], alt: [],
-    rule: "Pull With Weak Trumps: Even with 5 tiny hearts (♥J8643), pull Partner's balancing X to 3♠ — don't concede 3♥X +1 (-930)!",
+    rule: "Pull With Weak Trumps: Even with 5 tiny hearts (♥J8643), pull Partner's takeout/action X to 3♠ — don't concede 3♥X +1 (-930)!",
     explain: "Bid 3♠! Your ♥J8643 won't beat 3♥X (it made +1 = -930 at 21 tables!). Pulling to 3♠ wins the board cleanly."
   },
   {
-    id: "t4", cat: "pull", title: "Compete to 2♠ Over 1NT With 5 Good Spades & 10 HCP!",
-    dealer: "E", vul: "All", south: "KQ854.84.A94.J94",
+    id: "t4", cat: "pull", title: "Compete to 2♠ Over 1NT With 6 Good Spades & Singleton Heart!",
+    dealer: "E", vul: "All", south: "KQ8542.4.A94.J94",
     auction: ["PASS", "PASS", "1D", "1H", "PASS", "1S", "1NT", "PASS", "PASS"],
     alerts: "Partner overcalled 1♥; West rebid 1NT (12–14 balanced)",
-    prompt: "West rebid 1NT after your 1♠ response to Partner's 1♥ overcall. Should you defend 1NT or compete?",
-    hint: "You have 10 HCP and a 5-card ♠KQ854 suit, and Partner overcalled vulnerable!",
+    prompt: "West rebid 1NT after your 1♠ response. You have 6 strong spades (♠KQ8542), singleton ♥4, and 10 HCP! Compete or pass?",
+    hint: "With 6 spades + a singleton in Partner's suit, you have great playing strength in spades and poor defense against 1NT!",
     best: ["2S"], alt: [],
-    rule: "Partscore Competing: With a quality 5-card spade suit + 10 HCP opposite a vulnerable overcall, compete to 2♠!",
-    explain: "Bid 2♠! Letting West steal 1NT +1 (-120) scores poorly when your side can easily make 2♠/3♠/4♠."
+    rule: "Partscore Competing: With a self-sufficient 6-card spade suit + 10 HCP (6-1-3-3), compete to 2♠ over 1NT!",
+    explain: "Bid 2♠! With 6 strong spades and a singleton heart, defending 1NT is passive — competing to 2♠ makes comfortably (or pushes EW up to an uncomfortable 3-level contract)."
   },
   {
-    id: "t5", cat: "pull", title: "Accept Partner's Slam Try (4♠*) With Prime Controls!",
-    dealer: "S", vul: "All", south: "AK42.AKQ2.K2.T83",
-    auction: ["2NT", "PASS", "4D*", "PASS", "4H", "PASS", "4S*", "PASS"],
-    alerts: "4♦* = Texas Transfer (6+ ♥); 4♠* = Control Cue-Bid / Slam Try in Hearts!",
-    prompt: "Partner transferred to 4♥ then bid 4♠* (slam try!). Look at your prime controls (♠AK, ♥AKQ, ♦K). Your call?",
-    hint: "Every single card you hold is pure gold for hearts — zero wasted queens or jacks!",
-    best: ["6H"], alt: ["4NT", "5D"],
-    rule: "Slam Acceptance: Accept Partner's slam try with prime controls (Aces, Kings, solid trumps)!",
-    explain: "Bid 6♥! With ♠AK, ♥AKQ2, and ♦K, you couldn't hold a better hand for a heart slam (12 cold tricks, +1430!)."
+    id: "t5", cat: "pull", title: "Slam Control Check: Cue-Bid 5♦ — Never Blast 6♥ or 4NT With ♣J83!",
+    dealer: "S", vul: "All", south: "AK42.AKQ2.K2.J83",
+    auction: ["2NT", "PASS", "3D*", "PASS", "3H", "PASS", "4S*", "PASS"],
+    alerts: "2NT = 20–21 HCP; 3♦* = Jacoby Transfer (5+ ♥); 4♠* = Splinter (short ♠, 6+ ♥, Slam Try!)",
+    prompt: "You opened 2NT (20 HCP). Partner transferred to ♥ and splintered 4♠* (short ♠, slam try!). Notice your ♣J83 has NO club control — your call?",
+    hint: "With two immediate club losers (♣J83), don't blast 6♥ AND don't bid 4NT Blackwood (if Partner shows 1 Ace, you won't know if it's ♣A or ♦A!). Cue-bid 5♦ (showing ♦K, denying ♣ control)!",
+    best: ["5D"], alt: [],
+    rule: "Slam Discipline: Never blast 6♥ or 4NT Blackwood with two uncontrolled losers (♣J83)! Cue-bid 5♦ to show ♦K and deny a club control!",
+    explain: "Bid 5♦! Skipping 5♣ to cue-bid 5♦ shows ♦K while warning Partner you lack a club control. Partner now signs off in 5♥ without a club control and bids 6♥ with one — whereas 4NT Blackwood leaves you guessing blind if Partner shows 1 Ace!"
   },
   {
     id: "t6", cat: "pull", title: "Pull Partner's Takeout Double of 2♥ With 4 Spades & 0 HCP!",
@@ -709,9 +709,23 @@ function renderDeal() {
   document.getElementById("auctionWrap").innerHTML = renderAuctionTable(d);
 
   const minR = lastContractRank(d.auction);
+  const SEATS = ["W", "N", "E", "S"];
+  let sIdx = SEATS.indexOf(d.dealer), lastContractSeat = null, isDbl = false, isRdbl = false;
+  d.auction.forEach(raw => {
+    const c = raw.replace("*", ""), seat = SEATS[sIdx % 4];
+    if (c === "X") { isDbl = true; isRdbl = false; }
+    else if (c === "XX") { isRdbl = true; }
+    else if (c !== "PASS") { lastContractSeat = seat; isDbl = false; isRdbl = false; }
+    sIdx++;
+  });
+  const canX = (lastContractSeat === "W" || lastContractSeat === "E") && !isDbl && !isRdbl;
+  const canXX = (lastContractSeat === "N" || lastContractSeat === "S") && isDbl && !isRdbl;
   document.querySelectorAll(".bid-btn").forEach(btn => {
     const b = btn.dataset.bid;
-    btn.disabled = (b !== "PASS" && b !== "X" && b !== "XX") && bidRank(b) <= minR;
+    if (b === "PASS") btn.disabled = false;
+    else if (b === "X") btn.disabled = !canX;
+    else if (b === "XX") btn.disabled = !canXX;
+    else btn.disabled = bidRank(b) <= minR;
   });
   if (document.getElementById("hintToggle").checked) {
     document.getElementById("hintBox").textContent = "Coach Hint: " + d.hint;

@@ -424,18 +424,18 @@ function myTrumpsLeft(ctx, trump) {
 const DEALS = [
   {
     id: "tc1", short: "1. 4♠ (♥ Void)",
-    title: "Void in ♥, Missing ♠K (3–1 Split) — Pull ♠7 to Protect ♦Q!",
+    title: "Void in ♥, Missing ♠A (3–1 Split) — Pull ♠7 to Protect ♦KQ!",
     role: "declarer", declarer: "S", dummy: "N", trump: "S",
     contract: "4♠ by South", openingLead: "HA",
     targetNS: 10, targetLabel: "Make 10+ tricks (4♠ =)",
     auction: "S 1♠ – W 2♥ – N 2♠ – (P) – S 4♠ – Pass",
-    lesson: "Ruff ♥A, knock out ♠K, ruff East's ♥ return, and PULL East's last ♠7 BEFORE playing diamonds — East holds singleton ♦6 and will ruff your ♦Q if you leave ♠7 out!",
-    plan: "Trick 1: Ruff ♥A with ♠6. Trick 2: Cash ♠A (West drops ♠5 — 2 spades left in East!). Trick 3: Lead ♠Q to force out East's ♠K (1 trump left!). Trick 4: Ruff East's ♥10 return with ♠8. Trick 5: Lead ♠J to pull East's last ♠7 (ZERO trumps left!). Trick 6+: Knock out ♦A with ♦K, ruff ♥Q with ♠9, then cash ♦J, ♦Q, and ♣AKQ for 10 clean tricks!",
+    lesson: "Ruff ♥A, knock out ♠A, ruff East's ♥ return, and PULL East's last ♠7 BEFORE playing diamonds — East holds singleton ♦6 and will ruff Dummy's ♦K/♦Q if you leave ♠7 out!",
+    plan: "Trick 1: Ruff ♥A with ♠5. Trick 2: Lead ♠K to knock out East's ♠A (West drops ♠6 — 2 spades left in East!). Trick 3: Ruff East's ♥10 return with ♠8. Tricks 4–5: Cash ♠Q and ♠J to pull East's ♠3 and ♠7 (ZERO trumps left!). Trick 6+: Knock out ♦A with ♦J, ruff ♥K with ♠9, then cash ♦K, ♦Q, ♣A, ♣K, and ♦9 for 10 clean tricks!",
     hands: {
-      N: "T32.J86.Q843.QJ5",
-      E: "K74.T7543.6.T874",
-      S: "AQJ986.-.KJ9.AK92",
-      W: "5.AKQ92.AT752.63"
+      N: "T42.J864.KQ4.865",
+      E: "A73.T753.6.QJT74",
+      S: "KQJ985.-.JT98.AK2",
+      W: "6.AKQ92.A7532.93"
     },
     scriptedLeads: { W: ["HA", "HK", "HQ"], E: ["HT", "H7"] },
     coachCheck(ctx, seat, card) {
@@ -448,8 +448,8 @@ const DEALS = [
         const oppT = oppTrumpsLeft(ctx, "S");
         if (oppT > 0 && myTrumpsLeft(ctx, "S") > 0) {
           return oppT === 1
-            ? "Coach Warning: East still holds 1 last trump (♠7)! Pull East's final ♠ BEFORE touching diamonds or clubs — otherwise East ruffs your ♦Q!"
-            : `Coach Warning: Opponents still hold ${oppT} trumps! Draw spades down to ZERO before playing side suits so East can't ruff your ♦Q!`;
+            ? "Coach Warning: East still holds 1 last trump (♠7)! Pull East's final ♠ BEFORE touching diamonds or clubs — otherwise East ruffs Dummy's ♦K/♦Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Draw spades down to ZERO before playing side suits so East can't ruff Dummy's ♦KQ!`;
         }
       }
       return null;
@@ -496,7 +496,7 @@ const DEALS = [
     targetNS: 9, targetLabel: "Win 9+ tricks (4♠X -1!)",
     auction: "S 1♠ – W 2♦ – N 2♠ – E 4♦ – S 4♠ – W X – Pass",
     lesson: "Even in a doubled sacrifice with a 4-HCP Dummy, strict trump control saves a crucial undertrick! Ruff ♦A, knock out ♠A, keep ruffing ♦s, and pull East's last ♠7 before playing clubs!",
-    plan: "Trick 1: Ruff ♦A with ♠4. Trick 2: Lead ♠K to knock out East's ♠A (West drops ♠5 — 2 spades left in East!). Trick 3: Ruff East's ♦10 with ♠8. Tricks 4–5: Cash ♠Q and ♠J to draw East's ♠3 and ♠7 (ZERO trumps left!). Trick 6+: Lead ♣K to knock out ♣A, ruff ♦K with ♠9, then cash ♣J, ♣10, Dummy's ♣Q, and ♥A for 9 tricks (4♠X -1 beats EW's cold 5♦!).",
+    plan: "Trick 1: Ruff ♦A with ♠4. Trick 2: Lead ♠K to knock out East's ♠A (West drops ♠5 — 2 spades left in East!). Trick 3: Ruff East's ♦10 with ♠8. Tricks 4–5: Cash ♠Q and ♠J to draw East's ♠3 and ♠7 (ZERO trumps left!). Trick 6+: Lead ♣K to knock out ♣A, ruff ♦K with ♠9, then cash ♣J, cross to Dummy's ♣Q (playing ♣10), return to ♥A, and cash South's winning ♣9 for 9 tricks (4♠X -1 beats EW's cold 5♦!).",
     hands: {
       N: "T62.J53.J864.Q84",
       E: "A73.KQT64.T753.6",
@@ -522,19 +522,19 @@ const DEALS = [
     }
   },
   {
-    id: "tc4", short: "4. 3♠ (Slow ♣QJ)",
-    title: "Singleton ♥ & Missing ♠K — Draw ALL 4 Trumps Before Slow ♣QJ!",
+    id: "tc4", short: "4. 3♠ (Protect ♦Q)",
+    title: "Singleton ♥ & Missing ♠A — Draw ALL 4 Trumps Before ♦AKQ!",
     role: "declarer", declarer: "S", dummy: "N", trump: "S",
     contract: "3♠ by South", openingLead: "HA",
     targetNS: 9, targetLabel: "Make 9+ tricks (3♠ =)",
     auction: "S 1♠ – W 2♥ – N 2♠ – (P) – S 3♠ – Pass",
-    lesson: "After ruffing Trick 2's ♥K, count enemy trumps all the way down to ZERO! You must set up a slow club winner (♣QJ9 vs ♣1076) — if you leave East's ♠8 out, East ruffs your winning club!",
-    plan: "Trick 1: Follow ♥7 to ♥A. Trick 2: Ruff ♥K with ♠6. Trick 3: Cash ♠A (West drops ♠5 — 2 spades left in East!). Trick 4: Lead ♠Q to force out East's ♠K (1 trump left: ♠8!). Trick 5: Ruff East's ♥10 with ♠7. Trick 6: Pull East's last ♠8 with ♠J (ZERO trumps left!). Trick 7+: Lead ♣Q (West wins ♣K), ruff ♥Q with ♠9, lead ♣J (East wins ♣A), then score ♦A, ♣10, ♦K, ♦Q for 9 tricks!",
+    lesson: "After ruffing Trick 2's ♥K, count enemy trumps all the way down to ZERO! East holds doubleton ♦J6 — if you leave East's last ♠8 out and cash ♦AKQ, East ruffs your ♦Q and beats 3♠!",
+    plan: "Trick 1: Follow ♥7 to ♥A. Trick 2: Ruff ♥K with ♠6. Trick 3: Lead ♠K to force out East's ♠A (West drops ♠5 — 2 spades left in East!). Trick 4: Ruff East's ♥10 with ♠7. Tricks 5–6: Cash ♠Q and ♠J to pull East's ♠4 and ♠8 (ZERO trumps left!). Trick 7+: Cash ♦A, ♦K, ♦Q safely, then knock out ♣A and ♣K (ruffing ♥Q with ♠9) to score a club trick for 9 clean tricks!",
     hands: {
       N: "T32.J864.KQ4.T76",
-      E: "K84.T53.JT962.A2",
-      S: "AQJ976.7.A83.QJ9",
-      W: "5.AKQ92.75.K8543"
+      E: "A84.T53.J6.K8432",
+      S: "KQJ976.7.A83.QJ9",
+      W: "5.AKQ92.T9752.A5"
     },
     scriptedLeads: { W: ["HA", "HK", "HQ"], E: ["HT"] },
     coachCheck(ctx, seat, card) {
@@ -547,8 +547,8 @@ const DEALS = [
         const oppT = oppTrumpsLeft(ctx, "S");
         if (oppT > 0 && myTrumpsLeft(ctx, "S") > 0) {
           return oppT === 1
-            ? "Coach Warning: East STILL has 1 last trump (♠8)! Draw ♠8 with ♠J RIGHT NOW before playing clubs — East has doubleton ♣A2 and will ruff your winning club!"
-            : `Coach Warning: Opponents still hold ${oppT} trumps! Pull ALL 4 enemy spades down to ZERO before knocking out ♣A and ♣K!`;
+            ? "Coach Warning: East STILL has 1 last trump (♠8)! Draw ♠8 with ♠J RIGHT NOW before playing side suits — East has doubleton ♦J6 and will ruff Dummy's ♦Q!"
+            : `Coach Warning: Opponents still hold ${oppT} trumps! Pull ALL 4 enemy spades down to ZERO before cashing ♦AKQ or touching clubs!`;
         }
       }
       return null;
@@ -560,7 +560,7 @@ const DEALS = [
     role: "declarer", declarer: "S", dummy: "N", trump: "D",
     contract: "5♦X by South", openingLead: "SA",
     targetNS: 10, targetLabel: "Win 10+ tricks (5♦X -1!)",
-    auction: "S 1♦ – W 1♠ – N 2♦ – E 3♠ – S 4♦ – W 4♠ – N 5♦ – W X – Pass",
+    auction: "S 1♦ – W 1♠ – (P) – E 3♠ – S 4♦ – W 4♠ – (P) – (P) – S 5♦ – W X – Pass",
     lesson: "Same exact trump-control discipline in a 5-level minor sacrifice! Ruff ♠A, knock out ♦A, ruff East's ♠ return, and pull East's final ♦7 BEFORE touching hearts so East can't ruff ♥KQ!",
     plan: "Trick 1: Ruff ♠A with ♦3. Trick 2: Lead ♦K to knock out East's ♦A (West drops ♦5 — 2 diamonds left in East!). Trick 3: Ruff East's ♠10 with ♦8. Tricks 4–5: Cash ♦Q and ♦J to draw East's ♦4 and ♦7 (ZERO trumps left!). Trick 6+: Knock out ♥A with ♥J, ruff ♠K with ♦9, then cash Dummy's ♥KQ, South's ♥9, and ♣A, ♣K for 10 tricks (5♦X -1 beats EW's cold 4♠!).",
     hands: {
@@ -594,19 +594,19 @@ const DEALS = [
     contract: "4♥ by South", openingLead: "ST",
     targetNS: 10, targetLabel: "Make 10+ tricks (4♥ =/+1)",
     auction: "S 1♥ – (P) – N 1♠ – (P) – S 2♦ – (P) – N 4♥ – Pass",
-    lesson: "CONTRAST TRAP! Don't blindly draw trumps at Trick 2! You're missing ♥K AND staring at 3 wide-open club losers (♣853) opposite Dummy's ♠AKQ63 — cash ♠A & ♠K FIRST to pitch ♣8 & ♣5!",
+    lesson: "CONTRAST TRAP! Don't blindly draw trumps at Trick 2! You're missing ♥K AND staring at 3 wide-open club losers (♣853) opposite Dummy's ♠AKQ6 — cash ♠A & ♠K FIRST to pitch ♣8 & ♣5!",
     plan: "Trick 1: Win West's ♠10 with Dummy's ♠Q. Tricks 2–3: DO NOT TOUCH TRUMPS! Immediately cash ♠A and ♠K from Dummy, pitching ♣8 and ♣5 from South! Trick 4: NOW take the ♥Q finesse — even when West wins ♥K and cashes ♣A, you ruff the second club (♣K) with ♥5, draw West's last trumps, and cash ♦AKQ for 10–11 tricks!",
     isContrastTrap: true,
     hands: {
-      N: "AKQ63.QJT2.62.74",
-      E: "J75.8.JT943.JT62",
+      N: "AKQ6.QJT2.62.742",
+      E: "J753.8.JT943.JT6",
       S: "2.A9754.AKQ8.853",
       W: "T984.K63.75.AKQ9"
     },
     scriptedLeads: { W: ["ST", "CA", "CK", "CQ"] },
     coachCheck(ctx, seat, card) {
       if (seat === "N" && ctx.trickCards.length === 0 && card.suit === "H") {
-        const hasSpadeWinners = ctx.hands.N.some(c => c.code === "SA" || c.code === "SK");
+        const hasSpadeWinners = ctx.hands.N.some(c => c.code === "SA" || c.code === "SK" || c.code === "SQ");
         const southClubs = ctx.hands.S.filter(c => c.suit === "C").length;
         if (hasSpadeWinners && southClubs >= 2) {
           return "Coach Warning: STOP! Use the 5-Second Trick-1 Filter — ♥K is missing AND you have wide-open club losers (♣853)! Cash Dummy's ♠A and ♠K RIGHT NOW to pitch ♣8 and ♣5 BEFORE touching trumps!";
