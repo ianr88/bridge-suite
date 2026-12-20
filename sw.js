@@ -1,4 +1,4 @@
-const CACHE_NAME = "sayc-bridge-suite-v15";
+const CACHE_NAME = "sayc-bridge-suite-v16";
 const PRECACHE_URLS = [
   "./",
   "./audrey_grant_planner.html",
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   "./bidding_mastery_v2_trainer.html",
   "./bridge_bidding_traffic_lights.html",
   "./bridge_chat_lingo_guide.html",
+  "./bridge_delaying_trumps_lesson.html",
   "./bridge_length_vs_shortness_points.html",
   "./bridge_mistake_playbook_guide.html",
   "./bridge_negative_doubles_guide.html",
