@@ -214,6 +214,17 @@
   .feedback.alt { background: #261a07; border: 1.5px solid #f59e0b; color: #fef3c7; }
   .feedback.err { background: #2a0e12; border: 1.5px solid #ef4444; color: #fee2e2; }
   .feedback h3 { margin: 0 0 6px 0; font-size: 1rem; }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .why-box { padding: 8px 11px; border-radius: 7px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.14); font-size: 0.84rem; line-height: 1.45; }
+  .why-box.good { border-left: 3px solid #4ade80; }
+  .why-box.bad  { border-left: 3px solid #f87171; }
+  .why-box h4 { margin: 0 0 5px 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .why-box.good h4 { color: #86efac; }
+  .why-box.bad  h4 { color: #fca5a5; }
+  .why-box ul { margin: 0; padding-left: 16px; }
+  .why-box li { margin-bottom: 4px; }
+  .why-box li:last-child { margin-bottom: 0; }
+  @media (max-width: 680px) { .why-grid { grid-template-columns: 1fr; } }
   .rule-pill { display: inline-block; margin-top: 8px; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2); }
 
   @media (max-width: 540px) {
@@ -366,7 +377,15 @@ const DEALS = [
     hint: "You sit BEHIND Dummy (East). Never break clubs — and avoid leading diamonds into Dummy's void (ruff-and-sluff risk)! Exit with ♥5 or a trump.",
     best: ["H5", "ST", "S6"], alt: [],
     rule: "Never lead away from KJxx into Dummy's AQxxx — exit safely (♥5 or trump) without giving a ruff-and-sluff!",
-    explain: "Exit passively with ♥5 (Dummy's ♥Q is already high!) or a trump (♠10/♠6)! Your ♣KJ42 sits OVER Dummy's ♣AQ987 — leading clubs gifts Dummy a free ♣Q finesse (4♠ =), and leading a diamond into Dummy's void risks a fatal ruff-and-sluff if West has no diamonds left!"
+    explain: "Exit passively with ♥5 (Dummy's ♥Q is already high!) or a trump (♠10/♠6)! Your ♣KJ42 sits OVER Dummy's ♣AQ987 — leading clubs gifts Dummy a free ♣Q finesse (4♠ =), and leading a diamond into Dummy's void risks a fatal ruff-and-sluff if West has no diamonds left!",
+    whyBest: [
+      "<strong>♥5:</strong> Dummy's singleton ♥Q is ALREADY the master heart (♥A &amp; ♥K are gone), so you give nothing away — and even if West ruffs a future heart in Declarer's long trump hand, ruffing in the long hand creates zero extra tricks!",
+      "<strong>♠10 / ♠6:</strong> A safe trump exit cuts down Dummy's diamond ruffs without breaking clubs or risking a ruff-and-sluff (and with ♠AQ72 in Dummy on your right, Declarer could always finesse Partner's ♠K himself anyway)."
+    ],
+    whyAvoid: [
+      "<strong>Clubs (♣K/♣J/♣4/♣2):</strong> Your ♣KJ42 sits behind Dummy's ♣AQ987 — leading clubs hands Dummy a free ♣Q finesse (4♠ =) instead of forcing Declarer to lose a club to your ♣K.",
+      "<strong>Diamonds (♦10/♦6/♦5):</strong> Dummy is void in diamonds (♦—). If West is also out of diamonds, leading one gives a fatal <em>ruff-and-sluff</em> (West pitches a club loser and ruffs in Dummy!)."
+    ]
   },
   {
     id: "t2", cat: "tenace", title: "Don't Break ♣A98 Into Dummy's ♣KJT3!",
@@ -378,7 +397,15 @@ const DEALS = [
     hint: "You still hold ♦KQ, and your ♣A98 sits behind Dummy's ♣KJT3 — keep attacking diamonds and never break clubs!",
     best: ["DK", "DQ"], alt: [],
     rule: "Continue your solid ♦KQ — never lead from Axx into Dummy's KJT3!",
-    explain: "Lead ♦K (or ♦Q) to knock out Dummy's ♦A and keep forcing Declarer! Cashing ♣A and leading a club sets up Dummy's ♣KJT3 for free discards."
+    explain: "Lead ♦K (or ♦Q) to knock out Dummy's ♦A and keep forcing Declarer! Cashing ♣A and leading a club sets up Dummy's ♣KJT3 for free discards.",
+    whyBest: [
+      "<strong>♦K / ♦Q:</strong> Top of touching honours forces out Dummy's ♦A, sets up your other diamond honour, and keeps Declarer under pressure.",
+      "<strong>Hands off clubs:</strong> Waiting keeps your ♣A98 safely behind Dummy's ♣KJT3 and forces Declarer to tackle clubs themselves."
+    ],
+    whyAvoid: [
+      "<strong>Clubs (♣A/♣9/♣8):</strong> Cashing ♣A or leading low into Dummy's ♣KJT3 immediately promotes Dummy's club honours into free winners.",
+      "<strong>Spades (♠K74):</strong> Leading away from ♠K up to Dummy's ♠AQT hands Declarer a free finesse for ♠Q and ♠10."
+    ]
   },
   {
     id: "t3", cat: "tenace", title: "Sitting Behind Dummy's ♦AQ84 With ♦KJ6",
@@ -390,7 +417,15 @@ const DEALS = [
     hint: "Never touch diamonds! Exit passively in hearts or spades.",
     best: ["H5", "H7", "H3", "ST", "S7", "S3"], alt: [],
     rule: "Passive Exit Rule: Let Declarer break diamonds into your ♦KJ6!",
-    explain: "Exit with a Heart or Spade! Sitting tight behind Dummy's ♦AQ84 protects your ♦K as the setting trick whenever Declarer needs a diamond finesse."
+    explain: "Exit with a Heart or Spade! Sitting tight behind Dummy's ♦AQ84 protects your ♦K as the setting trick whenever Declarer needs a diamond finesse.",
+    whyBest: [
+      "<strong>Hearts (♥7/♥5/♥3):</strong> Completely safe passive trump exit — gives away nothing and forces Declarer to play diamonds from hand into your ♦KJ6.",
+      "<strong>Spades (♠10/♠7/♠3):</strong> Neutral exit from ♠1073 up to Dummy's ♠J84 concedes zero free tricks while protecting your ♦K."
+    ],
+    whyAvoid: [
+      "<strong>Diamonds (♦K/♦J/♦6):</strong> Leading diamonds away from ♦KJ6 up to Dummy's ♦AQ84 gifts a free ♦Q finesse and lets 4♥ make.",
+      "<strong>♣8:</strong> Dummy is void in clubs (♣—) — leading ♣8 risks a fatal <em>ruff-and-sluff</em> if West is also out of clubs!"
+    ]
   },
   {
     id: "t4", cat: "tenace", title: "Sitting Behind Dummy's ♥AQ75 With ♥K96",
@@ -402,7 +437,15 @@ const DEALS = [
     hint: "Never lead hearts away from ♥K96 into Dummy's ♥AQ75! Exit safely in trumps or clubs.",
     best: ["S7", "S4", "CT", "C5"], alt: ["D9", "D6"],
     rule: "Hands Off Dummy's AQ! Exit passively in trumps or a neutral suit.",
-    explain: "Exit with a Spade or Club! Leading hearts gives Dummy a free finesse for ♥Q and lets 4♠ make; waiting protects your ♥K as the setting trick."
+    explain: "Exit with a Spade or Club! Leading hearts gives Dummy a free finesse for ♥Q and lets 4♠ make; waiting protects your ♥K as the setting trick.",
+    whyBest: [
+      "<strong>Spades (♠7/♠4):</strong> Textbook passive trump exit — costs nothing and keeps your ♥K96 sitting right behind Dummy's ♥AQ75.",
+      "<strong>Clubs (♣10/♣5):</strong> Safe neutral exit up to Dummy's weak ♣86 that forces Declarer to break hearts themselves."
+    ],
+    whyAvoid: [
+      "<strong>Hearts (♥K/♥9/♥6):</strong> Breaking hearts into Dummy's ♥AQ75 gifts a free ♥Q finesse and hands Declarer the contract.",
+      "<strong>♦J:</strong> Leading ♦J from ♦J96 risks setting up West's ♦10 (low diamonds ♦9/♦6 are safer, though trumps/clubs are cleanest)."
+    ]
   },
   {
     id: "t5", cat: "tenace", title: "Contrast Trap: Lead THROUGH Dummy's Weak ♥84 When Dummy Is on Your LEFT!",
@@ -414,7 +457,15 @@ const DEALS = [
     hint: "Leading UP TO strength (Dummy on right) is bad; leading THROUGH Dummy's weak ♥84 (Dummy on left) from ♥KQJ6 is GREAT!",
     best: ["HK"], alt: [],
     rule: "Dummy on Your LEFT = Lead THROUGH Dummy's Weak Suit (♥K from ♥KQJ6)!",
-    explain: "Lead ♥K (top of ♥KQJ6)! Dummy is on your LEFT with ♥84, so leading hearts knocks out East's ♥A right away (setting up 2–3 fast heart tricks before Declarer pitches hearts on diamonds)!"
+    explain: "Lead ♥K (top of ♥KQJ6)! Dummy is on your LEFT with ♥84, so leading hearts knocks out East's ♥A right away (setting up 2–3 fast heart tricks before Declarer pitches hearts on diamonds)!",
+    whyBest: [
+      "<strong>♥K (top of ♥KQJ6):</strong> Leads <em>through</em> Dummy's weak ♥84 straight at East's ♥A, establishing ♥QJ immediately while you still have tempo.",
+      "<strong>Urgency:</strong> Dummy's ♦QJ8 are now high — you must establish your heart winners before Declarer pitches heart losers on diamonds!"
+    ],
+    whyAvoid: [
+      "<strong>Low Heart (♥6):</strong> Risks letting East win cheaply with ♥10 or ♥9 instead of forcing out ♥A with ♥K.",
+      "<strong>Passive ♠ / ♦ / ♣:</strong> Wastes vital tempo while Dummy's established ♦QJ8 let Declarer discard heart losers before you knock out ♥A!"
+    ]
   },
   {
     id: "t6", cat: "tenace", title: "Contrast Trap: Dummy Has a Running ♣AKQ974 — Cash ♥AK NOW!",
@@ -426,7 +477,14 @@ const DEALS = [
     hint: "If you don't cash ♥AK right now, where will Declarer's heart losers go?",
     best: ["HA", "HK"], alt: [],
     rule: "Active Cash-Out Exception: When Dummy has a running side suit (♣AKQ974), cash your outside winners IMMEDIATELY!",
-    explain: "Cash ♥A (or ♥K) right now! Any passive lead lets Declarer draw trumps and discard every heart loser on Dummy's ♣AKQ974!"
+    explain: "Cash ♥A (or ♥K) right now! Any passive lead lets Declarer draw trumps and discard every heart loser on Dummy's ♣AKQ974!",
+    whyBest: [
+      "<strong>♥A / ♥K:</strong> Defense already has 2 tricks — cashing ♥A and ♥K right now aims to take Tricks #3 and #4 (4♠ -1!) immediately before Declarer ever gets in."
+    ],
+    whyAvoid: [
+      "<strong>Any Passive Exit (♠ / ♦ / ♣):</strong> Dummy's running ♣AKQ974 will swallow ALL of Declarer's heart losers the instant Declarer gains the lead!",
+      "<strong>Low Heart (♥4/♥6):</strong> Risks Declarer winning ♥Q or ruffing the second round before you cash both top honours."
+    ]
   },
 
   /* ===== 2. HANDS OFF DUMMY'S LONG SUIT (6) ===== */
@@ -440,7 +498,15 @@ const DEALS = [
     hint: "Cashing ♦A and leading ♦3 sets up ALL of Dummy's diamonds! Switch to a Club or lead a LOW heart (♥7/♥4 — never ♥K!) to force Dummy to ruff!",
     best: ["C9", "C7", "C3", "H7", "H4"], alt: [],
     rule: "Never cash your Ace and continue Dummy's 5-card suit (♦KJT52) — and never waste ♥K into Dummy's void!",
-    explain: "Switch to a Club (♣9) or lead a small Heart (♥7/♥4) to tap Dummy while keeping ♥K alive! Cashing ♦A and leading ♦3 hands Declarer 4 diamond winners for free pitches, and leading ♥K wastes your King on Dummy's ruff."
+    explain: "Switch to a Club (♣9) or lead a small Heart (♥7/♥4) to tap Dummy while keeping ♥K alive! Cashing ♦A and leading ♦3 hands Declarer 4 diamond winners for free pitches, and leading ♥K wastes your King on Dummy's ruff.",
+    whyBest: [
+      "<strong>Club (♣9/♣7/♣3):</strong> Safe switch through Dummy's ♣QJ54 that lets Partner score ♣K while keeping your ♦A in reserve as a stopper.",
+      "<strong>Low Heart (♥7/♥4):</strong> Forces Dummy to spend a trump ruffing while <em>keeping your ♥K alive</em> over East's remaining hearts!"
+    ],
+    whyAvoid: [
+      "<strong>♦A (and another ♦):</strong> Cashing ♦A and continuing diamonds immediately establishes Dummy's entire ♦KJT52 suit for free discards!",
+      "<strong>♥K:</strong> Dummy is known void in hearts — leading ♥K gets ruffed, killing your King and promoting East's ♥QJ into winners!"
+    ]
   },
   {
     id: "l2", cat: "long", title: "Don't Help Set Up Dummy's ♣KQT84!",
@@ -452,7 +518,15 @@ const DEALS = [
     hint: "Look at Dummy's weak ♦96 (lead low — never unsupported ♦Q!) or continue ♠J! Never cash ♣A and lead clubs.",
     best: ["SJ", "D4", "D7"], alt: ["D8", "S6"],
     rule: "Hands Off Dummy's 5-Card Suit (♣KQT84) — Keep Your ♣A as a Stopper!",
-    explain: "Continue ♠J or switch to a low Diamond (♦4/♦7, keeping ♦Q protected)! Holding onto ♣A makes Declarer work to establish clubs while you build tricks in spades & diamonds."
+    explain: "Continue ♠J or switch to a low Diamond (♦4/♦7, keeping ♦Q protected)! Holding onto ♣A makes Declarer work to establish clubs while you build tricks in spades & diamonds.",
+    whyBest: [
+      "<strong>♠J:</strong> Forces out Dummy's last spade (♠7), threatens a ruff/promotion if Partner is void, and acts as suit preference for diamonds!",
+      "<strong>Low Diamond (♦4/♦7):</strong> Attacks through Dummy's weak ♦96 while keeping your ♦Q protected (and keeping ♣A as a stopper against Dummy's ♣KQT84)."
+    ],
+    whyAvoid: [
+      "<strong>Clubs (♣A/♣6/♣3):</strong> Cashing ♣A and leading clubs hands Dummy 4 instant club winners for discards!",
+      "<strong>♦Q:</strong> Leading an unsupported Queen from ♦Q874 wastes your honour and loses a diamond trick whenever Partner holds ♦A and East holds ♦KJT."
+    ]
   },
   {
     id: "l3", cat: "long", title: "Don't Touch Dummy's ♥J974!",
@@ -464,7 +538,14 @@ const DEALS = [
     hint: "You led spades at Trick 1 from ♠KJ84 and Dummy holds ♠106! Lead ♠K (or ♠J) — never ♠8, which gifts Dummy a cheap ♠10 entry!",
     best: ["SK", "SJ"], alt: [],
     rule: "Never clear Dummy's long suit for them — lead ♠K/♠J through Dummy's ♠106!",
-    explain: "Lead ♠K (or ♠J)! Returning a heart hands Dummy 3 free heart tricks, and leading ♠8 lets Dummy win ♠10 cheaply to run hearts — ♠K/♠J knocks out East's remaining stopper cleanly!"
+    explain: "Lead ♠K (or ♠J)! Returning a heart hands Dummy 3 free heart tricks, and leading ♠8 lets Dummy win ♠10 cheaply to run hearts — ♠K/♠J knocks out East's remaining stopper cleanly!",
+    whyBest: [
+      "<strong>♠K / ♠J:</strong> Pins Dummy's ♠10 and forces out East's remaining spade stopper (♠Q) cleanly so your spade suit is established immediately."
+    ],
+    whyAvoid: [
+      "<strong>♠8:</strong> Leading low lets Dummy win a cheap <strong>♠10 entry</strong> without touching East's ♠Q, allowing Dummy to immediately run all 4 hearts!",
+      "<strong>♥6:</strong> Returning hearts sets up and hands Dummy 3–4 instant heart winners!"
+    ]
   },
   {
     id: "l4", cat: "long", title: "Don't Cash ♠A Into Dummy's ♠KQ974!",
@@ -476,7 +557,14 @@ const DEALS = [
     hint: "Partner led ♣K (top of ♣KQJ)! Return Partner's club suit to cash Partner's club winners before spades run!",
     best: ["CT", "C7", "C5"], alt: [],
     rule: "Stay off Dummy's ♠KQ974 — return Partner's club lead!",
-    explain: "Return a Club (♣10)! Leading ♠A and another spade immediately sets up Dummy's entire spade suit for discards, and leading ♦J into Dummy's void risks a ruff-and-sluff."
+    explain: "Return a Club (♣10)! Leading ♠A and another spade immediately sets up Dummy's entire spade suit for discards, and leading ♦J into Dummy's void risks a ruff-and-sluff.",
+    whyBest: [
+      "<strong>Club (♣10/♣7/♣5):</strong> Partner led ♣K (top of a strong sequence like ♣KQJ) and West already burned ♣A. Returning a club cashes Partner's club tricks RIGHT NOW before Dummy's spades run!"
+    ],
+    whyAvoid: [
+      "<strong>♠A / Spades:</strong> Cashing ♠A and leading spades immediately sets up Dummy's ♠KQ974 so Declarer discards all their club losers!",
+      "<strong>♦J / ♦8:</strong> Dummy is void in diamonds (♦—) — leading a diamond risks a <em>ruff-and-sluff</em> or hands Declarer tempo to draw trumps and run spades."
+    ]
   },
   {
     id: "l5", cat: "long", title: "Contrast Trap: Lead THROUGH Dummy's Weak ♣962 From ♣KQJ7!",
@@ -488,7 +576,14 @@ const DEALS = [
     hint: "Attack Dummy's weakest suit with the top of your solid touching sequence!",
     best: ["CK"], alt: [],
     rule: "Attack Dummy's Weakness: Lead ♣K (top of ♣KQJ7) through Dummy's ♣962!",
-    explain: "Lead ♣K! Leading top of ♣KQJ7 through Dummy's weak ♣962 knocks out Declarer's ♣A immediately and establishes 3 club winners."
+    explain: "Lead ♣K! Leading top of ♣KQJ7 through Dummy's weak ♣962 knocks out Declarer's ♣A immediately and establishes 2–3 club winners.",
+    whyBest: [
+      "<strong>♣K (top of ♣KQJ7):</strong> Leads <em>through</em> Dummy's weak ♣962 right at East's ♣A, setting up 2–3 fast club tricks (♣Q, ♣J, and ♣7 whenever clubs split or Partner holds ♣10) once ♣A is knocked out!"
+    ],
+    whyAvoid: [
+      "<strong>Low Club (♣7):</strong> Risks Declarer winning cheaply with ♣10 or ♣8 instead of forcing out ♣A.",
+      "<strong>Passive ♠ / ♥ / ♦:</strong> Wastes tempo while Dummy's strong ♠KQ84 is waiting to be set up for 9 tricks."
+    ]
   },
   {
     id: "l6", cat: "long", title: "Don't Break ♦KJT74 When You Hold ♦A92!",
@@ -500,7 +595,15 @@ const DEALS = [
     hint: "Force Dummy to ruff ♥8 or switch passively to a club — keep your ♦A as a stopper against Dummy's ♦KJT74!",
     best: ["H8", "C7", "C3"], alt: ["C9"],
     rule: "Protect ♦A92 Against Dummy's ♦KJT74 — Never Lead Diamonds First!",
-    explain: "Lead ♥8 (forcing Dummy to ruff!) or a small Club! Touching ♦A and another diamond sets up 3 diamond tricks in Dummy immediately."
+    explain: "Lead ♥8 (forcing Dummy to ruff!) or a small Club! Touching ♦A and another diamond sets up 3 diamond tricks in Dummy immediately.",
+    whyBest: [
+      "<strong>♥8:</strong> Dummy is void in hearts (♥—), so ♥8 forces Dummy to ruff and shortens Dummy's trumps without ever helping diamonds!",
+      "<strong>Low Club (♣7/♣3):</strong> Safe passive exit that protects your ♣Q while keeping ♦A in reserve as a stopper against Dummy's ♦KJT74."
+    ],
+    whyAvoid: [
+      "<strong>♦A / Diamonds:</strong> Breaking diamonds hands Dummy 3–4 established diamond winners for free pitches.",
+      "<strong>♣Q:</strong> Leading an unsupported Queen from ♣Q973 through Dummy's ♣K6 sacrifices your Queen and promotes Dummy's ♣K."
+    ]
   },
 
   /* ===== 3. TRUST & RETURN PARTNER'S LEAD (6) ===== */
@@ -514,7 +617,13 @@ const DEALS = [
     hint: "Trust Partner's opening lead! Knock out Declarer's remaining club stopper right now.",
     best: ["CT"], alt: [],
     rule: "Return Partner's Opening Lead in NT — Don't Abandon Partner's Established Suit!",
-    explain: "Lead ♣10! Partner led ♣Q from ♣QJ972. Returning ♣10 clears clubs so Partner runs the suit (holding 1NT to +1 instead of +3!)."
+    explain: "Lead ♣10! Partner led ♣Q from ♣QJ972. Returning ♣10 clears clubs so Partner runs the suit (holding 1NT to +1 instead of +3!).",
+    whyBest: [
+      "<strong>♣10:</strong> Partner led ♣Q from a strong sequence (♣QJ9xx) and West already burned ♣A. Returning your last club immediately knocks out West's remaining stopper so Partner runs clubs!"
+    ],
+    whyAvoid: [
+      "<strong>Switching to ♠ / ♥ / ♦:</strong> Abandons Partner's nearly established suit, loses critical tempo in NT, and leads up to Dummy's ♥K76 or ♦K97."
+    ]
   },
   {
     id: "r2", cat: "return", title: "Return Partner's 4th-Best ♠4 Lead Against 3NT!",
@@ -526,7 +635,14 @@ const DEALS = [
     hint: "Partner led 4th-best spades against 3NT and you have ♠107 — return Partner's suit (top of remaining doubleton)!",
     best: ["ST"], alt: ["S7"],
     rule: "Return Top of Remaining Doubleton (♠10) in Partner's NT Suit!",
-    explain: "Lead ♠10! Returning Partner's spade suit immediately knocks out West's ♠K so Partner cashes the remaining spades!"
+    explain: "Lead ♠10! Returning Partner's spade suit immediately knocks out West's ♠K so Partner cashes the remaining spades!",
+    whyBest: [
+      "<strong>♠10 (top of remaining doubleton):</strong> Returns Partner's 4th-best suit right away to knock out West's ♠K — and leading the high card (♠10) keeps you from blocking Partner's long spades!"
+    ],
+    whyAvoid: [
+      "<strong>Switching to ♥ / ♦ / ♣:</strong> Abandons Partner's long (4+ card) spade suit and lets Declarer collect 9 tricks before spades ever run.",
+      "<strong>♠7 (instead of ♠10):</strong> Acceptable suit, but returning the low card from a doubleton can block the suit or confuse Partner's count."
+    ]
   },
   {
     id: "r3", cat: "return", title: "Return Partner's ♥K Lead (Top of ♥KQJ)!",
@@ -538,7 +654,13 @@ const DEALS = [
     hint: "Partner's hearts are WIDE OPEN! Lead ♥9 right back to Partner!",
     best: ["H9"], alt: ["H3"],
     rule: "When Declarer Already Burned the Ace, Return Partner's Suit IMMEDIATELY!",
-    explain: "Lead ♥9! Partner's ♥Q, ♥J, ♥10 are all high winners right now — switching away lets Declarer steal 9 tricks!"
+    explain: "Lead ♥9! Partner's ♥Q, ♥J, ♥10 are all high winners right now — switching away lets Declarer steal 9 tricks!",
+    whyBest: [
+      "<strong>♥9 (top of remaining doubleton):</strong> West already spent ♥A on Trick 1, so Partner's ♥Q, ♥J, ♥10 are 100% cashable right now! Leading ♥9 hands Partner the lead without blocking."
+    ],
+    whyAvoid: [
+      "<strong>Switching to ♠ / ♦ / ♣:</strong> Leaves Partner's winning hearts stranded while Declarer cashes Dummy's ♠AJ4 and ♦KT96 for 3NT making!"
+    ]
   },
   {
     id: "r4", cat: "return", title: "Return Partner's ♦J Lead (Top of Interior Sequence)!",
@@ -550,7 +672,13 @@ const DEALS = [
     hint: "Return ♦8 right back to Partner's diamond suit!",
     best: ["D8"], alt: ["D4"],
     rule: "Trust Partner's Sequence Lead — Return ♦8 Immediately!",
-    explain: "Lead ♦8! Returning Partner's diamonds clears West's remaining stopper and sets up North's diamond winners."
+    explain: "Lead ♦8! Returning Partner's diamonds clears West's remaining stopper and sets up North's diamond winners.",
+    whyBest: [
+      "<strong>♦8 (top of remaining doubleton):</strong> West already burned ♦A on Partner's ♦J sequence lead. Returning ♦8 clears West's last stopper and avoids blocking Partner's diamonds."
+    ],
+    whyAvoid: [
+      "<strong>Switching to ♠ / ♥ / ♣:</strong> Abandons Partner's established diamond sequence and leads up to Dummy's ♠K74 or ♣AT83."
+    ]
   },
   {
     id: "r5", cat: "return", title: "Contrast Trap: Partner's Heart Suit Is Dead — Switch to ♠KQJT!",
@@ -562,7 +690,14 @@ const DEALS = [
     hint: "Returning ♥7 runs straight into Dummy's ♥A9 + West's ♥K, while YOU hold ♠KQJT!",
     best: ["SK"], alt: [],
     rule: "Smart Switch Exception: Switch to a solid sequence (♠K from ♠KQJT) when Partner's suit is dead in Dummy!",
-    explain: "Switch to ♠K! Dummy already won ♥Q cheaply and still holds ♥A9, so hearts are dead. Leading ♠K from ♠KQJT up to Dummy's weak ♠85 immediately establishes 3+ spade tricks!"
+    explain: "Switch to ♠K! Dummy already won ♥Q cheaply and still holds ♥A9, so hearts are dead. Leading ♠K from ♠KQJT up to Dummy's weak ♠85 immediately establishes 3+ spade tricks!",
+    whyBest: [
+      "<strong>♠K (top of ♠KQJT):</strong> Your 4-card solid sequence up to Dummy's weak ♠85 immediately knocks out ♠A and sets up 3 guaranteed spade tricks!"
+    ],
+    whyAvoid: [
+      "<strong>♥7 (returning Partner's suit):</strong> Dummy already won ♥Q cheaply and still holds ♥A9 — hearts are dead for Defense and returning ♥7 just gives Declarer a free tempo!",
+      "<strong>♠Q / ♠J / ♠10:</strong> Always lead the top card (♠K) from a touching sequence so Partner knows you hold the full sequence."
+    ]
   },
   {
     id: "r6", cat: "return", title: "Return Partner's Club Lead Against 1NT (Don't Switch to Spades)!",
@@ -574,7 +709,14 @@ const DEALS = [
     hint: "Return Partner's club (♣9) — NEVER switch into Dummy's ♠KQ7!",
     best: ["C9"], alt: ["C5"],
     rule: "Double Win: Returning Partner's ♣9 establishes Partner's suit AND stays off Dummy's ♠KQ7!",
-    explain: "Lead ♣9! Returning Partner's club knocks out West's last stopper without giving away tricks in spades."
+    explain: "Lead ♣9! Returning Partner's club knocks out West's last stopper without giving away tricks in spades.",
+    whyBest: [
+      "<strong>♣9 (top of remaining doubleton):</strong> Clears West's last club stopper for Partner's ♣Q sequence while keeping your hands completely off Dummy's ♠KQ7!"
+    ],
+    whyAvoid: [
+      "<strong>Spades (♠J/♠8/♠4):</strong> Leading spades up to Dummy's ♠KQ7 kills your ♠J and gives Declarer easy spade tricks.",
+      "<strong>♥A / Diamonds:</strong> Wastes tempo and abandons Partner's already-developed club suit."
+    ]
   },
 
   /* ===== 4. COVER HONOURS & TAKE SETTING TRICKS (6) ===== */
@@ -588,7 +730,13 @@ const DEALS = [
     hint: "You hold ♠KJT sitting right over East's ♠Q — NEVER duck ♠Q!",
     best: ["SK"], alt: [],
     rule: "Cover an Honour With an Honour: Smash East's ♠Q with ♠K (never duck your own winner!)",
-    explain: "Play ♠K! Smashing ♠Q knocks out East's stopper cleanly (leaving your ♠JT high once ♠A drops) and gives Defense the best chance to defeat 1NT!"
+    explain: "Play ♠K! Smashing ♠Q knocks out East's stopper cleanly (leaving your ♠JT high once ♠A drops) and gives Defense the best chance to defeat 1NT!",
+    whyBest: [
+      "<strong>♠K:</strong> Your ♠KJT sits right over East's ♠Q — smashing ♠Q knocks out East's stopper and leaves your ♠JT as high winners once Dummy's ♠A falls!"
+    ],
+    whyAvoid: [
+      "<strong>Ducking (♠J / ♠10):</strong> Gifts East a free trick with ♠Q! East can then run Dummy's ♦AQT6 without ever losing the lead in spades."
+    ]
   },
   {
     id: "c2", cat: "cover", title: "Cover Dummy's Unsupported Honour (♦Q) With ♦K!",
@@ -600,7 +748,13 @@ const DEALS = [
     hint: "Covering ♦Q with ♦K promotes a diamond trick for YOU (♦9) or Partner (♦J / ♦10)!",
     best: ["DK"], alt: [],
     rule: "Cover an Honour With an Honour when Dummy doesn't hold touching honours behind it!",
-    explain: "Play ♦K! Since Dummy only has ♦Q53 (no ♦J), covering ♦Q with ♦K promotes Partner's ♦J or ♦10 (or your own ♦9) into a sure winner!"
+    explain: "Play ♦K! Since Dummy only has ♦Q53 (no ♦J), covering ♦Q with ♦K promotes Partner's ♦J or ♦10 (or your own ♦9) into a sure winner!",
+    whyBest: [
+      "<strong>♦K:</strong> Dummy has NO ♦J behind ♦Q — covering ♦Q with ♦K forces Declarer's ♦A and promotes Partner's ♦J/♦10 (or your own ♦9) into a sure defensive trick!"
+    ],
+    whyAvoid: [
+      "<strong>Ducking (♦9/♦7/♦2):</strong> Lets ♦Q win for free — Declarer can then repeat the finesse and trap your ♦K without losing a diamond trick!"
+    ]
   },
   {
     id: "c3", cat: "cover", title: "Contrast Trap: DON'T Cover the FIRST of Touching Honours (♥Q from ♥QJ10)!",
@@ -612,7 +766,13 @@ const DEALS = [
     hint: "If you cover ♥Q right away, West wins ♥A and Dummy's ♥J108 are ALL high — even if West only holds doubleton ♥Ax! Wait for the LAST touching honour!",
     best: ["H4", "H7"], alt: [],
     rule: "Touching Honours Rule: Cover the LAST of Dummy's touching honours (duck ♥Q, duck ♥J, cover ♥10)!",
-    explain: "Play low (♥4)! With ♥QJ108 in Dummy, covering ♥Q immediately lets Declarer run all 4 hearts when West holds doubleton ♥Ax (e.g., ♥A9)! Ducking forces West's ♥A to crash early and saves your ♥K as a sure winner!"
+    explain: "Play low (♥4)! With ♥QJ108 in Dummy, covering ♥Q immediately lets Declarer run all 4 hearts when West holds doubleton ♥Ax (e.g., ♥A9)! Ducking forces West's ♥A to crash early and saves your ♥K as a sure winner!",
+    whyBest: [
+      "<strong>Low Heart (♥4/♥7):</strong> Dummy has <em>three touching honours</em> (♥QJ10). Ducking forces West's doubleton ♥Ax to overtake on round 2 — saving your ♥K as a sure winner and holding West to 2 hearts instead of 4!"
+    ],
+    whyAvoid: [
+      "<strong>Covering ♥Q with ♥K immediately:</strong> West wins ♥A, and Dummy's ♥J10 (plus ♥8 whenever West holds ♥A9) are instantly high — handing Declarer 3–4 heart tricks even with only doubleton ♥Ax!"
+    ]
   },
   {
     id: "c4", cat: "cover", title: "Cover Dummy's ♣J With ♣Q to Promote Your ♣9 / Partner's ♣10!",
@@ -624,7 +784,13 @@ const DEALS = [
     hint: "Covering ♣J with ♣Q forces West's ♣A/♣K and promotes Partner's ♣10 (or your ♣9)!",
     best: ["CQ"], alt: [],
     rule: "Cover ♣J With ♣Q when Dummy has no ♣10 behind it!",
-    explain: "Play ♣Q! Covering ♣J forces Declarer to spend a top honour and sets up Partner's ♣10 (or your ♣9) as a defensive trick."
+    explain: "Play ♣Q! Covering ♣J forces Declarer to spend a top honour and sets up Partner's ♣10 (or your ♣9) as a defensive trick.",
+    whyBest: [
+      "<strong>♣Q:</strong> Dummy has NO ♣10 behind ♣J — covering ♣J with ♣Q forces West to spend ♣A/♣K and promotes Partner's ♣10 (or your ♣9) into a defensive trick!"
+    ],
+    whyAvoid: [
+      "<strong>Ducking (♣9/♣7/♣3):</strong> Lets Dummy's ♣J win for free without forcing Declarer to spend any high club!"
+    ]
   },
   {
     id: "c5", cat: "cover", title: "3rd-Hand Finesse (♥J) Keeping ♥A Over Dummy's ♥K!",
@@ -636,7 +802,14 @@ const DEALS = [
     hint: "Play ♥J to force West's ♥Q (if West holds it) while keeping your ♥A sitting OVER Dummy's ♥K!",
     best: ["HJ"], alt: ["HA"],
     rule: "3rd-Hand AJ Finesse: Play ♥J when Dummy ducks ♥Kx so your ♥A still traps Dummy's ♥K!",
-    explain: "Play ♥J! Playing ♥J either wins the trick or forces West's ♥Q while preserving your ♥A to smash Dummy's ♥K later!"
+    explain: "Play ♥J! Playing ♥J either wins the trick or forces West's ♥Q while preserving your ♥A to smash Dummy's ♥K later!",
+    whyBest: [
+      "<strong>♥J (3rd-hand finesse):</strong> Either wins the trick outright or forces West's ♥Q — while <em>keeping your ♥A sitting OVER Dummy's ♥K</em> to smash it later!"
+    ],
+    whyAvoid: [
+      "<strong>♥A (suboptimal alt):</strong> Wins Trick 1, but wastes your Ace on Dummy's ♥4 and promotes Dummy's ♥K into a winner (giving EW two heart stoppers if West holds ♥Q!).",
+      "<strong>♥8:</strong> Too small — lets West win cheaply with ♥9 or ♥10."
+    ]
   },
   {
     id: "c6", cat: "cover", title: "Take Your Setting Trick (♦A) Right Now — Don't Hold Up With 3 Tricks Won!",
@@ -648,7 +821,13 @@ const DEALS = [
     hint: "Take Trick #4 RIGHT NOW — you beat the contract the instant you win ♦A!",
     best: ["DA"], alt: [],
     rule: "Cash the Setting Trick Immediately! Never duck when winning sets the contract right now!",
-    explain: "Play ♦A! You already had 3 tricks in the bag — taking ♦A immediately locks in Trick #4 and defeats 4♠ on the spot!"
+    explain: "Play ♦A! You already had 3 tricks in the bag — taking ♦A immediately locks in Trick #4 and defeats 4♠ on the spot!",
+    whyBest: [
+      "<strong>♦A:</strong> Defense already has 3 tricks — winning ♦A immediately scores Trick #4 and locks in 4♠ -1 with zero risk!"
+    ],
+    whyAvoid: [
+      "<strong>Ducking (♦9/♦5/♦2):</strong> Never hold up when taking your Ace beats the contract on the spot! If West led a singleton ♦8, ducking lets Dummy win ♦K and your ♦A gets ruffed later (4♠ =)!"
+    ]
   }
 ];
 
@@ -833,10 +1012,19 @@ function handlePick(code) {
   if (isBest) { cls = "ok"; head = `Spot On! (${fmtCard(code)}) — ${state.mastery[d.id]}/2 Mastery`; }
   else if (isAlt) { cls = "alt"; head = `Acceptable (${fmtCard(code)}) — Top Choice: ${bestList}`; }
 
+  const bestVerb = d.best.length > 1 ? "Plays Work" : "Play Works";
+  const otherLabel = d.ledSuit ? "Why Other Plays Fail" : "Why Other Leads Fail";
+  const whyHTML = (d.whyBest || d.whyAvoid) ? `
+    <div class="why-grid">
+      ${d.whyBest ? `<div class="why-box good"><h4>Why the Best ${bestVerb}</h4><ul>${d.whyBest.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+      ${d.whyAvoid ? `<div class="why-box bad"><h4>${otherLabel}</h4><ul>${d.whyAvoid.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+    </div>` : "";
+
   fb.className = `feedback show ${cls}`;
   fb.innerHTML = `
     <h3>${head}</h3>
     <div>${d.explain}</div>
+    ${whyHTML}
     <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
       <span class="rule-pill">${d.rule}</span>
       <button class="btn primary" id="nextDealBtn">Next Deal &rarr;</button>
