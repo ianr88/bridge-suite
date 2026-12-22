@@ -275,7 +275,7 @@
       13-Trick Card-Play Studio — Vol. 2
     </h1>
     <div class="top-bar">
-      <span class="stat-pill ok" id="solvedPill">0 / 6 Solved</span>
+      <span class="stat-pill ok" id="solvedPill">0 / 9 Solved</span>
       <a class="hub-back" href="card_play_simulator.html">Vol. 1 (8 Hands)</a>
       <a class="hub-back" href="index.html">&larr; Study Hub</a>
     </div>
@@ -394,7 +394,7 @@ function cardDivHTML(c, extraCls = "", clickable = false) {
   </div>`;
 }
 
-/* ===== 6 REAL-SESSION ANONYMIZED DEALS (4 DECLARER + 2 DEFENSE) ===== */
+/* ===== 9 REAL-SESSION ANONYMIZED DEALS (6 DECLARER + 3 DEFENSE) ===== */
 const DEALS = [
   {
     id: "v2_1", short: "1. 4♠ (Pitch ♥s)",
@@ -545,6 +545,125 @@ const DEALS = [
         if (wVoid && eTrumps >= 4 && ctx.hands.S.filter(c => c.suit === "S").length <= 2) {
           const hasSQ = ctx.hands.E.some(c => c.code === "SQ");
           return `Coach Tip: West is VOID in spades (5–0 break)! Don't keep burning your trumps into ${hasSQ ? "East's ♠Q543" : "East's 4+ remaining trumps"} — switch to clubs/hearts to score side tricks first!`;
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "v2_7", short: "7. 2NT (Count to 0)",
+    title: "Count Your Long NT Suit to ZERO — Cash Boss Clubs First!",
+    role: "declarer", declarer: "S", dummy: "N", trump: null,
+    contract: "2NT by South", openingLead: "H3",
+    targetNS: 8, targetLabel: "Make 8+ tricks (2NT =)",
+    auction: "N 1♠ – (P) – S 1NT – (P) – N 2♥ – (P) – S 2NT – Pass (Note: 3♣ is a common SAYC sign-off over 2♥ — now bring 2NT home!)",
+    lesson: "Count your long NT suit to ZERO (5 → 3 → 1 → 0)! Drop West's doubleton ♣Q with ♣K then ♣A (unblocking ♣J) instead of finessing ♣J/♣10 into West's hearts — pull East's last club (♣9) with ♣10, then cash EVERY boss club spot card (♣6 ♣5 ♣4) before touching spades!",
+    plan: "Tricks 1–2: Duck ♥3 to East's ♥K, then win East's ♥4 return with Dummy's ♥A. Trick 3: Lead ♣J and overtake with ♣K (or ♣A) — DO NOT finesse ♣J/♣10 into West's running hearts! Trick 4: Cash your other top club (♣A/♣K) to drop West's doubleton ♣Q! Trick 5: Cash ♣10 to pull East's last club (♣9 → 0 clubs left!). Tricks 6–8: Cash all three established boss clubs (♣6, ♣5, ♣4), then lead a spade to Dummy's ♠A for 8 cold tricks (2NT =)!",
+    hands: {
+      N: "AQ764.A762.52.J3",
+      E: "KT9.K4.QJT43.982",
+      S: "85.T8.K76.AKT654",
+      W: "J32.QJ953.A98.Q7"
+    },
+    scriptedLeads: { W: ["H3"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length >= 2 && ctx.trickCards[0].seat === "N" && ctx.trickCards[0].card.suit === "C" && card.suit === "C") {
+        const cqOut = ctx.hands.W.concat(ctx.hands.E).some(c => c.code === "CQ");
+        const hasAK = ctx.hands.S.some(c => c.code === "CA" || c.code === "CK");
+        if (cqOut && hasAK && card.val < 13) {
+          return "Coach Warning: Don't finesse ♣J/♣10 while West has running hearts! Play ♣K (or ♣A) and cash the other top club to drop West's doubleton ♣Q without giving up the lead!";
+        }
+      }
+      if (seat === "S" && ctx.trickCards.length === 0) {
+        const sClubs = ctx.hands.S.filter(c => c.suit === "C");
+        const oppClubs = ctx.hands.W.concat(ctx.hands.E).filter(c => c.suit === "C");
+        if (sClubs.length > 0 && oppClubs.length === 0 && card.suit !== "C") {
+          return "Coach Warning: Count clubs to ZERO! Opponents have 0 clubs left — every club in your hand is now a boss Ace. Cash all your winning clubs BEFORE touching spades or diamonds!";
+        }
+        if (oppClubs.length === 1 && sClubs.some(c => c.val > oppClubs[0].val)) {
+          if (card.suit !== "C") {
+            return "Coach Warning: Only ONE opponent club is left! Pull it right now with your high club so your remaining clubs are all boss Aces — don't give up the lead!";
+          }
+          if (card.val < oppClubs[0].val) {
+            return "Coach Warning: Opponents still have 1 club left! Play your higher club to pull their last club cleanly — ducking under it gives up the lead and sinks 2NT!";
+          }
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "v2_8", short: "8. 2♦ (Short ♥ vs AK)",
+    title: "Shortness Opposite Dummy's ♥AK — Pitch Club Losers Early!",
+    role: "declarer", declarer: "S", dummy: "N", trump: "D",
+    contract: "2♦ by South", openingLead: "SK",
+    targetNS: 10, targetLabel: "Make 10+ tricks (2♦ +2)",
+    auction: "(P) – (P) – E 1♣ – S 1♦ – W X (Neg) – N 1♠ – E 1NT – S 2♦ – Pass",
+    lesson: "Spot singleton ♥10 opposite Dummy's ♥AKJ95 at Trick 1! Lead ♥10 to Dummy's ♥K/♥A EARLY to pitch a club loser and take the club finesse from Dummy (♣4 → ♣Q) — never waste Dummy's lead ruffing a spade in your long trump hand!",
+    plan: "Tricks 1–3: Opponents cash ♠K and ♠A, then East leads ♦3 — win ♦8 in hand. Trick 4: Immediately lead singleton ♥10 to Dummy's ♥K (or ♥A). Trick 5: Cash your other top heart (♥A/♥K), dropping East's ♥Q and discarding ♣7! Trick 6: East is now void in hearts (don't cash ♥J into a ruff!) — lead Dummy's ♣4 to finesse East's ♣K (remember East opened 1♣!), playing ♣Q. Tricks 7–8: Cash ♣A and ruff ♣10 with Dummy's ♦10, then ruff back to South and draw trumps (losing only ♦A) for 10 tricks (2♦ +2)!",
+    hands: {
+      N: "T8753.AKJ95.T2.4",
+      E: "A4.Q3.A743.KJ862",
+      S: "92.T.KQJ986.AQT7",
+      W: "KQJ6.87642.5.953"
+    },
+    scriptedLeads: { W: ["SK", "SQ"], E: ["D3"] },
+    coachCheck(ctx, seat, card) {
+      if (seat === "S" && ctx.trickCards.length === 0 && card.code !== "HT") {
+        const hasHT = ctx.hands.S.some(c => c.code === "HT");
+        const nHasHAK = ctx.hands.N.some(c => c.code === "HA") && ctx.hands.N.some(c => c.code === "HK");
+        const nHasC4 = ctx.hands.N.some(c => c.code === "C4");
+        const sClubs = ctx.hands.S.filter(c => c.suit === "C").length;
+        if (hasHT && nHasHAK && nHasC4 && sClubs >= 3) {
+          return "Coach Warning: Spot your singleton ♥10 opposite Dummy's ♥AK! Lead ♥10 to Dummy's ♥K/♥A right now to pitch a club loser and lead ♣4 toward your ♣AQT before East can ruff!";
+        }
+      }
+      if (seat === "N" && ctx.trickCards.length === 0 && card.suit === "S") {
+        const sVoidS = !ctx.hands.S.some(c => c.suit === "S");
+        const nHasHTop = ctx.hands.N.some(c => c.code === "HA" || c.code === "HK");
+        const sClubs = ctx.hands.S.filter(c => c.suit === "C").length;
+        if (sVoidS && nHasHTop && sClubs >= 2) {
+          return "Coach Warning: Don't waste Dummy's lead ruffing a spade in your long trump hand! Cash Dummy's remaining ♥A/♥K winner first to pitch a club loser while East still follows suit!";
+        }
+      }
+      if (seat === "N" && ctx.trickCards.length === 0 && card.suit === "H") {
+        const nHasHTop = ctx.hands.N.some(c => c.code === "HA" || c.code === "HK");
+        const eVoidH = !ctx.hands.E.some(c => c.suit === "H");
+        const eHasD = ctx.hands.E.some(c => c.suit === "D");
+        const nHasC4 = ctx.hands.N.some(c => c.code === "C4");
+        if (!nHasHTop && eVoidH && eHasD && nHasC4) {
+          return "Coach Tip: East's ♥Q3 already fell — East is now VOID in hearts and will ruff ♥J! Lead Dummy's ♣4 right now to finesse East's ♣K (East opened 1♣) while Dummy still holds ♦10 to ruff your last club!";
+        }
+      }
+      return null;
+    }
+  },
+  {
+    id: "v2_9", short: "9. 3♥ Def (♠10 Trap)",
+    title: "DEFENSE: Safe Club Lead + Insert ♠10 Cheaply to Trap ♠AJ!",
+    role: "defense", declarer: "E", dummy: "W", trump: "H",
+    contract: "3♥ by East", openingLead: null,
+    targetNS: 5, targetLabel: "Win 5+ defensive tricks (Defeat 3♥!)",
+    auction: "S 1♦ – (P) – N 1NT – E 2♥ – (P) – (P) – N 3♦ – E 3♥ – Pass (You are on Opening Lead!)",
+    lesson: "Protect your tenaces (♠KT4 & ♦AQ43) on opening lead with a safe club (♣J or ♣6)! When Partner switches to ♠5 and Declarer plays ♠9, insert ♠10 cheaply so your ♠K stays behind East's ♠AJ — crashing ♠K or ducking ♠4 lets 3♥ make!",
+    plan: "Trick 1: Lead ♣J (top of ♣JT8) or ♣6 safely — NEVER touch ♠K/♠10 (which blows your ♠KT4 tenace and lets 3♥ make!). Trick 2: Partner wins ♣A and switches to ♠5; East plays ♠9. Insert ♠10 cheaply (do NOT waste ♠K or duck ♠4!) — keeping ♠K behind East's ♠AJ! Trick 3+: Exit safely (♠4 or a club — avoid underleading ♦AQ43 into Dummy's ♦KT5 as good single-dummy discipline), then win ♥A, ♦A, and trap East's ♠J with ♠K to beat 3♥ (-1)!",
+    hands: {
+      N: "Q75.42.J872.A732",
+      E: "AJ9.KQJ53.96.Q95",
+      S: "KT4.A7.AQ43.JT86",
+      W: "8632.T986.KT5.K4"
+    },
+    scriptedLeads: { N: ["S5"] },
+    coachCheck(ctx, seat, card) {
+      if (ctx.trickNum === 1 && seat === "S" && ctx.trickCards.length === 0 && (card.code === "SK" || card.code === "ST")) {
+        return "Coach Warning: Don't break ♠KT4 on opening lead! Leading ♠K or ♠10 hands Declarer's ♠AJ a free trick and lets 3♥ make — make a safe club lead (♣J or ♣6) instead!";
+      }
+      if (seat === "S" && ctx.trickCards.length === 2 && ctx.trickCards[0].seat === "N" && ctx.trickCards[0].card.suit === "S" && ctx.trickCards[1].seat === "E" && ctx.trickCards[1].card.code === "S9") {
+        if (card.suit === "S" && card.code !== "ST" && ctx.hands.S.some(c => c.code === "ST")) {
+          if (card.code === "SK") {
+            return "Coach Warning: Don't waste ♠K over East's ♠9! Insert ♠10 cheaply to win the trick while keeping ♠K sitting behind East's ♠AJ!";
+          }
+          return "Coach Warning: Don't duck East's ♠9! Insert ♠10 cheaply — it wins the trick right now AND keeps your ♠K safely sitting over East's ♠AJ!";
         }
       }
       return null;
