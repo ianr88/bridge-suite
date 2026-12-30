@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four-Suit Transfers, Stayman &amp; Robot SAYC Quick Guide</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm 1.4cm; }
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    line-height: 1.48;
+    max-width: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding: 18px 20px 44px; }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  /* Canonical 4-colour suit icons */
+  .suit-icon { width: 0.94em; height: 1.02em; vertical-align: -0.13em; display: inline-block; }
+  .suit-s { color: #f8fafc; font-weight: 700; }
+  .suit-h { color: #f87171; font-weight: 700; }
+  .suit-d { color: #60a5fa; font-weight: 700; }
+  .suit-c { color: #4ade80; font-weight: 700; }
+  svg path[fill="#000000"] { fill: #f8fafc; }
+  svg path[fill="#dc2626"] { fill: #f87171; }
+  svg path[fill="#0b28e2"] { fill: #60a5fa; }
+  svg path[fill="#16a34a"] { fill: #4ade80; }
+
+  h1, h2, h3, h4, strong { color: #ffffff; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid #2d333b; padding-bottom: 12px; margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0; font-size: 1.46rem; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .sub { color: #9ca3af; font-size: 0.86rem; margin-top: 3px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  a.btn-link, button.btn {
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    border: 1px solid #374151; background: #161b22; color: #93c5fd; border-radius: 6px;
+    padding: 6px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    transition: all 0.12s;
+  }
+  a.btn-link:hover, button.btn:hover { background: #1e293b; border-color: #60a5fa; color: #ffffff; }
+  a.btn-link.primary { background: #14532d; border-color: #22c55e; color: #86efac; }
+  a.btn-link.primary:hover { background: #166534; color: #ffffff; }
+
+  /* Pre-session alert banner */
+  .trap-banner {
+    background: #1c0c0a; border: 1.5px solid #ef4444; border-left: 5px solid #f87171;
+    border-radius: 10px; padding: 15px 18px; margin-bottom: 18px;
+    page-break-inside: avoid;
+  }
+  .trap-banner h2 {
+    margin: 0 0 8px 0; font-size: 1.05rem; color: #fca5a5;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .trap-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 8px 16px; margin: 0; padding: 0; list-style: none;
+  }
+  .trap-grid li {
+    font-size: 0.87rem; color: #fee2e2; padding-left: 20px; position: relative;
+  }
+  .trap-grid li::before {
+    content: "!"; position: absolute; left: 0; top: 0; color: #f87171; font-weight: 900;
+  }
+
+  /* Section cards */
+  .section-card {
+    background: #0d1117; border: 1.5px solid #2d333b; border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 16px; page-break-inside: avoid;
+  }
+  .section-card.accent-red    { border-top: 4px solid #f87171; }
+  .section-card.accent-amber  { border-top: 4px solid #f59e0b; }
+  .section-card.accent-blue   { border-top: 4px solid #60a5fa; }
+  .section-card.accent-green  { border-top: 4px solid #4ade80; }
+  .section-card.accent-purple { border-top: 4px solid #c084fc; }
+
+  .sec-title {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin: 0 0 10px 0; padding-bottom: 8px; border-bottom: 1px solid #1f2937;
+  }
+  .sec-title h2 { margin: 0; font-size: 1.08rem; }
+  .pill {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 9px;
+    border-radius: 999px; border: 1px solid #374151; background: #161b22; color: #d1d5db;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .pill-red    { background: #3b0a0a; border-color: #ef4444; color: #fca5a5; }
+  .pill-amber  { background: #3b2606; border-color: #f59e0b; color: #fcd34d; }
+  .pill-green  { background: #072414; border-color: #22c55e; color: #86efac; }
+  .pill-blue   { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+  .pill-purple { background: #2e1065; border-color: #a855f7; color: #d8b4fe; }
+
+  .why-line { font-size: 0.89rem; color: #cbd5e1; margin: 0 0 12px 0; }
+
+  /* Tables */
+  table.compare {
+    width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 10px;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid #262c36; padding: 8px 10px; text-align: left; vertical-align: top;
+  }
+  table.compare th {
+    background: #161b22; color: #9ca3af; font-size: 0.76rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.compare td.bad  { background: #1f0a0d; color: #fecaca; }
+  table.compare td.good { background: #071d12; color: #dcfce7; }
+  table.compare td.warn { background: #271a05; color: #fde68a; }
+
+  .hand-inline {
+    display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #161b22; border: 1px solid #30363d; border-radius: 5px;
+    padding: 3px 8px; font-size: 0.86rem; margin: 2px 0; white-space: nowrap;
+  }
+  .bid-seq {
+    font-weight: 800; color: #93c5fd; font-size: 0.87rem; white-space: nowrap;
+  }
+
+  .rule-callout {
+    background: #111827; border-left: 4px solid #60a5fa; border-radius: 6px;
+    padding: 10px 13px; font-size: 0.87rem; color: #e2e8f0; margin-top: 10px;
+  }
+  .rule-callout.amber { border-left-color: #f59e0b; background: #1a1407; }
+  .rule-callout.green { border-left-color: #4ade80; background: #071912; }
+
+  .two-col {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px; margin-top: 8px;
+  }
+  .mini-box {
+    background: #111827; border: 1px solid #262c36; border-radius: 8px; padding: 12px 14px;
+    font-size: 0.86rem; color: #d1d5db;
+  }
+  .mini-box h3 { margin: 0 0 6px 0; font-size: 0.94rem; }
+  .mini-box ul { margin: 0; padding-left: 18px; }
+  .mini-box li { margin-bottom: 5px; }
+
+  /* Interactive Self-Check Quiz */
+  .quiz-item {
+    background: #111827; border: 1px solid #262c36; border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .quiz-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 6px;
+  }
+  .quiz-q { font-size: 0.89rem; color: #e5e7eb; margin: 0 0 8px 0; }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-btn {
+    border: 1.5px solid #374151; background: #161b22; color: #f3f4f6;
+    border-radius: 6px; padding: 6px 13px; font-size: 0.84rem; font-weight: 800;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .q-btn:hover { border-color: #60a5fa; background: #1e293b; }
+  .q-btn.correct { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .q-btn.wrong   { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .quiz-fb {
+    display: none; margin-top: 9px; padding: 8px 11px; border-radius: 6px;
+    font-size: 0.84rem; line-height: 1.44;
+  }
+  .quiz-fb.show { display: block; }
+  .quiz-fb.ok  { background: #072414; border: 1px solid #22c55e; color: #dcfce7; }
+  .quiz-fb.err { background: #2c0b0e; border: 1px solid #ef4444; color: #fecaca; }
+
+  .footer-bar {
+    margin-top: 20px; padding: 13px 16px; border-radius: 8px;
+    background: #0d1117; border: 1px solid #2d333b; border-left: 5px solid #4ade80;
+    font-size: 0.85rem; color: #d1d5db; page-break-inside: avoid;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px 10px 36px; }
+    header h1 { font-size: 1.2rem; }
+    table.compare { display: block; overflow-x: auto; }
+    .hand-inline { white-space: normal; }
+  }
+
+  /* Clean A4 print mode */
+  @media print {
+    html, body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    h1, h2, h3, strong { color: #111827 !important; }
+    .sub, .why-line { color: #374151 !important; }
+    svg path[fill="#000000"] { fill: #000000 !important; }
+    svg path[fill="#dc2626"] { fill: #dc2626 !important; }
+    svg path[fill="#0b28e2"] { fill: #0b28e2 !important; }
+    svg path[fill="#16a34a"] { fill: #16a34a !important; }
+    .suit-s { color: #000000 !important; }
+    .suit-h { color: #dc2626 !important; }
+    .suit-d { color: #0b28e2 !important; }
+    .suit-c { color: #16a34a !important; }
+    .trap-banner, .section-card, .rule-callout, .mini-box, .quiz-item, .footer-bar {
+      background: #ffffff !important; border-color: #9ca3af !important; color: #111827 !important;
+    }
+    .trap-banner h2 { color: #991b1b !important; }
+    .trap-grid li { color: #111827 !important; }
+    .trap-grid li::before { color: #b91c1c !important; }
+    table.compare th { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
+    table.compare td { border-color: #9ca3af !important; color: #111827 !important; }
+    table.compare td.bad  { background: #fef2f2 !important; color: #7f1d1d !important; }
+    table.compare td.good { background: #f0fdf4 !important; color: #14532d !important; }
+    table.compare td.warn { background: #fffbeb !important; color: #78350f !important; }
+    .hand-inline { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #111827 !important; }
+    .bid-seq { color: #1d4ed8 !important; }
+    .pill { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
+    .quiz-fb { display: block !important; background: #f8fafc !important; color: #111827 !important; border-color: #cbd5e1 !important; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>
+        <svg class="suit-icon" viewBox="0 0 240 260"><g transform="translate(-288.15635,-348.0625)"><path fill="#0b28e2" d="M 408.15635,352.45099 C 385.76859,400.21284 352.76072,442.26342 308.15635,478.0625 C 352.76072,513.86156 385.76859,555.91215 408.15635,603.674 C 430.54411,555.91215 463.55198,513.86156 508.15635,478.0625 C 463.55198,442.26342 430.54411,400.21284 408.15635,352.45099 z"/></g></svg>
+        Four-Suit Transfers, Stayman &amp; Robot SAYC Guide
+      </h1>
+      <div class="sub">1NT Responses &bull; Non-Promissory Stayman &bull; Garbage Stayman &bull; Robot Individual Green SAYC Traps</div>
+    </div>
+    <div class="top-actions no-print">
+      <a class="btn-link primary" href="bridge_nt_ladder_guide.html">NT Ladder Guide &rarr;</a>
+      <button class="btn" onclick="window.print()">Print / PDF</button>
+      <a class="btn-link" href="index.html">&larr; Study Hub</a>
+    </div>
+  </header>
+
+  <!-- TOP 6 ROBOT SAYC TRAPS -->
+  <div class="trap-banner">
+    <h2>Robot Individual (Green SAYC) &mdash; Top 6 Instant Traps vs. Basic SAYC / Modern Club</h2>
+    <ul class="trap-grid">
+      <li><strong>1NT &ndash; 2NT = Transfer to <span class="suit-d">&diams;</span></strong> (6(5)+ <span class="suit-d">&diams;</span>, 0+ pts) &mdash; <em>NOT</em> a balanced invite! Invite 8&ndash;9 bal via <strong>2<span class="suit-c">&clubs;</span> &rarr; 2NT</strong>.</li>
+      <li><strong>1<span class="suit-d">&diams;</span> &ndash; 3<span class="suit-c">&clubs;</span>* = Criss-Cross Forcing <span class="suit-d">&diams;</span> Raise</strong> (13+, 5+ <span class="suit-d">&diams;</span>), <em>NOT</em> natural clubs.</li>
+      <li><strong>1X &ndash; (X) &ndash; 2NT* = Truscott / Jordan</strong> (4+ trump support, 10+ pts), <em>NOT</em> natural.</li>
+      <li><strong>4NT = Plain 4-Ace Blackwood</strong> (5<span class="suit-c">&clubs;</span>=0/4, 5<span class="suit-d">&diams;</span>=1, 5<span class="suit-h">&hearts;</span>=2, 5<span class="suit-s">&spades;</span>=3), <em>NOT</em> RKCB 1430. Direct 4NT over NT = Quantitative; 4<span class="suit-c">&clubs;</span> over 1NT/2NT = Gerber.</li>
+      <li><strong>Over Opponents&rsquo; 1NT:</strong> <strong>2<span class="suit-c">&clubs;</span> = Landy</strong> (both majors), <strong>X = Penalty</strong> (16+ HCP).</li>
+      <li><strong>Carding:</strong> Leads <strong>A from AK</strong> (not K!), 4th highest, top of 3 small; Signals <strong>High encourages</strong> (high-low).</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 1: FOUR-SUIT TRANSFERS -->
+  <div class="section-card accent-blue">
+    <div class="sec-title">
+      <h2>1. Four-Suit Transfers (Four-Way Transfers) Over 1NT</h2>
+      <span class="pill pill-blue">1NT = 15&ndash;17 Balanced</span>
+    </div>
+    <p class="why-line">
+      In <strong>Four-Suit Transfers</strong>, minor-suit transfers are added on top of regular Jacoby Transfers so responder can transfer into <em>all four suits</em>. Because <strong>2NT</strong> is reassigned to diamonds, the natural 8&ndash;9 HCP balanced invite moves into <strong>Non-Promissory Stayman (2<span class="suit-c">&clubs;</span> &rarr; 2NT)</strong>.
+    </p>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th>Response to 1NT</th>
+          <th>Basic SAYC (2-Suit Jacoby)</th>
+          <th>Four-Suit Transfers (Robot Green SAYC)</th>
+          <th>Opener&rsquo;s Reply / Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="bid-seq">1NT &ndash; 2<span class="suit-d">&diams;</span></span></td>
+          <td>Transfer to <span class="suit-h">&hearts;</span> (5+ <span class="suit-h">&hearts;</span>, 0+ pts)</td>
+          <td class="good">Transfer to <span class="suit-h">&hearts;</span> (5+ <span class="suit-h">&hearts;</span>, 0+ pts)</td>
+          <td><strong>2<span class="suit-h">&hearts;</span></strong></td>
+        </tr>
+        <tr>
+          <td><span class="bid-seq">1NT &ndash; 2<span class="suit-h">&hearts;</span></span></td>
+          <td>Transfer to <span class="suit-s">&spades;</span> (5+ <span class="suit-s">&spades;</span>, 0+ pts)</td>
+          <td class="good">Transfer to <span class="suit-s">&spades;</span> (5+ <span class="suit-s">&spades;</span>, 0+ pts)</td>
+          <td><strong>2<span class="suit-s">&spades;</span></strong></td>
+        </tr>
+        <tr>
+          <td><span class="bid-seq">1NT &ndash; 2<span class="suit-s">&spades;</span></span></td>
+          <td>Minor-suit transfer (varies by pair)</td>
+          <td class="good">Transfer to <strong><span class="suit-c">&clubs;</span></strong> (6(5)+ <span class="suit-c">&clubs;</span>, 0+ pts)</td>
+          <td><strong>3<span class="suit-c">&clubs;</span></strong></td>
+        </tr>
+        <tr>
+          <td><span class="bid-seq">1NT &ndash; 2NT</span></td>
+          <td>Natural Balanced Invite (8&ndash;9 HCP)</td>
+          <td class="bad"><strong>TRAP! Transfer to <span class="suit-d">&diams;</span></strong> (6(5)+ <span class="suit-d">&diams;</span>, 0+ pts)</td>
+          <td><strong>3<span class="suit-d">&diams;</span></strong></td>
+        </tr>
+        <tr>
+          <td><span class="bid-seq">1NT &ndash; 2<span class="suit-c">&clubs;</span> &rarr; 2NT</span></td>
+          <td>8&ndash;9 HCP invite <em>with</em> a 4-card major</td>
+          <td class="good"><strong>Balanced 8&ndash;9 HCP Invite</strong> (with <em>or without</em> a 4-card major)</td>
+          <td>Pass (15) / <strong>3NT</strong> (16&ndash;17)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rule-callout amber">
+      <strong>Worked Trap Hand:</strong> Partner opens <strong>1NT</strong> (15&ndash;17). You hold
+      <span class="hand-inline"><span class="suit-s">&spades;</span>K84 &nbsp;<span class="suit-h">&hearts;</span>Q95 &nbsp;<span class="suit-d">&diams;</span>QJ73 &nbsp;<span class="suit-c">&clubs;</span>J62</span>
+      (<strong>9 HCP</strong>, flat 4-3-3-3, quack-heavy).
+      <br>&bull; <strong>Why NOT 3NT?</strong> Opposite a minimum 15 HCP you only have 24 HCP with no 5-card suit &mdash; that&rsquo;s the <strong>Amber Light (8&ndash;9 HCP Invitational)</strong> zone, not automatic 3NT (10+ HCP, or a prime 9 with a 5-card suit).
+      <br>&bull; <strong>Why NOT 2NT?</strong> Under Four-Suit Transfers, 2NT forces Partner to bid <strong>3<span class="suit-d">&diams;</span></strong>!
+      <br>&bull; <strong>Winning Sequence:</strong> Bid <strong>2<span class="suit-c">&clubs;</span> (Stayman)</strong> first, then rebid <strong>2NT</strong> over any reply (2<span class="suit-d">&diams;</span> / 2<span class="suit-h">&hearts;</span> / 2<span class="suit-s">&spades;</span>).
+    </div>
+  </div>
+
+  <!-- SECTION 2: STAYMAN PREREQUISITES -->
+  <div class="section-card accent-green">
+    <div class="sec-title">
+      <h2>2. Prerequisites to Bid Stayman (1NT &ndash; 2<span class="suit-c">&clubs;</span>)</h2>
+      <span class="pill pill-green">Core Rule + 2 Exceptions</span>
+    </div>
+    <p class="why-line">
+      In <strong>Standard SAYC</strong>, you normally need <strong>both</strong> prerequisites below before bidding <strong>2<span class="suit-c">&clubs;</span> Stayman</strong>:
+    </p>
+    <div class="two-col">
+      <div class="mini-box">
+        <h3>Standard SAYC Prerequisites</h3>
+        <ul>
+          <li><strong>Strength: 8+ HCP</strong> (invitational or better &mdash; enough to handle a <strong>2<span class="suit-d">&diams;</span></strong> denial safely at the 2NT or 3-level).</li>
+          <li><strong>Shape: At least one 4-card major</strong> (4<span class="suit-h">&hearts;</span>, 4<span class="suit-s">&spades;</span>, or 4&ndash;4 majors).</li>
+          <li><em>5-card major?</em> Use a <strong>Jacoby Transfer</strong> (2<span class="suit-d">&diams;</span>/2<span class="suit-h">&hearts;</span>) instead &mdash; unless you hold <strong>5&ndash;4 in the majors with invitational (8&ndash;9 HCP)</strong> values (with 10+ GF 5&ndash;4 majors, Transfer first then bid your 4-card major &mdash; unless you play Smolen).</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <h3>The 2 Important Exceptions</h3>
+        <ul>
+          <li><strong>1. Garbage / Weak Stayman (0&ndash;7 HCP):</strong> Allowed with <strong>4&ndash;4 in the majors + short clubs</strong> (e.g., 4-4-4-1 or 4-4-5-0). You <strong>PASS</strong> any reply (2<span class="suit-d">&diams;</span>, 2<span class="suit-h">&hearts;</span>, or 2<span class="suit-s">&spades;</span>)! <em>Never do this with 4-3-3-3 or singleton <span class="suit-d">&diams;</span>.</em></li>
+          <li><strong>2. Non-Promissory Stayman (Four-Suit Transfers):</strong> With <strong>8&ndash;9 HCP balanced and NO 4-card major</strong>, bid <strong>2<span class="suit-c">&clubs;</span></strong> first, then rebid <strong>2NT</strong> over any reply to show a balanced invite.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="compare" style="margin-top:12px;">
+      <thead>
+        <tr>
+          <th>Your Hand Opposite 1NT (15&ndash;17)</th>
+          <th>Traffic Light</th>
+          <th>Basic SAYC</th>
+          <th>Four-Suit Transfers (Robot)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>0&ndash;7 HCP</strong>, balanced (even with a 4-card major)</td>
+          <td><span class="pill pill-red">Red &middot; Sign-off</span></td>
+          <td><strong>Pass</strong></td>
+          <td><strong>Pass</strong></td>
+        </tr>
+        <tr>
+          <td><strong>0&ndash;7 HCP</strong>, 4-4 majors &amp; short <span class="suit-c">&clubs;</span> (4-4-4-1 / 4-4-5-0)</td>
+          <td><span class="pill pill-red">Red &middot; Escape</span></td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; Pass any reply</td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; Pass any reply</td>
+        </tr>
+        <tr>
+          <td><strong>8&ndash;9 HCP</strong>, balanced, <strong>NO</strong> 4-card major</td>
+          <td><span class="pill pill-amber">Amber &middot; Invite</span></td>
+          <td><strong>2NT</strong></td>
+          <td class="good"><strong>2<span class="suit-c">&clubs;</span> &rarr; 2NT</strong></td>
+        </tr>
+        <tr>
+          <td><strong>8&ndash;9 HCP</strong>, with a 4-card major</td>
+          <td><span class="pill pill-amber">Amber &middot; Invite</span></td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; 2NT / 3M</td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; 2NT / 3M</td>
+        </tr>
+        <tr>
+          <td><strong>10&ndash;15 HCP</strong>, balanced, <strong>NO</strong> 4-card major</td>
+          <td><span class="pill pill-green">Green &middot; Game</span></td>
+          <td><strong>3NT</strong> (skip Stayman!)</td>
+          <td><strong>3NT</strong> (skip Stayman!)</td>
+        </tr>
+        <tr>
+          <td><strong>10&ndash;15 HCP</strong>, with a 4-card major</td>
+          <td><span class="pill pill-green">Green &middot; Game</span></td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; 3NT / 4M</td>
+          <td><strong>2<span class="suit-c">&clubs;</span></strong> &rarr; 3NT / 4M</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 3: CLUB VS ONLINE PLAY -->
+  <div class="section-card accent-purple">
+    <div class="sec-title">
+      <h2>3. How Widely Used Is It? (Club Duplicate vs. Online)</h2>
+      <span class="pill pill-purple">ABF Alerting &amp; Agreements</span>
+    </div>
+    <div class="two-col">
+      <div class="mini-box">
+        <h3>Where You&rsquo;ll Meet Four-Suit Transfers</h3>
+        <ul>
+          <li><strong>Intermediate &amp; Open Club Duplicate:</strong> Very common across Australian ABF clubs and online Standard / 2/1 partnerships.</li>
+          <li><strong>Online Robot Individual (Green SAYC):</strong> Hardcoded to Four-Suit Transfers &mdash; you cannot opt out, so knowing <strong>2<span class="suit-c">&clubs;</span> &rarr; 2NT</strong> prevents costly 3<span class="suit-d">&diams;</span> accidents.</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <h3>Novice / Basic Play &amp; Table Rules</h3>
+        <ul>
+          <li><strong>Novice / Supervised Sessions:</strong> Most newer pairs stick to <strong>2-suit Jacoby Transfers</strong> (2<span class="suit-d">&diams;</span>/2<span class="suit-h">&hearts;</span>) and keep <strong>2NT</strong> as a natural 8&ndash;9 HCP invite.</li>
+          <li><strong>ABF Table Rule:</strong> Artificial transfers over 1NT (including <strong>1NT &ndash; 2NT = <span class="suit-d">&diams;</span></strong>) are <strong>alertable</strong>. Before Board 1 with a human partner, agree: <em>&ldquo;Natural 2NT or Four-Suit Transfers?&rdquo;</em> (and if playing Four-Suit Transfers, whether Opener always completes 3<span class="suit-c">&clubs;</span>/3<span class="suit-d">&diams;</span> or uses step-between pre-acceptance).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: QUICK 4-HAND SELF-CHECK -->
+  <div class="section-card accent-amber">
+    <div class="sec-title">
+      <h2>4. 60-Second Self-Check (Playing Four-Suit Transfers)</h2>
+      <span class="pill pill-amber">4 Quick Hands</span>
+    </div>
+    <p class="why-line">Partner opens <strong>1NT (15&ndash;17)</strong>, RHO passes. Assume <strong>Four-Suit Transfers</strong> (Robot Green SAYC). Click your call:</p>
+
+    <div class="quiz-item" data-ans="2C">
+      <div class="quiz-head">
+        <strong>Q1 &mdash; Flat 9 HCP</strong>
+        <span class="hand-inline"><span class="suit-s">&spades;</span>K95 &nbsp;<span class="suit-h">&hearts;</span>Q84 &nbsp;<span class="suit-d">&diams;</span>J73 &nbsp;<span class="suit-c">&clubs;</span>QJ62</span>
+      </div>
+      <div class="quiz-opts no-print">
+        <button class="q-btn" onclick="checkQ(this,'Pass')">Pass</button>
+        <button class="q-btn" onclick="checkQ(this,'2C')">2<span class="suit-c">&clubs;</span> (then 2NT)</button>
+        <button class="q-btn" onclick="checkQ(this,'2NT')">2NT</button>
+        <button class="q-btn" onclick="checkQ(this,'3NT')">3NT</button>
+      </div>
+      <div class="quiz-fb">
+        <strong>Answer: 2<span class="suit-c">&clubs;</span> (then 2NT).</strong> 9 HCP flat 4-3-3-3 is an <strong>Amber Light (8&ndash;9 HCP) invite</strong>, too soft to blast 3NT opposite 15. Because 2NT transfers to <span class="suit-d">&diams;</span>, route your balanced invite through Non-Promissory Stayman (<strong>2<span class="suit-c">&clubs;</span> &rarr; 2NT</strong>).
+      </div>
+    </div>
+
+    <div class="quiz-item" data-ans="2C">
+      <div class="quiz-head">
+        <strong>Q2 &mdash; Weak 4-4-4-1 Short Clubs (4 HCP)</strong>
+        <span class="hand-inline"><span class="suit-s">&spades;</span>J974 &nbsp;<span class="suit-h">&hearts;</span>Q863 &nbsp;<span class="suit-d">&diams;</span>J952 &nbsp;<span class="suit-c">&clubs;</span>4</span>
+      </div>
+      <div class="quiz-opts no-print">
+        <button class="q-btn" onclick="checkQ(this,'Pass')">Pass</button>
+        <button class="q-btn" onclick="checkQ(this,'2C')">2<span class="suit-c">&clubs;</span> (Pass any reply)</button>
+        <button class="q-btn" onclick="checkQ(this,'2D')">2<span class="suit-d">&diams;</span></button>
+        <button class="q-btn" onclick="checkQ(this,'2NT')">2NT</button>
+      </div>
+      <div class="quiz-fb">
+        <strong>Answer: 2<span class="suit-c">&clubs;</span> (Garbage Stayman &rarr; Pass any reply).</strong> Textbook 4-4-4-1 with singleton <span class="suit-c">&clubs;</span>4! You&rsquo;ll land in a 7+ card fit ~95% of the time (only a rare 3-3-2-5 opener yields a playable 4&ndash;2 <span class="suit-d">&diams;</span> fit) and can safely <strong>Pass</strong> 2<span class="suit-d">&diams;</span>, 2<span class="suit-h">&hearts;</span>, or 2<span class="suit-s">&spades;</span>.
+      </div>
+    </div>
+
+    <div class="quiz-item" data-ans="Pass">
+      <div class="quiz-head">
+        <strong>Q3 &mdash; Weak Flat Hand With a 4-Card Major (3 HCP)</strong>
+        <span class="hand-inline"><span class="suit-s">&spades;</span>Q864 &nbsp;<span class="suit-h">&hearts;</span>J95 &nbsp;<span class="suit-d">&diams;</span>743 &nbsp;<span class="suit-c">&clubs;</span>962</span>
+      </div>
+      <div class="quiz-opts no-print">
+        <button class="q-btn" onclick="checkQ(this,'Pass')">Pass</button>
+        <button class="q-btn" onclick="checkQ(this,'2C')">2<span class="suit-c">&clubs;</span></button>
+        <button class="q-btn" onclick="checkQ(this,'2H')">2<span class="suit-h">&hearts;</span></button>
+        <button class="q-btn" onclick="checkQ(this,'2S')">2<span class="suit-s">&spades;</span></button>
+      </div>
+      <div class="quiz-fb">
+        <strong>Answer: Pass.</strong> Only 3 HCP and completely flat 4-3-3-3 &mdash; you fail the 8+ HCP prerequisite for normal Stayman AND lack the 4-4 majors + short clubs needed for Garbage Stayman. Leave Partner safely in 1NT!
+      </div>
+    </div>
+
+    <div class="quiz-item" data-ans="3NT">
+      <div class="quiz-head">
+        <strong>Q4 &mdash; Balanced 11 HCP, No 4-Card Major</strong>
+        <span class="hand-inline"><span class="suit-s">&spades;</span>K74 &nbsp;<span class="suit-h">&hearts;</span>A85 &nbsp;<span class="suit-d">&diams;</span>QJ93 &nbsp;<span class="suit-c">&clubs;</span>J62</span>
+      </div>
+      <div class="quiz-opts no-print">
+        <button class="q-btn" onclick="checkQ(this,'2C')">2<span class="suit-c">&clubs;</span></button>
+        <button class="q-btn" onclick="checkQ(this,'2NT')">2NT</button>
+        <button class="q-btn" onclick="checkQ(this,'3NT')">3NT</button>
+        <button class="q-btn" onclick="checkQ(this,'4NT')">4NT</button>
+      </div>
+      <div class="quiz-fb">
+        <strong>Answer: 3NT.</strong> 11 HCP + 15&ndash;17 = 26&ndash;28 HCP (Green Light game!) and no 4-card major. Bid <strong>3NT</strong> directly &mdash; don&rsquo;t bid 2<span class="suit-c">&clubs;</span> and leak information about Opener&rsquo;s majors to the defense!
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <strong>Pre-Game Cue:</strong> Before clicking <strong>2NT</strong> over Partner&rsquo;s <strong>1NT</strong>, ask yourself: <em>&ldquo;Are we playing Four-Suit Transfers?&rdquo;</em> If yes, 2NT means <strong>Diamonds</strong> &mdash; use <strong>2<span class="suit-c">&clubs;</span> &rarr; 2NT</strong> to invite!
+  </div>
+</div>
+
+<script>
+function checkQ(btn, pick) {
+  const item = btn.closest(".quiz-item");
+  const ans = item.dataset.ans;
+  const fb = item.querySelector(".quiz-fb");
+  item.querySelectorAll(".q-btn").forEach(b => b.classList.remove("correct", "wrong"));
+  const isOk = pick === ans;
+  btn.classList.add(isOk ? "correct" : "wrong");
+  fb.classList.remove("ok", "err");
+  fb.classList.add("show", isOk ? "ok" : "err");
+}
+</script>
+</body>
+</html>
