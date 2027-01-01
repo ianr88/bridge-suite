@@ -246,7 +246,7 @@
     <div class="kpi-card">
       <div class="kpi-label">Today&rsquo;s Tune-Up</div>
       <div class="kpi-val" id="kpiTuneup">0 / 4</div>
-      <div class="kpi-sub" id="kpiTuneupSub">35-min pre-tourney warm-up</div>
+      <div class="kpi-sub" id="kpiTuneupSub">33-min pre-tourney warm-up</div>
       <div class="bar-track"><div class="bar-fill" id="barTuneup"></div></div>
     </div>
     <div class="kpi-card">
@@ -266,7 +266,7 @@
   <!-- SECTION 1: TODAY'S 35-MIN PRE-TOURNEY TUNE-UP -->
   <div class="section-card accent-green">
     <div class="sec-head">
-      <h2>1. Active Pre-Tourney Tune-Up (35 Minutes Total)</h2>
+      <h2>1. Active Pre-Tourney Tune-Up (33 Minutes Total)</h2>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <span class="pill pill-ok" id="tuneupBadge">0 / 4 Complete</span>
         <button class="btn warn no-print" onclick="resetTuneup()">Reset for Next Tourney</button>
@@ -292,16 +292,16 @@
     </div>
     <div class="postit-grid">
       <div class="postit-card">
-        <strong>1. Over Opponents&rsquo; 1NT</strong>
-        Pass flat hands (including 12-counts!). Never overcall 2<span class="suit-d">&diams;</span> vulnerable on a 4-card 9-high suit. Use 2<span class="suit-c">&clubs;</span> Landy (both majors), X (16+ penalty), or a real 6-card suit.
+        <strong>1. NT vs. Major Game Discipline</strong>
+        Never pass Partner&rsquo;s 1X&ndash;1Y&ndash;2NT (18&ndash;19) with 8+ HCP (bid 3NT!). Pull 3NT to 4<span class="suit-s">&spades;</span>/4<span class="suit-h">&hearts;</span> with a 6-card major + void. <strong>Pass</strong> when Partner pulls your 3NT to 4<span class="suit-c">&clubs;</span>/4<span class="suit-d">&diams;</span>. Prefer 1M over a 19-pt 2NT with a vulnerable doubleton.
       </div>
       <div class="postit-card">
-        <strong>2. Defense &mdash; Freeze 3 Sec After T1</strong>
-        Read Dummy before Trick 2: don&rsquo;t cash A&ndash;K into Dummy&rsquo;s Qxxx, don&rsquo;t lead into a 1NT opener through Partner&rsquo;s honours, shout high on Partner&rsquo;s A from AK, and never duck the Trump Ace when a side King can be ruffed.
+        <strong>2. Declarer &mdash; Ruff High vs. Known Doubleton</strong>
+        Watch LHO&rsquo;s spot cards! When LHO plays high&ndash;low (e.g., 6 then 5) in a side suit and RHO leads a 3rd round, <strong>ruff HIGH</strong> (A/K/10) so LHO cannot overruff cheaply!
       </div>
       <div class="postit-card">
-        <strong>3. Bidding Game &amp; Robot SAYC 2NT</strong>
-        Never bid 3NT with a naked singleton in the opponents&rsquo; suit &mdash; bid 4<span class="suit-s">&spades;</span>/4<span class="suit-h">&hearts;</span> with a 7-card major. Remember: 1NT&ndash;2NT = <span class="suit-d">&diams;</span> transfer (invite via 2<span class="suit-c">&clubs;</span> &rarr; 2NT) and 1X&ndash;(X)&ndash;2NT* = Truscott support raise.
+        <strong>3. Defense &mdash; Read High Spots &amp; Stay Patient</strong>
+        When you lead A from AK and Partner drops a <strong>high spot (8/9)</strong>, keep cashing the suit! Freeze 3 sec after T1 to read Dummy, never duck the Trump Ace when a side King can be ruffed, and remember Robot SAYC 2NT traps (1NT&ndash;2NT = <span class="suit-d">&diams;</span>, 1X&ndash;(X)&ndash;2NT* = Truscott).
       </div>
     </div>
   </div>
@@ -326,10 +326,32 @@ const COCKPIT_KEY = "sayc_study_cockpit_v1";
 
 const TUNEUP_STEPS = [
   {
+    id: "t_major_nt",
+    time: "10 min",
+    title: "Zero-Board Buster — Major vs. NT & Rebid Ranges (10 Deals)",
+    desc: "Drill the Major vs. NT and Opener's Rebid decks: never pass 1X–1Y–2NT (18–19) with 8+ HCP, pull 3NT with a 6-card major + void, and Pass when Partner pulls your 3NT to 4♣/4♦.",
+    href: "zero_board_buster_trainer.html",
+    cta: "Drill NT/Major",
+    storageKey: "sayc_zero_buster_v1",
+    mode: "mastery",
+    total: 28
+  },
+  {
+    id: "t_signals",
+    time: "10 min",
+    title: "Defensive Signals Studio — Reading High Attitude Spots (8–10 Deals)",
+    desc: "Focus on Standard Attitude: spot Partner's high encouraging card (like ♥9 under your ♥A!) so you keep cashing winners, and give loud attitude signals on Partner's A from AK.",
+    href: "defensive_signals_trainer.html",
+    cta: "Drill Signals",
+    storageKey: "sayc_signals_v1",
+    mode: "mastery",
+    total: 20
+  },
+  {
     id: "t_def_patience",
-    time: "15 min",
-    title: "Defensive Patience Studio — Read Dummy (10–12 Deals)",
-    desc: "Focus on Dummy's Tenace & Dummy's Long Suit decks. Read the green/red 'Why Best Works / Why Others Fail' boxes, and freeze 3 seconds after Trick 1 before touching Trick 2.",
+    time: "8 min",
+    title: "Defensive Patience Studio — Keep Your Defense Sharp (6–8 Deals)",
+    desc: "Quick maintenance set on Dummy's Tenace & Long Suit. Keep freezing 3 seconds after Trick 1 to read Dummy before touching Trick 2.",
     href: "defensive_patience_trainer.html",
     cta: "Drill Defense",
     storageKey: "sayc_def_patience_v1",
@@ -337,36 +359,14 @@ const TUNEUP_STEPS = [
     total: 24
   },
   {
-    id: "t_landy_1nt",
-    time: "8 min",
-    title: "Weak-Spots Mastery — Landy 2♣ vs 1NT Deck (8 Deals)",
-    desc: "Select the Landy vs 1NT deck to lock in when to Pass a flat 12-count vs. 2♣ Landy (both majors) vs. X (16+ penalty) vs. a natural 6-card overcall.",
-    href: "weak_spots_mastery_trainer.html",
-    cta: "Drill vs 1NT",
-    storageKey: "sayc_weak_spots_v1",
-    mode: "mastery",
-    total: 32
-  },
-  {
     id: "t_four_suit",
-    time: "2 min",
+    time: "5 min",
     title: "Four-Suit Transfers, Stayman & Robot SAYC Quick Guide",
-    desc: "Skim the Top-6 Robot SAYC trap banner (1NT–2NT = ♦ transfer, 1X–(X)–2NT* = Truscott) and click through the 4-hand self-check.",
+    desc: "Skim the Top-6 Robot SAYC trap banner (1NT–2NT = ♦ transfer, 1X–(X)–2NT* = Truscott) + 4-hand check, and prefer opening 1M over a 19-HCP 2NT with a vulnerable doubleton.",
     href: "bridge_four_suit_transfers_stayman_guide.html",
     cta: "Open Guide",
     storageKey: null,
     mode: "guide"
-  },
-  {
-    id: "t_cardplay_v2",
-    time: "10 min",
-    title: "13-Trick Card-Play Studio Vol. 2 — Play 2 Full Hands",
-    desc: "Play Deal 7 (2NT: count clubs to zero) and Deal 9 (3♥ defense: safe lead & trapping ♠AJ) with Mid-Hand Memory Check ON to wake up your card-play rhythm.",
-    href: "card_play_simulator_v2.html",
-    cta: "Play 2 Hands",
-    storageKey: "sayc_cardplay_v2",
-    mode: "solved",
-    total: 9
   }
 ];
 
