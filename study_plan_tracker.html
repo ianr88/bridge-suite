@@ -263,7 +263,7 @@
     </div>
   </div>
 
-  <!-- SECTION 1: TODAY'S 35-MIN PRE-TOURNEY TUNE-UP -->
+  <!-- SECTION 1: TODAY'S 33-MIN PRE-TOURNEY TUNE-UP -->
   <div class="section-card accent-green">
     <div class="sec-head">
       <h2>1. Active Pre-Tourney Tune-Up (33 Minutes Total)</h2>
@@ -293,15 +293,15 @@
     <div class="postit-grid">
       <div class="postit-card">
         <strong>1. NT vs. Major Game Discipline</strong>
-        Never pass Partner&rsquo;s 1X&ndash;1Y&ndash;2NT (18&ndash;19) with 8+ HCP (bid 3NT!). Pull 3NT to 4<span class="suit-s">&spades;</span>/4<span class="suit-h">&hearts;</span> with a 6-card major + void. <strong>Pass</strong> when Partner pulls your 3NT to 4<span class="suit-c">&clubs;</span>/4<span class="suit-d">&diams;</span>. Prefer 1M over a 19-pt 2NT with a vulnerable doubleton.
+        Never pass Partner&rsquo;s 1X&ndash;1Y&ndash;2NT (18&ndash;19) with 8+ HCP (bid game &mdash; 3NT, or 3M/4M with 5+/6+M). Pull 3NT to 4<span class="suit-s">&spades;</span>/4<span class="suit-h">&hearts;</span> after 1NT&ndash;Transfer&ndash;3NT with 3+ support (8+ fit) or with a strong self-sufficient 6-card major + void opposite balanced NT. Open 1M (not 2NT) with 19 HCP + 5-card major (SAYC 2NT is 20&ndash;21). Only pass a 4<span class="suit-c">&clubs;</span>/4<span class="suit-d">&diams;</span> pull of 3NT if Partner is strictly limited/preemptive rescuing a misfit (normally it&rsquo;s a forcing slam try!).
       </div>
       <div class="postit-card">
         <strong>2. Declarer &mdash; Ruff High vs. Known Doubleton</strong>
-        Watch LHO&rsquo;s spot cards! When LHO plays high&ndash;low (e.g., 6 then 5) in a side suit and RHO leads a 3rd round, <strong>ruff HIGH</strong> (A/K/10) so LHO cannot overruff cheaply!
+        Watch LHO&rsquo;s spot cards! When LHO signals a doubleton (high&ndash;low, e.g., 6 then 5) in a side suit and RHO leads a 3rd round, <strong>ruff high enough</strong> (e.g., 10/honour when affordable) so LHO cannot overruff cheaply!
       </div>
       <div class="postit-card">
         <strong>3. Defense &mdash; Read High Spots &amp; Stay Patient</strong>
-        When you lead A from AK and Partner drops a <strong>high spot (8/9)</strong>, keep cashing the suit! Freeze 3 sec after T1 to read Dummy, never duck the Trump Ace when a side King can be ruffed, and remember Robot SAYC 2NT traps (1NT&ndash;2NT = <span class="suit-d">&diams;</span>, 1X&ndash;(X)&ndash;2NT* = Truscott).
+        When you lead A from AK (with no singleton/void in Dummy) and Partner drops a <strong>high spot (8/9)</strong>, note their honour/doubleton so you cash or return the suit cleanly! Freeze 3 sec after T1 to read Dummy, never duck the Trump Ace when a side King can be ruffed, and remember Robot SAYC 2NT traps (1NT&ndash;2NT = <span class="suit-d">&diams;</span>, 1M/1m&ndash;(X)&ndash;2NT* = Truscott support raise).
       </div>
     </div>
   </div>
@@ -329,7 +329,7 @@ const TUNEUP_STEPS = [
     id: "t_major_nt",
     time: "10 min",
     title: "Zero-Board Buster — Major vs. NT & Rebid Ranges (10 Deals)",
-    desc: "Drill the Major vs. NT and Opener's Rebid decks: never pass 1X–1Y–2NT (18–19) with 8+ HCP, pull 3NT with a 6-card major + void, and Pass when Partner pulls your 3NT to 4♣/4♦.",
+    desc: "Drill the Major vs. NT and Opener's Rebid decks: lock in Opener's 12–14 vs. 18–19 2NT rebid bands, when to pull 1NT–Transfer–3NT with 3+ support or a 7-card major vs. passing with a doubleton, and 1NT openings with a 5-card major vs. singleton.",
     href: "zero_board_buster_trainer.html",
     cta: "Drill NT/Major",
     storageKey: "sayc_zero_buster_v1",
@@ -340,7 +340,7 @@ const TUNEUP_STEPS = [
     id: "t_signals",
     time: "10 min",
     title: "Defensive Signals Studio — Reading High Attitude Spots (8–10 Deals)",
-    desc: "Focus on Standard Attitude: spot Partner's high encouraging card (like ♥9 under your ♥A!) so you keep cashing winners, and give loud attitude signals on Partner's A from AK.",
+    desc: "Focus on Standard Attitude: give loud high encouraging spots (like ♥9/♦9 under Partner's ♥K/♦A!), read Partner's attitude signal cleanly, and recognize Suit Preference overrides when Dummy holds a singleton/void.",
     href: "defensive_signals_trainer.html",
     cta: "Drill Signals",
     storageKey: "sayc_signals_v1",
@@ -362,7 +362,7 @@ const TUNEUP_STEPS = [
     id: "t_four_suit",
     time: "5 min",
     title: "Four-Suit Transfers, Stayman & Robot SAYC Quick Guide",
-    desc: "Skim the Top-6 Robot SAYC trap banner (1NT–2NT = ♦ transfer, 1X–(X)–2NT* = Truscott) + 4-hand check, and prefer opening 1M over a 19-HCP 2NT with a vulnerable doubleton.",
+    desc: "Skim the Top-6 Robot SAYC trap banner (1NT–2NT = ♦ transfer, 1M/1m–(X)–2NT* = Truscott support raise) and click through the 4-hand self-check.",
     href: "bridge_four_suit_transfers_stayman_guide.html",
     cta: "Open Guide",
     storageKey: null,
@@ -373,7 +373,7 @@ const TUNEUP_STEPS = [
 const ROADMAP_STAGES = [
   {
     id: "stage1",
-    title: "Stage 1 — Defense Patience & Overcalling 1NT (#1 ROI)",
+    title: "Stage 1 — Defense Patience & Competing vs. 1NT (#1 ROI)",
     badge: "Priority 1",
     items: [
       {
@@ -657,6 +657,13 @@ function exportProgress() {
         dump[k] = localStorage.getItem(k);
       }
     }
+    const keys = Object.keys(dump);
+    if (keys.length === 0) {
+      box.value = "";
+      msg.className = "sync-msg err";
+      msg.textContent = "No saved progress found yet — complete a deal or check off a step first.";
+      return;
+    }
     const json = JSON.stringify(dump);
     const code = btoa(unescape(encodeURIComponent(json)));
     box.value = code;
@@ -665,7 +672,7 @@ function exportProgress() {
       navigator.clipboard.writeText(code).catch(() => {});
     }
     msg.className = "sync-msg";
-    msg.textContent = `Copied ${Object.keys(dump).length} saved progress item(s)!`;
+    msg.textContent = `Copied ${keys.length} saved progress item(s)!`;
   } catch (e) {
     msg.className = "sync-msg err";
     msg.textContent = "Could not export progress in this browser.";
