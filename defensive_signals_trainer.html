@@ -1824,11 +1824,13 @@ function renderAll() {
   mp.className = `mastery-dots m${m}`;
   mp.textContent = m === 0 ? "○○ 0/2" : (m === 1 ? "●○ 1/2" : "●● Mastered");
 
+  const showClues = handDone || revealed;
   const badgeEl = document.getElementById("handBadge");
   badgeEl.textContent = h.badge;
   badgeEl.className = "badge " + (h.topic === "attitude" ? "badge-att" : (h.topic === "count" ? "badge-cnt" : "badge-sp"));
+  badgeEl.style.display = showClues ? "inline-block" : "none";
 
-  document.getElementById("handTitle").innerHTML = formatText(h.title);
+  document.getElementById("handTitle").innerHTML = showClues ? formatText(h.title) : `Signal Deal ${currentIdx + 1} of ${queue.length}`;
   document.getElementById("btnReveal").textContent = revealed ? "Hide Declarer & Partner" : "Reveal All 4 Hands";
   document.getElementById("contractBadge").innerHTML = formatText(h.contract);
   document.getElementById("vulText").textContent = `Vul: ${h.vul} · Trick ${h.trickNum}`;

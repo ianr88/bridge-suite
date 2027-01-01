@@ -1460,7 +1460,7 @@ function renderAll() {
   );
 
   document.getElementById("contractBadge").innerHTML = fmtContract(deal.contract);
-  document.getElementById("dealTitle").textContent = deal.title;
+  document.getElementById("dealTitle").textContent = ans ? deal.title : `Opening Lead Deal ${curIdx + 1} of ${sessionDeals.length}`;
 
   renderProgress();
   renderAuction(deal);

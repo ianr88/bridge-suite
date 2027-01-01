@@ -951,7 +951,7 @@ function finishDeal() {
     <div style="margin-top:6px;"><strong>Optimal Line:</strong> ${fmtSuitsHTML(d.plan)}</div>
     <div class="result-actions">
       <button class="btn" onclick="startDeal(${currentIdx})">&#8635; Play Again</button>
-      <button class="btn primary" onclick="startDeal(${nextIdx})">Next Deal (${fmtSuitsHTML(DEALS[nextIdx].short)}) &rarr;</button>
+      <button class="btn primary" onclick="startDeal(${nextIdx})">Next Deal (${fmtSuitsHTML(DEALS[nextIdx].short.replace(/\s*\([^)]*\)/g, "").trim())}) &rarr;</button>
     </div>
   `;
   renderAll();
@@ -999,16 +999,19 @@ function renderHandInto(seat, elId, compact) {
 function renderAll(trickWinSeat = null) {
   const d = DEALS[currentIdx];
   document.getElementById("solvedPill").textContent = `${prog.solvedIds.length} / ${DEALS.length} Solved`;
+  const stripSpoiler = s => s.replace(/\s*\([^)]*\)/g, "").trim();
   document.getElementById("dealSelector").innerHTML = DEALS.map((deal, i) => {
     const isS = prog.solvedIds.includes(deal.id);
-    return `<button class="btn ${i === currentIdx ? "active" : ""} ${isS ? "solved" : ""}" onclick="startDeal(${i})">${fmtSuitsHTML(deal.short)}${isS ? " ✓" : ""}</button>`;
+    return `<button class="btn ${i === currentIdx ? "active" : ""} ${isS ? "solved" : ""}" onclick="startDeal(${i})">${fmtSuitsHTML(stripSpoiler(deal.short))}${isS ? " ✓" : ""}</button>`;
   }).join("");
 
-  const roleBadge = d.isContrastTrap
+  const roleBadge = (game.finished && d.isContrastTrap)
     ? `<span class="badge badge-trap">Contrast Trap</span>`
-    : `<span class="badge badge-decl">Trump Control</span>`;
+    : `<span class="badge badge-decl">Declarer Play</span>`;
+  const bannerTitle = game.finished ? fmtSuitsHTML(d.title) : `Deal ${fmtSuitsHTML(stripSpoiler(d.short))}`;
+  const bannerSub = game.finished ? fmtSuitsHTML(d.lesson) : "Form your own plan from the cards & auction — key lesson reveals once the hand finishes.";
   document.getElementById("lessonBanner").innerHTML = `
-    <div><div class="lb-title">${fmtSuitsHTML(d.title)}</div><div class="lb-sub">${fmtSuitsHTML(d.lesson)}</div></div>
+    <div><div class="lb-title">${bannerTitle}</div><div class="lb-sub">${bannerSub}</div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${roleBadge}<span class="badge badge-goal">${fmtSuitsHTML(d.targetLabel)}</span></div>
   `;
 

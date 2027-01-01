@@ -945,11 +945,13 @@ function renderDeal() {
   const d = currentDeal;
   const mLevel = state.mastery[d.id] || 0;
 
-  document.getElementById("dealTitle").textContent = d.title;
+  const dealNum = DEALS.indexOf(d) + 1;
+  document.getElementById("dealTitle").textContent = `Deal ${dealNum} of ${DEALS.length}`;
   const catNames = { rebid: "Opener's Rebid", comp: "Competitive", majnt: "Major vs NT", play: "Defense & Unblock" };
   const catBadge = document.getElementById("catBadge");
   catBadge.textContent = catNames[d.cat];
   catBadge.className = `badge badge-${d.cat}`;
+  catBadge.style.display = "none";
   document.getElementById("originBadge").style.display = d.replay ? "inline-block" : "none";
 
   const dot = document.getElementById("dealMasteryDot");
@@ -1084,6 +1086,8 @@ function gradeDecision(choice, isBest, isAlt) {
     heading = `Acceptable (${labelChoice}) — Textbook Top Choice: ${bestList}`;
   }
 
+  document.getElementById("dealTitle").textContent = d.title;
+  document.getElementById("catBadge").style.display = "inline-block";
   fb.className = `feedback show ${cls}`;
   fb.innerHTML = `
     <h3>${heading}</h3>

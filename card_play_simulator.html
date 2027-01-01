@@ -1075,7 +1075,7 @@ function finishDeal() {
     <div style="margin-top:6px;"><strong>Optimal Line:</strong> ${d.plan}</div>
     <div class="result-actions">
       <button class="btn" onclick="startDeal(${currentIdx})">&#8635; Play Again</button>
-      <button class="btn primary" onclick="startDeal(${nextIdx})">Next Deal (${DEALS[nextIdx].short}) &rarr;</button>
+      <button class="btn primary" onclick="startDeal(${nextIdx})">Next Deal (${DEALS[nextIdx].short.replace(/\s*\([^)]*\)/g, "").trim()}) &rarr;</button>
     </div>
   `;
   renderAll();
@@ -1127,20 +1127,23 @@ function renderAll(trickWinSeat = null) {
   document.getElementById("solvedPill").textContent = `${prog.solvedIds.length} / ${DEALS.length} Solved`;
 
   // Deal selector pills
+  const stripSpoiler = s => s.replace(/\s*\([^)]*\)/g, "").trim();
   document.getElementById("dealSelector").innerHTML = DEALS.map((deal, i) => {
     const isSolved = prog.solvedIds.includes(deal.id);
     const cls = `btn ${i === currentIdx ? "active" : ""} ${isSolved ? "solved" : ""}`;
-    return `<button class="${cls}" onclick="startDeal(${i})">${deal.short}${isSolved ? " ✓" : ""}</button>`;
+    return `<button class="${cls}" onclick="startDeal(${i})">${stripSpoiler(deal.short)}${isSolved ? " ✓" : ""}</button>`;
   }).join("");
 
-  // Lesson Banner
+  // Lesson Banner (spoiler-free until hand finishes)
   const roleBadge = d.role === "declarer"
     ? `<span class="badge badge-decl">Declarer Play</span>`
     : `<span class="badge badge-def">Defense</span>`;
+  const bannerTitle = game.finished ? d.title : `Deal ${stripSpoiler(d.short)}`;
+  const bannerSub = game.finished ? d.lesson : "Form your own plan from the cards & auction — key lesson reveals once the hand finishes.";
   document.getElementById("lessonBanner").innerHTML = `
     <div>
-      <div class="lb-title">${d.title}</div>
-      <div class="lb-sub">${d.lesson}</div>
+      <div class="lb-title">${bannerTitle}</div>
+      <div class="lb-sub">${bannerSub}</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
       ${roleBadge}

@@ -934,10 +934,12 @@ function renderDeal() {
 
   currentDeal = DEALS.find(d => d.id === queue[0]);
   const d = currentDeal, mLvl = state.mastery[d.id] || 0;
-  document.getElementById("dealTitle").textContent = d.title;
+  const dealNum = DEALS.indexOf(d) + 1;
+  document.getElementById("dealTitle").textContent = `Deal ${dealNum} of ${DEALS.length}`;
   const catLabels = { tenace:"Dummy's Tenace", long:"Dummy's Long Suit", return:"Return Partner's Lead", cover:"Cover Honours" };
   const cb = document.getElementById("catBadge");
   cb.textContent = catLabels[d.cat]; cb.className = `badge badge-${d.cat}`;
+  cb.style.display = "none";
   const dot = document.getElementById("dealMasteryDot");
   dot.textContent = `${mLvl}/2 Mastery`; dot.className = `mastery-dots m${mLvl}`;
 
@@ -1020,6 +1022,8 @@ function handlePick(code) {
       ${d.whyAvoid ? `<div class="why-box bad"><h4>${otherLabel}</h4><ul>${d.whyAvoid.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
     </div>` : "";
 
+  document.getElementById("dealTitle").textContent = d.title;
+  document.getElementById("catBadge").style.display = "inline-block";
   fb.className = `feedback show ${cls}`;
   fb.innerHTML = `
     <h3>${head}</h3>

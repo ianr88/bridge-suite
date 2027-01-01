@@ -1411,10 +1411,12 @@ function renderAll() {
   const isPlay = h.type === "play";
 
   document.getElementById("handCounter").textContent = `Hand ${currentIdx + 1} / ${activeList.length}`;
+  const showClues = handDone || revealed;
   const badgeEl = document.getElementById("handBadge");
   badgeEl.textContent = h.badge;
   badgeEl.className = "badge " + (isPlay ? "badge-play" : (h.deck === "t24902" ? "badge-replay" : "badge-fresh"));
-  document.getElementById("handTitle").innerHTML = formatExplainText(h.title);
+  badgeEl.style.display = showClues ? "inline-block" : "none";
+  document.getElementById("handTitle").innerHTML = showClues ? formatExplainText(h.title) : `Hand ${currentIdx + 1} of ${activeList.length}`;
   document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
 
   const btnOrig = document.getElementById("btnOrig");

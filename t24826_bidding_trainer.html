@@ -1654,10 +1654,12 @@ function renderAll() {
   const showCoach = document.getElementById("chkCoach").checked;
 
   document.getElementById("handCounter").textContent = `Hand ${currentIdx + 1} / ${activeList.length}`;
+  const showClues = handDone || revealed;
   const badgeEl = document.getElementById("handBadge");
   badgeEl.textContent = h.badge;
   badgeEl.className = "badge " + (h.deck === "t24826" ? "badge-replay" : "badge-fresh");
-  document.getElementById("handTitle").textContent = h.title;
+  badgeEl.style.display = showClues ? "inline-block" : "none";
+  document.getElementById("handTitle").textContent = showClues ? h.title : `Hand ${currentIdx + 1} of ${activeList.length}`;
   document.getElementById("btnReveal").textContent = revealed ? "Hide Other Hands" : "Reveal All 4 Hands";
   const origData = ORIG_AUCTIONS[h.id];
   const btnOrig = document.getElementById("btnOrig");

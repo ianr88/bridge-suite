@@ -695,10 +695,12 @@ function renderDeal() {
 
   currentDeal = DEALS.find(d => d.id === queue[0]);
   const d = currentDeal, mLvl = state.mastery[d.id] || 0;
-  document.getElementById("dealTitle").textContent = d.title;
+  const dealNum = DEALS.indexOf(d) + 1;
+  document.getElementById("dealTitle").textContent = `Deal ${dealNum} of ${DEALS.length}`;
   const catNames = { resp: "Responder GF", open: "Opening Check", major: "Don't Skip 1♠", pull: "Pull X & Compete" };
   const cb = document.getElementById("catBadge");
   cb.textContent = catNames[d.cat]; cb.className = `badge badge-${d.cat}`;
+  cb.style.display = "none";
   const dot = document.getElementById("dealMasteryDot");
   dot.textContent = `${mLvl}/2 Mastery`; dot.className = `mastery-dots m${mLvl}`;
 
@@ -764,6 +766,8 @@ function handleBidClick(bid) {
   if (isBest) { cls = "ok"; head = `Spot On! (${fmtBid(bid)}) — ${state.mastery[d.id]}/2 Mastery`; }
   else if (isAlt) { cls = "alt"; head = `Acceptable (${fmtBid(bid)}) — Textbook Top: ${bestList}`; }
 
+  document.getElementById("dealTitle").textContent = d.title;
+  document.getElementById("catBadge").style.display = "inline-block";
   fb.className = `feedback show ${cls}`;
   fb.innerHTML = `<h3>${head}</h3><div>${d.explain}</div><div class="rule-tag">${d.rule}</div>`;
   document.getElementById("nextRow").style.display = "flex";
